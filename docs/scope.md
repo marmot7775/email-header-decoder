@@ -64,7 +64,9 @@ First release
    details and the Full analysis carry the technical wording. Copy
    report carries both headlines.
 10. Copy report: the finding, the tiles, and the fixes as plain
-    text for a ticket or a client email.
+    text for a ticket or a client email. Copy without addresses
+    gives the same text with the subject left out and the part of
+    each address before the @ hidden; domains stay.
 11. (Dropped 2026-10-28.) A line on the page saying nothing you
     paste leaves your browser; Neil does not want it advertised.
 12. Static text below the tool for readers and search engines:

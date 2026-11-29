@@ -58,7 +58,9 @@ Live at https://headers.dns-audit.com, part of
   line reference and the raw header lines it came from light up.
 - **It says what headers can't show** instead of guessing.
 - **Copy report** gives a plain text summary for a ticket or a
-  client email.
+  client email. **Copy without addresses** leaves out the subject
+  and hides the part of each address before the @, keeping the
+  domains the diagnosis rests on.
 
 ## Privacy
 

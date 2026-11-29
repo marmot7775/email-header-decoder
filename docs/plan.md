@@ -548,3 +548,8 @@ Decisions
             signature does not show every message breaks. RFC 9989
             is cited without a section for an unreadable record,
             since the section text was not confirmed word for word.
+2026-11-29  Copy without addresses, beside Copy report: the same
+            text with the subject left out and the part of each
+            address before the @ hidden (HA.parse.hideAddresses).
+            Domains and IP addresses stay, since the diagnosis rests
+            on them. No tool in the October survey redacts for you.
