@@ -428,7 +428,17 @@
     return { tags, order };
   }
 
-  HA.parse = { parseHeaders, exactLines, sentence, contract, decodeWords, stripComments, extractComments, parseAddresses, parseDate, parseTagList, domainOf, normalizeText };
+  // For a report pasted into a ticket: the part of each email address
+  // before the @ becomes [hidden]. Domains stay, since the diagnosis rests
+  // on them. Message-IDs have the same shape and are hidden the same way.
+  // A local part may hold = (VERP return addresses) but not end with one,
+  // so a tag written as header.i=@example.com keeps its name.
+  const ADDRESS = /[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]*[A-Za-z0-9!#$%&'*+/?^_`{|}~.-]@((?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9])/g;
+  function hideAddresses(text) {
+    return typeof text === 'string' ? text.replace(ADDRESS, '[hidden]@$1') : text;
+  }
+
+  HA.parse = { parseHeaders, exactLines, sentence, contract, hideAddresses, decodeWords, stripComments, extractComments, parseAddresses, parseDate, parseTagList, domainOf, normalizeText };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.parse;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

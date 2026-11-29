@@ -214,9 +214,11 @@
   }
 
   // A plain text report for a ticket or an email to a client.
-  function reportText() {
-    const f = R.finding, m = R.message, L = ['Email Header Decoder report (beta)'];
-    if (m.subject) L.push('Subject: ' + (m.subject.value || '(empty)'));
+  // hide: for a ticket or a client email. The subject is left out and the
+  // part of each address before the @ is hidden; domains stay.
+  function reportText(hide) {
+    const f = R.finding, m = R.message, L = ['Email Header Decoder report (beta)' + (hide ? ', addresses hidden' : '')];
+    if (m.subject) L.push('Subject: ' + (hide ? '(hidden)' : (m.subject.value || '(empty)')));
     if (m.from) L.push('From: ' + m.from.address);
     if (m.date) L.push('Date: ' + m.date.text);
     L.push('', STATUS_WORD[f.status] + ': ' + f.headline.plain);
@@ -242,7 +244,8 @@
     if (f.delivery) L.push('', 'What this means from here on: ' + f.delivery.plain);
     if (f.limits.length) { L.push('', 'What these headers cannot show:'); f.limits.forEach(x => L.push('- ' + x[voice])); }
     L.push('', 'Decoded at headers.dns-audit.com.');
-    return vis(L.join('\n'));
+    const out = vis(L.join('\n'));
+    return hide ? HA.parse.hideAddresses(out) : out;
   }
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
@@ -675,13 +678,17 @@
   }
 
   $('go').addEventListener('click', () => run(true));
-  $('copy-report').addEventListener('click', () => {
-    if (!R || !R.input.blockFound) return;
-    const b = $('copy-report');
-    copyText(reportText()).then(() => { b.textContent = 'Copied'; b.classList.add('done'); $('live').textContent = 'Report copied.'; },
-      () => { b.textContent = 'Copy blocked'; $('live').textContent = 'The browser blocked the copy.'; });
-    setTimeout(() => { b.textContent = 'Copy report'; b.classList.remove('done'); }, 2000);
-  });
+  const copyButton = (id, hide) => {
+    const b = $(id), label = b.textContent;
+    b.addEventListener('click', () => {
+      if (!R || !R.input.blockFound) return;
+      copyText(reportText(hide)).then(() => { b.textContent = 'Copied'; b.classList.add('done'); $('live').textContent = hide ? 'Report copied with addresses hidden.' : 'Report copied.'; },
+        () => { b.textContent = 'Copy blocked'; $('live').textContent = 'The browser blocked the copy.'; });
+      setTimeout(() => { b.textContent = label; b.classList.remove('done'); }, 2000);
+    });
+  };
+  copyButton('copy-report', false);
+  copyButton('copy-hidden', true);
   $('clear').addEventListener('click', () => { $('headers').value = ''; sample = ''; run(false); $('headers').focus(); });
   const loadSample = (key, scroll) => {
     const b = document.querySelector('[data-sample="' + key + '"]');
