@@ -47,7 +47,7 @@
     const m = /^i\s*=\s*(\d+)$/i.exec(P.stripComments(head));
     if (m) { out.instance = parseInt(m[1], 10); head = parts.shift() || ''; }
     const headStripped = P.stripComments(head);
-    if (/^[A-Za-z0-9-]+\s*=\s*[A-Za-z0-9_-]+/.test(headStripped)) {
+    if (/^[A-Za-z0-9-]+(?:\s*\/\s*\d+)?\s*=\s*[A-Za-z0-9_-]+/.test(headStripped)) {
       // Exchange Online writes no authserv-id: the value starts with spf=.
       parts.unshift(head);
     } else {
@@ -63,7 +63,8 @@
       const stripped = P.stripComments(part);
       if (!stripped) continue;
       if (/^none$/i.test(stripped)) { out.none = true; continue; }
-      const mm = /^([A-Za-z0-9-]+)\s*=\s*([A-Za-z0-9_-]+)/.exec(stripped);
+      // RFC 8601 2.2: a method may carry a version, as in dkim/1=pass.
+      const mm = /^([A-Za-z0-9-]+)(?:\s*\/\s*\d+)?\s*=\s*([A-Za-z0-9_-]+)/.exec(stripped);
       if (!mm) continue;
       const r = { method: mm[1].toLowerCase(), result: mm[2].toLowerCase(), props: {}, ids: {}, comments: P.extractComments(part), reason: '', text: stripped };
       let pm;

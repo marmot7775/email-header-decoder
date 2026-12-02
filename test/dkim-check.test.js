@@ -388,3 +388,12 @@ test('verify: the building blocks match Node\'s own', () => {
   assert.equal(V.canonBody(' C \r\nD \t E\r\n\r\n\r\n', 'simple'), ' C \r\nD \t E\r\n');
   assert.equal(V.withoutB('DKIM-Signature: v=1; bh=abc=;\r\n b=AAAA\r\n BBBB; d=x.example'), 'DKIM-Signature: v=1; bh=abc=;\r\n b=; d=x.example');
 });
+
+test('verify: a field with a name this page does not know, such as Status, does not change the signed field above it', async () => {
+  // An mbox export adds Status: RO under the last field; it used to be read
+  // as part of Message-ID, and the file then reported a changed signed field.
+  const r = await one(eml({ after: HEAD.concat(['Status: RO']) }), { [NAME]: rec(RSA) });
+  assert.equal(r.outcome, 'pass');
+  const mid = await one(eml({ after: [HEAD[0], 'Approved: yes'].concat(HEAD.slice(1)) }), { [NAME]: rec(RSA) });
+  assert.equal(mid.outcome, 'pass');
+});

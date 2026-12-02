@@ -71,4 +71,6 @@ module.exports.RUNS = {
   'Received-SPF, 100 KB of a-': run('Received-SPF', 'a-'),
   'X-Proofpoint-Spam-Details, 100 KB of a': run('X-Proofpoint-Spam-Details', 'a'),
   'List-Id, 100 KB of a<': run('List-Id', 'a<'),
+  // A display name with one long word and an address after it.
+  'From display name, 100 KB of a': () => [received(1)].concat(TOP).join('\n').replace('From: Alex Rivera <', 'From: "' + 'a'.repeat(100 * 1024) + ' pat@bank.example" <') + '\n',
 };

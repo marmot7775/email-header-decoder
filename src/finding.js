@@ -405,7 +405,9 @@
     const fl = [];
     const fa = message.from;
     if (fa && fa.display && /@/.test(fa.display)) {
-      const m = fa.display.match(/[^\s<>"'()]+@[^\s<>"'()]+/);
+      // One character before the @ is enough to know an address is there; a
+      // run before it would be scanned again from every character of a long word.
+      const m = fa.display.match(/[^\s<>"'()@]@[^\s<>"'()]+/);
       const dd = m ? P.domainOf(m[0]) : '';
       if (dd && fa.domain && HA.psl.orgDomain(dd) !== HA.psl.orgDomain(fa.domain)) fl.push(say('fail', 'The display name shows an address at ' + dd + ', while the real From domain is ' + fa.domain + '. That is a common impersonation layout.', 'The name shown for the sender contains an address at ' + dd + ', but the message comes from ' + fa.domain + '. Forged mail often does this.', fa.src));
     }

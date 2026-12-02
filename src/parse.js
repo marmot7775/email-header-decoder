@@ -111,7 +111,8 @@
   // whose name is unknown, does not start with X-, and has no hyphen:
   // that catches Re:, Fwd:, https:, times, and Outlook's unindented
   // CIP: line under X-Forefront-Antispam-Report. Each such line is
-  // counted as repaired.
+  // counted as repaired. When other lines in the block are still
+  // indented, the rule narrows, so a real field such as Status: stands.
   // Every field keeps its index and the span of raw lines it came from.
   // The lines as they were given, before any repair: only the byte order
   // mark and the line ends are normalized. DKIM verification reads these,
@@ -133,11 +134,23 @@
     }
     const fields = [];
     let current = null, repaired = 0;
+    // Folding survived the copy when some line in the block is still indented.
+    const intact = lines.slice(block.start, block.end).some(l => /^[ \t]+\S/.test(l));
     for (let i = block.start; i < block.end; i++) {
       const line = lines[i];
       const m = isFieldStart(line);
       let continuation = /^[ \t]/.test(line) || !m;
-      if (!continuation && current && !KNOWN.has(m[1].toLowerCase()) && !/^x-/i.test(m[1]) && !m[1].includes('-')) continuation = true;
+      if (!continuation && current && !KNOWN.has(m[1].toLowerCase()) && !/^x-/i.test(m[1]) && !m[1].includes('-')) {
+        // When other folded lines kept their indentation, a line such as
+        // Status: RO is a field of its own (mbox exports and news gateways
+        // add several). Only a token list with nothing after its colon
+        // (CIP:203.0.113.20;) or a short reply prefix under the subject
+        // (Re:, Fwd:, AW:) is still a fold that lost its indentation.
+        const rest = line.slice(m[1].length + 1);
+        const bare = rest !== '' && !/^[ \t]/.test(rest);
+        const reply = m[1].length <= 4 && /^(subject|thread-topic)$/i.test(current.name);
+        continuation = !intact || bare || reply;
+      }
       if (continuation && current) {
         current.rawLines.push(line);
         current.lastLine = i;
@@ -432,10 +445,33 @@
   // before the @ becomes [hidden]. Domains stay, since the diagnosis rests
   // on them. Message-IDs have the same shape and are hidden the same way.
   // A local part may hold = (VERP return addresses) but not end with one,
-  // so a tag written as header.i=@example.com keeps its name.
-  const ADDRESS = /[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]*[A-Za-z0-9!#$%&'*+/?^_`{|}~.-]@((?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9])/g;
+  // so a tag written as header.i=@example.com keeps its name. Any script
+  // counts, a quoted local part counts, and so does an address at an
+  // internationalized domain, an address literal, or a single label.
+  // Read from each @ outward, so a long run with no @ in it costs nothing.
+  const LOCAL_STOP = /[ \t\r\n<>()[\],;:"@]/;
+  const DOMAIN_START = /[\p{L}\p{N}[]/u;
   function hideAddresses(text) {
-    return typeof text === 'string' ? text.replace(ADDRESS, '[hidden]@$1') : text;
+    if (typeof text !== 'string') return text;
+    let out = '', last = 0;
+    for (let at = text.indexOf('@'); at >= 0; at = text.indexOf('@', at + 1)) {
+      const next = text.slice(at + 1, at + 3);
+      if (!next || !DOMAIN_START.test(String.fromCodePoint(next.codePointAt(0)))) continue;
+      let start = at;
+      if (text[at - 1] === '"') {
+        // A quoted local part: back to the quotation mark that opens it.
+        let q = at - 2;
+        while (q >= last && (text[q] !== '"' || text[q - 1] === '\\') && text[q] !== '\n') q--;
+        if (q >= last && text[q] === '"') start = q;
+      } else {
+        while (start > last && !LOCAL_STOP.test(text[start - 1])) start--;
+        if (text[at - 1] === '=') start = at;
+      }
+      if (start === at) continue;
+      out += text.slice(last, start) + '[hidden]';
+      last = at;
+    }
+    return out + text.slice(last);
   }
 
   HA.parse = { parseHeaders, exactLines, sentence, contract, hideAddresses, decodeWords, stripComments, extractComments, parseAddresses, parseDate, parseTagList, domainOf, normalizeText };

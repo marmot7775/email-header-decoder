@@ -200,7 +200,11 @@
     renderFinding();
     const done = (check) => {
       keyBusy = false;
-      if ($('headers').value !== text || !R) return;
+      if (!R) return;
+      // The box changed while the lookup ran: its answer is for other text and
+      // is dropped, and the button is drawn again so it does not stay on
+      // Checking, disabled.
+      if ($('headers').value !== text) { renderFinding(); return; }
       lastCheck = check ? { text, check } : null;
       R = HA.analyze(text, lastCheck ? { keyCheck: lastCheck.check } : undefined);
       renderAll();
@@ -219,7 +223,9 @@
   function reportText(hide) {
     const f = R.finding, m = R.message, L = ['Email Header Decoder report (beta)' + (hide ? ', addresses hidden' : '')];
     if (m.subject) L.push('Subject: ' + (hide ? '(hidden)' : (m.subject.value || '(empty)')));
-    if (m.from) L.push('From: ' + m.from.address);
+    // Hidden, the From line is built from the domain alone: an address in
+    // an odd form (a space in it, a quoted part) never reaches the report.
+    if (m.from) L.push('From: ' + (hide ? '[hidden]' + (m.from.domain ? '@' + m.from.domain : '') : m.from.address));
     if (m.date) L.push('Date: ' + m.date.text);
     L.push('', STATUS_WORD[f.status] + ': ' + f.headline.plain);
     if (f.headline.technical !== f.headline.plain) L.push('Technical: ' + f.headline.technical);
@@ -244,8 +250,10 @@
     if (f.delivery) L.push('', 'What this means from here on: ' + f.delivery.plain);
     if (f.limits.length) { L.push('', 'What these headers cannot show:'); f.limits.forEach(x => L.push('- ' + x[voice])); }
     L.push('', 'Decoded at headers.dns-audit.com.');
-    const out = vis(L.join('\n'));
-    return hide ? HA.parse.hideAddresses(out) : out;
+    // Addresses are hidden before hidden characters are spelled out, so a
+    // <U+200B> inside an address does not cut it in two.
+    const out = L.join('\n');
+    return vis(hide ? HA.parse.hideAddresses(out) : out);
   }
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);

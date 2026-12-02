@@ -25,3 +25,8 @@ test('rich text from Outlook reads every field', () => {
   assert.strictEqual(R.chain.count, 60);
   assert.ok(R.fields.some(f => f.lower === 'authentication-results'));
 });
+
+test('a long display name still gets its address read', () => {
+  const R = HA.analyze(RUNS['From display name, 100 KB of a']());
+  assert.ok(R.finding.flags.some(f => /display name shows an address at bank\.example/.test(f.technical)));
+});
