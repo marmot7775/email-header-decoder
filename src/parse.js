@@ -432,10 +432,33 @@
   // before the @ becomes [hidden]. Domains stay, since the diagnosis rests
   // on them. Message-IDs have the same shape and are hidden the same way.
   // A local part may hold = (VERP return addresses) but not end with one,
-  // so a tag written as header.i=@example.com keeps its name.
-  const ADDRESS = /[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]*[A-Za-z0-9!#$%&'*+/?^_`{|}~.-]@((?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9])/g;
+  // so a tag written as header.i=@example.com keeps its name. Any script
+  // counts, a quoted local part counts, and so does an address at an
+  // internationalized domain, an address literal, or a single label.
+  // Read from each @ outward, so a long run with no @ in it costs nothing.
+  const LOCAL_STOP = /[ \t\r\n<>()[\],;:"@]/;
+  const DOMAIN_START = /[\p{L}\p{N}[]/u;
   function hideAddresses(text) {
-    return typeof text === 'string' ? text.replace(ADDRESS, '[hidden]@$1') : text;
+    if (typeof text !== 'string') return text;
+    let out = '', last = 0;
+    for (let at = text.indexOf('@'); at >= 0; at = text.indexOf('@', at + 1)) {
+      const next = text.slice(at + 1, at + 3);
+      if (!next || !DOMAIN_START.test(String.fromCodePoint(next.codePointAt(0)))) continue;
+      let start = at;
+      if (text[at - 1] === '"') {
+        // A quoted local part: back to the quotation mark that opens it.
+        let q = at - 2;
+        while (q >= last && (text[q] !== '"' || text[q - 1] === '\\') && text[q] !== '\n') q--;
+        if (q >= last && text[q] === '"') start = q;
+      } else {
+        while (start > last && !LOCAL_STOP.test(text[start - 1])) start--;
+        if (text[at - 1] === '=') start = at;
+      }
+      if (start === at) continue;
+      out += text.slice(last, start) + '[hidden]';
+      last = at;
+    }
+    return out + text.slice(last);
   }
 
   HA.parse = { parseHeaders, exactLines, sentence, contract, hideAddresses, decodeWords, stripComments, extractComments, parseAddresses, parseDate, parseTagList, domainOf, normalizeText };
