@@ -352,3 +352,14 @@ test('a DKIM result with only header.i is matched by header.b and takes d= from 
   assert.equal(a.computed.differ, false);
   assert.deepEqual(a.computed.tags, []);
 });
+
+test('RFC 8601 2.2: a method version after the method name is read, not dropped', () => {
+  const ar = HA.auth.parseAuthResults('mx.receiver.example; dkim/1=pass header.d=shop.example; spf / 1 = fail smtp.mailfrom=shop.example; dmarc=pass header.from=shop.example');
+  assert.deepEqual(ar.results.map(r => [r.method, r.result]), [['dkim', 'pass'], ['spf', 'fail'], ['dmarc', 'pass']]);
+  assert.equal(ar.results[0].ids['header.d'], 'shop.example');
+  assert.equal(ar.results[1].ids['smtp.mailfrom'], 'shop.example');
+  // The Exchange Online form, with no authserv-id, takes one too
+  const exo = HA.auth.parseAuthResults('spf/1=pass smtp.mailfrom=shop.example; dkim=none');
+  assert.equal(exo.authserv, '');
+  assert.deepEqual(exo.results.map(r => [r.method, r.result]), [['spf', 'pass'], ['dkim', 'none']]);
+});
