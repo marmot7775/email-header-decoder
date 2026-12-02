@@ -200,7 +200,11 @@
     renderFinding();
     const done = (check) => {
       keyBusy = false;
-      if ($('headers').value !== text || !R) return;
+      if (!R) return;
+      // The box changed while the lookup ran: its answer is for other text and
+      // is dropped, and the button is drawn again so it does not stay on
+      // Checking, disabled.
+      if ($('headers').value !== text) { renderFinding(); return; }
       lastCheck = check ? { text, check } : null;
       R = HA.analyze(text, lastCheck ? { keyCheck: lastCheck.check } : undefined);
       renderAll();
