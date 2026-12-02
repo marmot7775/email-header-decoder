@@ -137,3 +137,41 @@ test('tag=value lists keep order and drop folding whitespace', () => {
   assert.equal(tags.h, 'from:to:subject');
   assert.equal(tags.b, 'Ab12');
 });
+
+// A field whose name this page does not know, with no hyphen, used to be
+// folded into the field above it whenever it was not indented. In a message
+// whose folded lines kept their indentation it is a field.
+const STATUS_MSG = [
+  'Received: from o1.sender.example (o1.sender.example [203.0.113.90])',
+  '        by mx.receiver.example with ESMTPS id c1; Fri, 23 Oct 2026 09:14:02 +0000',
+  'Authentication-Results: mx.receiver.example; dkim=pass header.d=shop.example;',
+  '        dmarc=pass header.from=shop.example',
+  'From: orders@shop.example',
+  'Status: RO',
+  'Subject: Your order',
+  'Approved: yes',
+  'Message-ID: <k1@shop.example>',
+  'Status: RO',
+].join('\n');
+
+test('an unknown field name with no hyphen is a field when the folds kept their indentation', () => {
+  const r = HA.analyze(STATUS_MSG);
+  assert.deepEqual(names(r), ['Received', 'Authentication-Results', 'From', 'Status', 'Subject', 'Approved', 'Message-ID', 'Status']);
+  assert.equal(r.message.from.domain, 'shop.example');
+  assert.equal(r.message.messageId.value, 'k1@shop.example');
+  assert.equal(r.input.repairedLines, 0);
+  assert.equal(r.finding.status, 'pass');
+});
+
+test('lost indentation is still repaired: a reply prefix under Subject, a bare token list, and a paste with no indentation at all', () => {
+  // Folds intact elsewhere, one Subject line unindented
+  const re = HA.analyze(STATUS_MSG.replace('Subject: Your order', 'Subject: A long subject that was folded\nRe: the second half'));
+  assert.equal(re.message.subject.value, 'A long subject that was folded Re: the second half');
+  // Folds intact elsewhere, a token list with no space after its colon
+  const cip = HA.analyze(STATUS_MSG.replace('From: ', 'X-Report:\nCIP:203.0.113.20;CTRY:US;\nFrom: '));
+  assert.ok(!names(cip).includes('CIP'));
+  // No indented line anywhere: every fold was lost, so the old reading stands
+  const flat = HA.analyze(STATUS_MSG.replace(/\n {8}/g, '\n').replace('Subject: Your order', 'Subject: Your order\nNote: half of the subject'));
+  assert.match(flat.message.subject.value, /^Your order Note: half of the subject/);
+  assert.ok(!names(flat).includes('Note'));
+});

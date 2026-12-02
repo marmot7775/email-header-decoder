@@ -111,7 +111,8 @@
   // whose name is unknown, does not start with X-, and has no hyphen:
   // that catches Re:, Fwd:, https:, times, and Outlook's unindented
   // CIP: line under X-Forefront-Antispam-Report. Each such line is
-  // counted as repaired.
+  // counted as repaired. When other lines in the block are still
+  // indented, the rule narrows, so a real field such as Status: stands.
   // Every field keeps its index and the span of raw lines it came from.
   // The lines as they were given, before any repair: only the byte order
   // mark and the line ends are normalized. DKIM verification reads these,
@@ -133,11 +134,23 @@
     }
     const fields = [];
     let current = null, repaired = 0;
+    // Folding survived the copy when some line in the block is still indented.
+    const intact = lines.slice(block.start, block.end).some(l => /^[ \t]+\S/.test(l));
     for (let i = block.start; i < block.end; i++) {
       const line = lines[i];
       const m = isFieldStart(line);
       let continuation = /^[ \t]/.test(line) || !m;
-      if (!continuation && current && !KNOWN.has(m[1].toLowerCase()) && !/^x-/i.test(m[1]) && !m[1].includes('-')) continuation = true;
+      if (!continuation && current && !KNOWN.has(m[1].toLowerCase()) && !/^x-/i.test(m[1]) && !m[1].includes('-')) {
+        // When other folded lines kept their indentation, a line such as
+        // Status: RO is a field of its own (mbox exports and news gateways
+        // add several). Only a token list with nothing after its colon
+        // (CIP:203.0.113.20;) or a short reply prefix under the subject
+        // (Re:, Fwd:, AW:) is still a fold that lost its indentation.
+        const rest = line.slice(m[1].length + 1);
+        const bare = rest !== '' && !/^[ \t]/.test(rest);
+        const reply = m[1].length <= 4 && /^(subject|thread-topic)$/i.test(current.name);
+        continuation = !intact || bare || reply;
+      }
       if (continuation && current) {
         current.rawLines.push(line);
         current.lastLine = i;
