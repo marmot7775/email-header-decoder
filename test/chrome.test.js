@@ -37,6 +37,11 @@ const stripTags = (h) => { let p; do { p = h; h = h.replace(/<[^>]*>/g, ''); } w
 const label = (inner) => stripTags((/<span class="nav-long">([\s\S]*?)<\/span>/.exec(inner) || [])[1] || inner).replace(/\s+/g, ' ').trim();
 const pairs = (html) => anchors(html).map(([, attrs, inner]) => [label(inner), (/\bhref="([^"]*)"/.exec(attrs) || [])[1]]);
 
+test('chrome: the logo goes to dns-audit.com, not to this page', () => {
+  assert.ok(page.includes('<a href="https://dns-audit.com/" class="logo">'));
+  assert.ok(!page.includes('<a href="/" class="logo">'));
+});
+
 test('chrome: the header nav is the canonical list', () => {
   assert.deepEqual(pairs(firstNav), NAV);
 });
