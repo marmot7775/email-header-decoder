@@ -177,6 +177,24 @@ is handed out only after that. Status as of 2026-11-13.
    Worker version fb13a7ac. The live page matched the build byte
    for byte.
 
+8  Unread fields and hop counts.                            DONE
+   From the next steps doc of 2026-11-13, its step 3.
+   scripts/corpus-count.js counts, over an mbox or a folder of
+   .eml files, the field names nothing in the result reads and the
+   hops each message takes. Run 2026-12-13 over 25,265 public list
+   messages (lore.kernel.org, 1 to 7 December) and the 12,864
+   phishing_pot messages received at Outlook.com: no crashes. Hops:
+   10 or fewer covers 99.1% of the list set and 99.2% of the
+   phishing set, so a path of more than 10 hops now gets a note.
+   Fields picked: X-MS-Exchange-Transport-EndToEndLatency (unread
+   in 98% of the phishing set; a warning from ten minutes, 7
+   messages), CFBL-Address (RFC 9477, 5%), and the CrossTenant
+   AuthAs and AuthSource pair when the Organization pair is gone
+   (48 messages). Left unread on purpose: MIME and threading
+   fields, list housekeeping (List-Post, List-Help and the like),
+   and the Microsoft fields that hold only ids, timestamps or
+   undocumented blobs. Tests 294 to 300.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network

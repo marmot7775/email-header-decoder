@@ -158,6 +158,9 @@ ui/fonts/         DM Sans and JetBrains Mono, latin woff2 copied
 test/             node:test suite over analyze() with synthetic
                   fixtures and hostile input. Fixtures are under
                   test/fixtures.
+scripts/corpus-count.js  Counts unread field names and hops over an
+                  mbox or a folder of .eml files. Prints counts
+                  only; real mail is never committed.
 scripts/sentences.js  Writes docs/sentences.md, every string the
                   finding and the filter decode can show, by case.
                   npm run sentences; commit the file with any
