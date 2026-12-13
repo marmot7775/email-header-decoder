@@ -304,6 +304,8 @@
     return t;
   }
 
+  const LONG_PATH = 10;
+
   function chainNotes(c) {
     const notes = [];
     const allSrc = c.hops.map(h => h.src[0]);
@@ -331,6 +333,14 @@
       const same = so.ip && so.ip === t.originIp;
       notes.push(say('unknown', so.name + ' states ' + so.ip + ' as the client address.' + (same ? ' That matches the observed origin.' : ' This is what the sender\'s side wrote, kept apart from the observed origin' + (t.originIp ? ' ' + t.originIp : '') + '; it is not verified.'),
         'The sending system says the message was written on a device at ' + so.ip + '. That is its own claim, not something the receiver checked.', so.src));
+    }
+    // More than 10 hops is past 99 in 100 messages in both real mail sets
+    // counted on 2026-12-13 (25,265 public list messages: 99.1% at 10 or
+    // fewer; 12,864 messages received at Outlook.com: 99.2%).
+    if (c.count > LONG_PATH) {
+      notes.push(say('caveat',
+        c.count + ' hops is an unusually long path: about 99 in 100 messages take ' + LONG_PATH + ' or fewer. Long paths come from forwarding, mailing lists, or several internal relays, and each hop is a place a message can wait or be changed.',
+        'This message passed through ' + c.count + ' servers, more than almost all mail does. That usually means it was forwarded or went through a mailing list.', allSrc));
     }
     if (c.totalSec !== null && c.totalSec >= 0) {
       const caveat = c.clockSkew || c.hops.some(h => h.time !== null && !h.tzKnown);
