@@ -39,7 +39,7 @@ test('sentences: no two cases share a cause and its limits', () => {
     const f = S.run(name, text, check, rec);
     const c = f.cause;
     // A signature check case is there for what the check found.
-    const kc = f.keyCheck ? f.keyCheck.results.flatMap(x => [x.line].concat(x.notes)) : [];
+    const kc = f.keyCheck ? f.keyCheck.results.concat(f.keyCheck.arc ? [f.keyCheck.arc] : []).flatMap(x => [x.line].concat(x.notes)) : [];
     const sg = f.signals ? f.signals.sender.items.concat(f.signals.spam.items, [f.signals.spam.answer]) : [];
     // A record check case is there for what the lookup found.
     const rc = f.recordCheck ? f.recordCheck.results.flatMap(x => [x.line].concat(x.notes)) : [];

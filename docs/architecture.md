@@ -95,7 +95,16 @@ src/dkimkey.js   The signature check. lookup() asks
                  malformed, too-short, dns-failed, sha1, unknown-alg,
                  incomplete, or unsupported, with whether the text
                  came from a file or a paste. One query per name. A
-                 name that is not DNS labels is never sent.
+                 name that is not DNS labels is never sent. It also
+                 returns arc: null with no ARC sets, { complete:
+                 false } for a chain with a part missing, repeated or
+                 out of order, else one entry per set with the
+                 outcome for its ARC-Seal and its
+                 ARC-Message-Signature. sealHash() builds what a
+                 seal signs (RFC 8617 5.1.1): every set up to its
+                 own as AAR, AMS, AS in relaxed form, the last b=
+                 emptied. finding.js arcCheckOf turns it into one
+                 result under keyCheck.arc.
 src/finding.js   The finding, the one sentence result. Reads
                  everything above and writes status, headline,
                  cause, policy consequence, delivery, details, fixes,

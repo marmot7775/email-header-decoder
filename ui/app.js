@@ -170,7 +170,8 @@
   let recBusy = false, lastRec = null;
   const analyzeNow = (text) => HA.analyze(text, lastCheck || lastRec ? { keyCheck: lastCheck ? lastCheck.check : undefined, recordCheck: lastRec ? lastRec.check : undefined } : undefined);
   function keyCheckHtml() {
-    if (!R.auth.signatures.length) return '';
+    const hasArc = R.auth.arc.present;
+    if (!R.auth.signatures.length && !hasArc) return '';
     const kc = R.finding.keyCheck;
     let h = '<h3 id="h-keycheck">The signature</h3>';
     if (sample) return h + '<p class="fpara">' + esc(KEY_UI.sample) + '</p>';
@@ -190,9 +191,20 @@
           (x.facts.length ? '<dl class="meta kc-facts">' + x.facts.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd class="mono">' + esc(v) + '</dd>').join('') + '</dl>' : '') + '</details></div>';
       }
     }
+    // The ARC chain: every seal and the newest message signature, as one result.
+    if (kc && kc.arc) {
+      const x = kc.arc;
+      h += '<div class="kc s-' + x.state + '">' +
+        '<p class="kc-id">' + chip(x.state, x.word) + '<span>' + esc(KEY_UI.arc) + '</span></p>' +
+        '<dl class="kc-two"><dt>' + esc(KEY_UI.arrived) + '</dt><dd>' + esc(x.recorded.plain) + '</dd>' +
+        '<dt>' + esc(KEY_UI.today) + '</dt><dd>' + esc(x.line.plain) + '</dd></dl>';
+      for (const n of x.notes) h += '<p class="fpara">' + esc(n.plain) + '</p>';
+      h += '<details class="more"><summary>Technical details</summary><p class="fpara">' + esc(kc.intro.technical) + '</p>' + says([x.recorded, x.line].concat(x.notes)) +
+        (x.facts.length ? '<dl class="meta kc-facts">' + x.facts.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd class="mono">' + esc(v) + '</dd>').join('') + '</dl>' : '') + '</details></div>';
+    }
     const failed = R.auth.dkim.some(k => k.result && k.result !== 'pass');
     h += '<div class="kc-go"><button type="button" class="btn' + (kc ? '' : ' primary') + '" id="key-check"' + (keyBusy ? ' disabled' : '') + '>' + esc(keyBusy ? KEY_UI.busy : kc ? KEY_UI.again : failed ? KEY_UI.failed : KEY_UI.check) + '</button>' +
-      '<p class="note-line">' + esc(KEY_UI.under) + '</p></div>';
+      '<p class="note-line">' + esc(hasArc ? KEY_UI.underArc : KEY_UI.under) + '</p></div>';
     return h;
   }
   // The text the check verifies: the file's own bytes when the box still
@@ -214,7 +226,7 @@
       R = analyzeNow(text);
       renderAll();
       const kc = R.finding.keyCheck;
-      if (kc && kc.results.length) announce(kc.results.map(x => x.word + ': ' + x.line.plain).join(' '));
+      if (kc && (kc.results.length || kc.arc)) announce(kc.results.concat(kc.arc ? [kc.arc] : []).map(x => x.word + ': ' + x.line.plain).join(' '));
       const b = $('key-check');
       if (b) b.focus({ preventScroll: true });
     };
@@ -295,6 +307,12 @@
         L.push(x.d + ', ' + KEY_UI.arrived.toLowerCase() + ': ' + x.recorded.plain, x.d + ', ' + KEY_UI.today.toLowerCase() + ' (' + f.keyCheck.day + '): ' + x.line.plain);
         if (x.who) L.push(KEY_UI.who + ': ' + x.who.plain);
         x.steps.forEach(st => L.push('- ' + st.plain));
+        x.notes.forEach(n => L.push(n.plain));
+        L.push('Technical: ' + x.line.technical);
+      }
+      if (f.keyCheck.arc) {
+        const x = f.keyCheck.arc;
+        L.push(KEY_UI.arc + ', ' + KEY_UI.arrived.toLowerCase() + ': ' + x.recorded.plain, KEY_UI.arc + ', ' + KEY_UI.today.toLowerCase() + ' (' + f.keyCheck.day + '): ' + x.line.plain);
         x.notes.forEach(n => L.push(n.plain));
         L.push('Technical: ' + x.line.technical);
       }

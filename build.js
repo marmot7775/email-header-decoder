@@ -118,7 +118,7 @@ function jsonLd(page) {
       featureList: [
         'SPF, DKIM, and DMARC results with alignment against the From domain',
         'DMARC result computed independently beside the receiver\'s',
-        'Forwarded mail read through the ARC chain',
+        'Forwarded mail read through the ARC chain, with every ARC seal verified on request',
         'DKIM signature check against the published key, naming why a signature failed',
         'Live DMARC and SPF lookup: the policy and alignment modes today, and SPF evaluated for the sending address',
         'Hop timeline with delays, TLS, and the receiver custody point',

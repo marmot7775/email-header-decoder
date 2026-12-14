@@ -167,6 +167,29 @@ const KEY_CASES = [
 ];
 for (const c of KEY_CASES) CASES.push(c);
 
+// The ARC part of the signature check, per outcome, over the forwarded
+// fixture (two ARC sets, the receiver reported arc=pass) and a copy where
+// it reported arc=fail.
+const ARC_TEXT = require('../test/load.js').fixture('arc-forwarded-i2.txt');
+const ARC_FAILED = ARC_TEXT.replace(/arc=pass/g, 'arc=fail');
+const arcPart = (i, part, d, outcome, o) => Object.assign({ i, part, d, s: 'arc' + i, a: 'rsa-sha256', name: 'arc' + i + '._domainkey.' + d, outcome, src: [] }, o);
+const arcSets = (o) => [1, 2].map((i) => { const d = i === 1 ? 'list.example' : 'forward.example'; const k = (p) => (o[p + i] || 'pass'); return { i, cv: i === 1 ? 'none' : 'pass', seal: arcPart(i, 'seal', d, k('seal')), ams: arcPart(i, 'ams', d, k('ams')) }; });
+const arcKc = (source, o, top) => Object.assign({ at: Date.UTC(2026, 10, 13, 12), day: 'November 13, 2026', source, truncated: false, bodyPresent: true, results: [], arc: { complete: true, sets: arcSets(o || {}) } }, top);
+const ARC_CASES = [
+  ['forwarding record: checks out', ARC_TEXT, arcKc('file')],
+  ['forwarding record: checks out today, failed on arrival', ARC_FAILED, arcKc('file')],
+  ['forwarding record: text not included', ARC_TEXT, arcKc('paste', { ams2: 'no-body' })],
+  ['forwarding record: a seal does not verify', ARC_FAILED, arcKc('file', { seal1: 'header-changed' })],
+  ['forwarding record: newest message signature does not verify', ARC_FAILED, arcKc('file', { ams2: 'body-mismatch' })],
+  ['forwarding record: passed on arrival, fails today, older signature stale', ARC_TEXT, arcKc('file', { seal2: 'key-mismatch', ams1: 'body-mismatch' })],
+  ['forwarding record: a sealer key is gone', ARC_TEXT, arcKc('paste', { seal1: 'no-key' })],
+  ['forwarding record: pasted text', ARC_TEXT, arcKc('paste', { seal2: 'header-changed' })],
+  ['forwarding record: no answer', ARC_TEXT, arcKc('paste', { seal1: 'dns-failed' })],
+  ['forwarding record: rsa-sha1 seal', ARC_TEXT, arcKc('paste', { seal1: 'sha1' })],
+  ['forwarding record: sets incomplete', ARC_TEXT, arcKc('paste', {}, { arc: { complete: false, sets: [] } })],
+];
+for (const c of ARC_CASES) CASES.push(c);
+
 // The record check, per outcome. The DMARC part is the real tree walk read
 // from answers written here, and the SPF part is written out by hand in
 // the shape src/dnsrecords.js returns, so nothing is looked up.
@@ -262,6 +285,13 @@ function lines(f) {
       x.steps.forEach((s, i) => pair('Signature check step ' + (i + 1), s));
       x.notes.forEach((s, i) => pair('Signature check note ' + (i + 1), s));
     });
+    if (f.keyCheck.arc) {
+      const x = f.keyCheck.arc;
+      out.push(['Forwarding record label, plain', x.word]);
+      pair('Forwarding record, on arrival', x.recorded);
+      pair('Forwarding record, today', x.line);
+      x.notes.forEach((s, i) => pair('Forwarding record note ' + (i + 1), s));
+    }
   }
   if (f.recordCheck) {
     pair('Record check', f.recordCheck.intro);

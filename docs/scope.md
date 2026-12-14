@@ -86,7 +86,10 @@ First release
     changed, signed detail changed, wrong key. The result is marked
     as checked today and set beside what the receiver recorded. A
     failure from pasted text is could not confirm; a message file
-    gives a firm answer. rsa-sha1 and ARC seals are not verified.
+    gives a firm answer. rsa-sha1 is not verified. Since 2026-12-14
+    the same button verifies the ARC chain: every ARC-Seal and the
+    newest ARC-Message-Signature (RFC 8617 5.2), shown as one result,
+    the forwarding record.
 
 15. (Added 2026-11-13.) Two questions under the headline: is the
     sender who it appears to be, and did the receiving system treat
