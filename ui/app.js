@@ -692,6 +692,39 @@
   }
 
   // Where the visitor came from, host only; a link within the site is not a source
+  // Compare with another message. The second paste is read the same way
+  // as the first and nothing is looked up for it; compare.js writes every
+  // word. It is held until cleared, and compared again when the first
+  // message changes.
+  let other = null;
+  function compareTable(c, v) {
+    const CU = HA.compare.UI;
+    return '<table class="cmp"><thead><tr><th scope="col">' + esc(CU.fact) + '</th><th scope="col">' + esc(CU.a) + '</th><th scope="col">' + esc(CU.b) + '</th></tr></thead><tbody>' +
+      c.rows.map(r => '<tr class="' + (r.differs ? 'differs' : 'same') + '"><th scope="row">' + esc(r.label[v]) + (r.differs ? ' <span class="st caveat"><span class="sym" aria-hidden="true">' + STATES.caveat[0] + '</span>' + esc(CU.differs) + '</span>' : '') + '</th>' +
+        '<td data-l="' + esc(CU.a) + '">' + esc(r.a[v]) + '</td><td data-l="' + esc(CU.b) + '">' + esc(r.b[v]) + '</td></tr>').join('') + '</tbody></table>';
+  }
+  function renderCompare(tell) {
+    const box = $('compare');
+    box.hidden = !(R && R.input.blockFound);
+    if (box.hidden || !other) { $('compare-out').innerHTML = ''; return; }
+    const c = HA.compare.of(R, other.R);
+    if (c.unread) { $('compare-out').innerHTML = '<p class="fpara">' + esc(c.unread.plain) + '</p>'; if (tell) announce(c.unread.plain); return; }
+    $('compare-out').innerHTML = '<p class="fpara">' + esc(c.summary.plain) + '</p>' + compareTable(c, 'plain') +
+      '<details class="more"><summary>Technical details</summary><p class="fpara">' + esc(c.summary.technical) + '</p>' + compareTable(c, 'technical') + '</details>';
+    if (tell) announce(c.summary.plain);
+  }
+  function runCompare() {
+    const text = $('headers-b').value;
+    if (!text.trim() || !R) { other = null; renderCompare(false); return; }
+    let B = null;
+    try { B = HA.analyze(text); } catch (e) { B = null; }
+    const fresh = !other || other.text !== text;
+    other = { text, R: B };
+    renderCompare(true);
+    // One note per new second message, the same four facts as any read.
+    if (fresh && B && B.input.blockFound && B.finding) send({ tool: 'header-decoder', status: B.finding.status || 'unknown', sample: false, ref: referrerHost() });
+  }
+
   function referrerHost() {
     try { const h = new URL(document.referrer).hostname; if (h && h !== location.hostname) return h; } catch (e) { /* no referrer */ }
     return undefined;
@@ -739,6 +772,7 @@
       $('finding').innerHTML = '<h2 id="h-finding">Could not read these headers</h2><p>Something in this paste stopped the page from reading it.</p>';
       ['filters', 'message', 'alignment', 'auth', 'path', 'raw'].forEach(id => { $(id).innerHTML = ''; $(id).hidden = true; });
       announce('Could not read these headers.');
+      renderCompare(false);
       return;
     }
     $('results').hidden = false;
@@ -747,10 +781,12 @@
       $('finding').innerHTML = '<h2 id="h-finding">Nothing to read</h2>' + says(R.input.notes);
       ['filters', 'message', 'alignment', 'auth', 'path', 'raw'].forEach(id => { $(id).innerHTML = ''; $(id).hidden = true; });
       announce('Nothing to read. ' + R.input.notes.map(n => n.plain).join(' '));
+      renderCompare(false);
       return;
     }
     ['filters', 'message', 'alignment', 'auth', 'path', 'raw'].forEach(id => { $(id).hidden = false; });
     renderAll();
+    renderCompare(false);
     announce(STATUS_WORD[R.finding.status] + ': ' + R.finding.headline.plain);
     note(text);
     if (scroll) $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -777,6 +813,10 @@
   }
 
   $('go').addEventListener('click', () => run(true));
+  $('compare-go').addEventListener('click', runCompare);
+  $('compare-clear').addEventListener('click', () => { $('headers-b').value = ''; runCompare(); $('headers-b').focus(); });
+  $('headers-b').addEventListener('paste', () => setTimeout(runCompare, 0));
+  $('headers-b').addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runCompare(); });
   const copyButton = (id, hide) => {
     const b = $(id), label = b.textContent;
     b.addEventListener('click', () => {

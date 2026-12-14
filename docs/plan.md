@@ -1,6 +1,6 @@
 Email Header Decoder, plan
 
-Eleven steps. Each ends with a report and a commit, and the next prompt
+Fourteen steps. Each ends with a report and a commit, and the next prompt
 is handed out only after that. Status as of 2026-12-14.
 
 1  Repo, parser, hop timeline, page skeleton, tests, build.    DONE
@@ -265,7 +265,43 @@ is handed out only after that. Status as of 2026-12-14.
    None for a sample, a mailbox provider's own domain, a look-alike
    or hidden character From domain, or no single From domain.
    build.js allows the sendermap host. The scope had parked this;
-   it came off the parked list. Tests 331 to 336.
+   it came off the parked list. Tests 331 to 336. PR 64, main
+   8fd83dd, live 2026-12-14 as Worker version fe8b5946.
+
+12 Sending platforms from Sendermap's catalog.             DONE
+   scripts/platforms-import.js reads Sendermap's vendors.json and
+   writes src/platform-catalog.js: 89 services and 105 domains from
+   release 0.1.16, by the registrable domain of each SPF include and
+   return path host. providers.js merges it into PLATFORMS, which
+   goes from 21 names to 93. Left out: mailbox providers, security
+   gateways, DMARC reporting and SPF hosting services, any domain
+   two vendors share, and adobe.com and oraclecloud.com, general
+   company domains the catalog lists under one product. The
+   confidence rules are unchanged. Tests 336 to 341. PR 65, main
+   4923a6d, live 2026-12-14 as Worker version f4b3019f. CodeQL
+   flagged two lines of the new test as URL substring checks; they
+   were exact matches on a list, and PR 66 rewrote them (main
+   d0f11ec, Worker version 8cf650aa).
+
+13 Compare two messages.                                   DONE
+   src/compare.js: compare.of(A, B) returns a summary and nine
+   rows (DMARC result, From domain, SPF, DKIM signatures,
+   Return-Path domain, sending platform, first relay, receiver,
+   forwarding), each in both voices with a differs flag. The page
+   adds a closed section under the finding with a second paste
+   box; the comparison follows the first message when it changes.
+   On a phone each row stacks. Tests 341 to 349, one of them over
+   every pair of fixtures for wording. Chromium at 1280 light, 375
+   and 320 dark: no sideways scroll, no errors, no request but the
+   usage note. PR 69, main 6bd859c, live 2026-12-14 as Worker
+   version 300bd496.
+
+14 Deploy on merge.                                        DONE
+   A deploy job in .github/workflows/test.yml runs after the tests
+   on a push to main: build, wrangler deploy, then a check that
+   headers.dns-audit.com serves the page just built, byte for byte.
+   It never runs for a pull request, and without the secret it
+   warns and deploys nothing. Same shape as the onboarding form's.
 
 12 Look-alike From domains in other alphabets.             DONE
    Picked by Neil on 2026-12-14. A From domain such as
@@ -668,6 +704,22 @@ Decisions
 2026-12-14  Neil could not supervise and said to keep going down the
             list and use judgement. Steps from 10 on were picked and
             settled that way, each recorded here.
+2026-12-14  Deploy on merge, settled without being asked. Every
+            step this month was merged and then deployed by hand
+            with the same three commands, and once a failed check
+            was merged past. The job removes the hand step; the
+            token is the one the onboarding form's job already
+            uses, stored as a repository secret.
+2026-12-14  Comparison, settled without being asked. It lists what
+            differs and gives no cause: two messages rarely differ
+            in one thing. Rows compare on the registrable domain, so
+            a rotating host or address is not noise. The second
+            message sends a usage note like any read. Copy report
+            does not carry the comparison yet.
+2026-12-14  Platform catalog, settled without being asked. Generated
+            and committed, not fetched: the page loads nothing. This
+            page's own 21 names and their header evidence win over
+            the catalog's, so no existing result changes its name.
 2026-12-14  Whole domain links, settled without being asked. Both
             sites already run from ?d=. The links open in a new tab
             so the pasted headers are not lost. A click is logged by

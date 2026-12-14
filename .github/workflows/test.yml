@@ -1,5 +1,6 @@
 # Tests and the build on every push to main and every pull request. Coverage
 # comes from Node's own test runner, so the repo stays at zero dependencies.
+# A push to main that passes is then deployed to headers.dns-audit.com.
 name: Test
 
 on:
@@ -37,3 +38,53 @@ jobs:
           files: lcov.info
           # A Codecov outage, or the repo not yet switched on there, should not block a merge.
           fail_ci_if_error: false
+
+  # Deploys main to the email-header-decoder Worker (headers.dns-audit.com)
+  # after the tests pass, then checks the live page is the page just built.
+  # Needs the repository secret CLOUDFLARE_API_TOKEN (Edit Cloudflare Workers
+  # template) and the repository variable CLOUDFLARE_ACCOUNT_ID. Without the
+  # secret it warns and deploys nothing. Never runs for a pull request.
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # One deploy at a time; a newer merge waits for the running one.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 22
+      - name: Build
+        if: env.HAS_TOKEN == 'true'
+        run: node build.js
+      - uses: cloudflare/wrangler-action@v3
+        if: env.HAS_TOKEN == 'true'
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.148.0"
+          command: deploy
+      - name: Check the live page is this build
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS https://headers.dns-audit.com/ | cmp -s - dist/index.html; then echo "Live page matches the build."; exit 0; fi
+            sleep 4
+          done
+          echo "::error title=Live page differs::headers.dns-audit.com does not serve the page this run built."
+          exit 1
+      - name: No token yet
+        if: env.HAS_TOKEN != 'true'
+        # A warning annotation, so the run page says the deploy was skipped
+        # instead of showing a green tick that reads as deployed.
+        run: echo "::warning title=Not deployed::CLOUDFLARE_API_TOKEN is not set; deploy skipped. Deploy by hand as in the README."

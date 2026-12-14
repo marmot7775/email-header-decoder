@@ -137,6 +137,10 @@ src/auth.js       Authentication-Results per RFC 8601 (Google form
                   Received-SPF, DKIM-Signature, the ARC set per RFC
                   8617 with chain checks, identifier alignment, and
                   a computed DMARC result beside the reported one.
+src/platform-catalog.js  Generated. Sending services and the domains
+                  they send from, taken from Sendermap's vendor
+                  catalog by scripts/platforms-import.js. Never edit
+                  by hand.
 src/providers.js  Filter header decode (Microsoft SCL, BCL, CAT,
                   SFV, IPV, compauth; Proofpoint; Mimecast; Cisco;
                   Barracuda; SpamAssassin; Rspamd), platform
@@ -189,6 +193,9 @@ test/             node:test suite over analyze() with synthetic
 scripts/corpus-count.js  Counts unread field names and hops over an
                   mbox or a folder of .eml files. Prints counts
                   only; real mail is never committed.
+src/compare.js    Two analyzed messages, fact by fact: what differs.
+scripts/platforms-import.js  Writes src/platform-catalog.js from
+                  Sendermap's vendors.json.
 scripts/sentences.js  Writes docs/sentences.md, every string the
                   finding and the filter decode can show, by case.
                   npm run sentences; commit the file with any
@@ -211,7 +218,14 @@ ships; test/load.js loads the same list.
 
 Tests: node --test test/
 Build: node build.js
-Deploy: node build.js, then wrangler deploy (token and account in
+Deploy: a merge to main deploys by itself since 2026-12-14. The
+deploy job in .github/workflows/test.yml runs after the tests on a
+push to main: it builds, runs wrangler deploy, and fails unless
+headers.dns-audit.com then serves the page it built. It needs the
+repository secret CLOUDFLARE_API_TOKEN and the repository variable
+CLOUDFLARE_ACCOUNT_ID. After a merge, watch that run (gh run watch)
+before calling the work live. By hand, when the job cannot run:
+node build.js, then wrangler deploy (token and account in
 ~/.config/cloudflare/env; wrangler is in
 ~/.local/share/wrangler4/node_modules/.bin). Push to GitHub first.
 
@@ -275,7 +289,18 @@ Platform confidence: high for a platform header or two kinds of
 evidence, medium for Return-Path or DKIM d= alone, low for the
 relay name alone. A fix names the platform only at high
 confidence. Platform matches are on label boundaries, not
-substrings.
+substrings. Since 2026-12-14 the names this page did not have come
+from Sendermap's catalog (src/platform-catalog.js), so the two tools
+name a service the same way. Only vendors in its Marketing,
+Transactional, Support and CRM, and Commerce and apps categories are
+taken, by the registrable domain of their SPF includes and return
+path hosts. Mailbox providers, security gateways, and DMARC
+reporting or SPF hosting services are left out, and so is a domain
+two vendors share. A name and a domain this page already had keep
+their place, and catalog entries carry no header evidence, so one
+alone is never above medium. To refresh: node
+scripts/platforms-import.js path/to/sendermap/data/vendors.json
+"sendermap <version>", then run the tests.
 
 X-Microsoft-Antispam-Mailbox-Delivery is shown as written. Its
 dest field alone gets a reading, I as the Inbox and J as the Junk
@@ -327,6 +352,15 @@ cause replaces the finding's line that the headers cannot show
 which only when the receiver recorded dkim=fail for that signature.
 RSA keys under 1024 bits are not valid (RFC 8301 3.2), and 1024 to
 2047 bits is a caveat on a result that otherwise checks out.
+
+Comparing two messages (2026-12-14). A second paste box under the
+finding compares the message on screen with another, row by row:
+DMARC result, From domain, SPF, DKIM signatures, Return-Path domain,
+sending platform, first relay, receiver, forwarding. A host or
+address under the same registrable domain is not a difference. The
+page lists what differs and never says which difference caused a
+different result. Nothing is looked up for the second message; it
+sends one usage note with the same four facts as any read.
 
 The whole domain links (2026-12-14). Under the finding, two links
 open the From domain's audit at dns-audit.com/?d= and its sender map

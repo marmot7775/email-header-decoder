@@ -367,6 +367,21 @@
     { name: 'Microsoft 365', headers: [], domains: ['outbound.protection.outlook.com', 'onmicrosoft.com'] },
     { name: 'Google Workspace', headers: [], domains: ['gappssmtp.com'] },
   ];
+  // Sendermap's catalog adds the services this list does not name, by the
+  // domains they send from (src/platform-catalog.js). A name already here
+  // gains the catalog's domains; a domain already here keeps its name.
+  (function merge() {
+    const cat = HA.platformCatalog;
+    if (!cat) return;
+    const taken = new Set(PLATFORMS.flatMap(p => p.domains));
+    for (const [name, domains] of cat.vendors) {
+      const fresh = domains.filter(d => !taken.has(d));
+      if (!fresh.length) continue;
+      const have = PLATFORMS.find(p => p.name === name);
+      if (have) have.domains.push(...fresh); else PLATFORMS.push({ name, headers: [], domains: fresh });
+      for (const d of fresh) taken.add(d);
+    }
+  })();
   const onDomain = (d, base) => !!d && (d === base || d.endsWith('.' + base));
 
   function detectPlatform(fields, message, auth, chain) {
