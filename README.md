@@ -49,6 +49,12 @@ Live at https://headers.dns-audit.com, part of
   malformed key, a key that isn't the one that signed, a changed
   body, or a changed signed header. What the receiver recorded at
   delivery stays beside it as a separate fact.
+- **It can look up the DNS records as they stand today.** Select
+  the lookup and the page finds the DMARC record by the RFC 9989
+  tree walk, reads the policy and the alignment modes, and says
+  whether the message aligns under them. It evaluates the SPF record
+  for the address the receiver saw and names the term that matched,
+  or the error: two records, more than 10 lookups, a dead include.
 - **It says what the result means from here on.** Where an RFC or
   the published sender rules of Google, Yahoo, or Microsoft's
   Outlook.com cover the result, one sentence says what to expect
@@ -79,9 +85,13 @@ storage under the key `theme`, the same way dns-audit.com saves it.
 
 The finding reads the results the receiving server recorded at
 delivery. The organizational domain comes from a short built-in
-suffix list. ARC seals are checked for structure, not verified.
+suffix list until you run the record lookup, which finds it by the
+tree walk. ARC seals are checked for structure, not verified.
 
-The signature check is the one part that looks anything up. It runs
+Two parts look things up, each from its own button, both at
+cloudflare-dns.com. The record lookup reads DMARC and SPF records
+(TXT, A, AAAA, MX) and doesn't evaluate SPF macros or ptr. The
+signature check runs
 when you select its button, asks cloudflare-dns.com for the TXT
 record at the DKIM key name, and verifies rsa-sha256 and
 ed25519-sha256 signatures. It doesn't verify rsa-sha1, which RFC

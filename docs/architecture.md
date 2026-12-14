@@ -10,8 +10,11 @@ name, the finding status, whether a sample was read, and the host name
 of the linking site (ref), with no header text, addresses or domains.
 The signature check, when the reader presses its button, sends a TXT
 query for each DKIM key name (selector._domainkey.domain) to
-cloudflare-dns.com over DNS over HTTPS. Nothing is looked up on
-paste, on page load, or for a built-in sample.
+cloudflare-dns.com over DNS over HTTPS. The record check, from its
+own button, asks the same host for the DMARC records of the tree
+walk and the SPF records an evaluation reads (TXT, A, AAAA, MX).
+Nothing is looked up on paste, on page load, or for a built-in
+sample.
 The same files run under Node for tests. This is the plan for the
 product, not a prototype shortcut.
 
@@ -122,9 +125,28 @@ src/finding.js   The finding, the one sentence result. Reads
                  groups on the receiver's side, without compauth),
                  each with a state, an answer, and its items, plus
                  a scope sentence when nothing fired.
+                 recordCheckOf turns a record check into two
+                 blocks, DMARC and SPF, each with what the receiver
+                 recorded, what the lookup found today, who fixes
+                 it, notes, and facts. REC_UI holds its words.
+src/dnsrecords.js  The record check. walkNames and walk follow RFC
+                 9989 4.10: the domain, then seven labels when it
+                 has eight or more, then each parent, at most eight
+                 names, stopping at a psd tag. walkRead gives the
+                 organizational domain (psd=n, one below psd=y, or
+                 the fewest labels) and policyOf the record and tag
+                 that apply. spfParse and spfEval are check_host()
+                 of RFC 7208 for one address: ip4, ip6, a, mx,
+                 exists, include, redirect, the 10 lookup and two
+                 void lookup limits, and unknown at a macro or ptr.
+                 ipParse reads IPv4, IPv6, and mapped addresses as
+                 BigInt. checkAll(R, fetch, opts) takes an analysis
+                 result and returns { dmarc, orgs, spf, queries }.
+                 lookup() in dkimkey.js takes the record type.
 src/analyze.js   analyze(text, opts) returns one plain result object.
                  The page renders it; the tests assert on it.
-                 opts.keyCheck is a signature check to state.
+                 opts.keyCheck is a signature check to state, and
+                 opts.recordCheck a record check.
 
 ui/page.html     Markup and tokens. The shared site header,
                  the paste box, then the results: finding (headline,
@@ -183,7 +205,8 @@ up.
 
 Result object (what the page renders)
 input, message, finding (with keyCheck: null, or the signature check
-as intro and per signature results), alignment (rows per identifier with
+as intro and per signature results, and recordCheck the same way for
+the DMARC and SPF blocks), alignment (rows per identifier with
 aligned, strict, mode), auth (all A-R, primary, spf, dkim, dmarc,
 computed, arc, arcResult, compauth, unbackedDkim), chain (hops, totalSec,
 slowestIdx, clockSkew, originIp), decoded (filters, platform,

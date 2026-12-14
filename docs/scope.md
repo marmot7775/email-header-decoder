@@ -19,7 +19,9 @@ fields: the tool, the finding status, whether a
 built-in sample was read, and the host name of the linking site.
 The signature check (2026-11-13) looks up a DKIM key at
 cloudflare-dns.com when the reader presses its button, and sends
-only the name selector._domainkey.domain.
+only the name selector._domainkey.domain. The record check
+(2026-12-14) asks the same host for DMARC and SPF records when the
+reader presses its button, and sends DNS names and record types.
 
 Where it lives
 headers.dns-audit.com, a static site on Cloudflare, with the same
@@ -93,6 +95,17 @@ First release
     no score. When nothing fires it says so, and that it covers
     the headers only.
 
+16. (Added 2026-12-14.) The record check. One button, Look up the
+    DNS settings. It reads the DMARC record that covers the From
+    domain by the RFC 9989 tree walk, with adkim, aspf, and the
+    organizational domain, and says whether the results the receiver
+    recorded align under them today. It evaluates the SPF record for
+    the address the receiver saw and names the term that matched, or
+    why the record is an error: two records, a term that does not
+    parse, more than 10 lookups, void lookups, an include with no
+    record. Each result stands beside what the receiver recorded. A
+    macro or ptr term is not evaluated.
+
 Parked
 Bounce and SMTP code decoding (separate tool).
 Shareable result links (a link would have to carry the headers to
@@ -108,7 +121,8 @@ never committed. Hostile input: folded garbage, missing Received,
 no Authentication-Results, two From headers. The signature check is
 tested with RSA and Ed25519 keys made inside the tests, synthetic
 signed messages, the RFC 8463 Appendix A example, and a stand-in for
-fetch, so no test makes a DNS query. Browser check with
+fetch, so no test makes a DNS query. The record check is tested the
+same way, over a table of made-up DNS answers. Browser check with
 Playwright at desktop and phone widths, dark and light.
 
 Build plan

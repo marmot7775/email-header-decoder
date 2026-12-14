@@ -1,7 +1,7 @@
 Email Header Decoder, plan
 
-Seven steps. Each ends with a report and a commit, and the next prompt
-is handed out only after that. Status as of 2026-11-13.
+Nine steps. Each ends with a report and a commit, and the next prompt
+is handed out only after that. Status as of 2026-12-14.
 
 1  Repo, parser, hop timeline, page skeleton, tests, build.    DONE
    parse.js (header block in a bare paste, a full .eml, a Show
@@ -194,6 +194,41 @@ is handed out only after that. Status as of 2026-11-13.
    fields, list housekeeping (List-Post, List-Help and the like),
    and the Microsoft fields that hold only ids, timestamps or
    undocumented blobs. Tests 294 to 300.
+
+9  The record check: live DMARC and SPF lookup.            DONE
+   Picked by Neil on 2026-12-14 from a list of seven possible
+   improvements. A second button under the signature check, Look up
+   the DNS settings. src/dnsrecords.js: the DMARC tree walk of RFC
+   9989 4.10 from the From domain (at most eight names, stopping at
+   a psd tag), the organizational domain by psd=n, one below psd=y,
+   or the fewest labels, the record and tag that set the policy
+   (p, sp, np), the same walk for the SPF domain and up to six DKIM
+   d= domains, and check_host() of RFC 7208 for the address the
+   receiver saw: ip4, ip6, a, mx, exists, include, redirect, the 10
+   lookup and two void lookup limits, an include with no record, and
+   two records. dkimkey.lookup takes a record type. finding.js
+   writes two blocks, DMARC and SPF, each with what the receiver
+   recorded and what the lookup found today, who fixes it, notes
+   (policy changed since delivery, p= written wrong, t=y, pct, no
+   rua, a tree walk that disagrees with the suffix list), and facts.
+   Alignment today uses the record's adkim and aspf over the results
+   the receiver recorded, so adkim=s on a relaxed pass reads Fails
+   today. When the DMARC part answers, the adkim and aspf limit and
+   the suffix list limit leave the limits list, and the advice to
+   move off p=none is dropped if the record already moved. Copy
+   report carries both blocks. docs/sentences.md gains 24 cases.
+   Tests 300 to 320: addresses and networks, every SPF mechanism and
+   error, the walk's names and the three organizational domain
+   rules, the record parser, each sentence in both voices, the
+   button while a lookup is in flight, one call site, nothing for a
+   sample, and a check that a macro never reaches a query. Browser
+   check in Chromium at 1280 light and 375 dark with live lookups
+   for three public domains: no lookup before the button, four to
+   six queries a press, no button on a sample, no sideways scroll,
+   no page or CSP errors, and no host but cloudflare-dns.com and
+   dns-audit.com. Not done: the real mail sets were not rerun, since
+   nothing changes without a record check; ARC seal verification;
+   SPF macros and ptr.
 
 Decisions
 
@@ -571,3 +606,22 @@ Decisions
             address before the @ hidden (HA.parse.hideAddresses).
             Domains and IP addresses stay, since the diagnosis rests
             on them. No tool in the October survey redacts for you.
+2026-12-14  Neil picked the live DMARC and SPF lookup. It replaces the
+            2026-11-13 rule that DKIM keys are the only thing looked
+            up. Same host, same conditions: only from a button, never
+            on paste, on page load, or for a sample.
+2026-12-14  Record check rules, settled without being asked. Its own
+            button, not the signature check's, so a press says what
+            it looks up and a message with no signature still gets
+            it. The tree walk of RFC 9989, not the suffix list, gives
+            the organizational domain once it answers. Alignment
+            today is computed over the receiver's recorded results;
+            DKIM is not verified again here. An SPF term with a macro
+            is never built into a name, so no local part and no
+            client address goes into a query; the result is not
+            evaluated unless an earlier term matched. ptr is not
+            evaluated. np= applies only when the From domain's own
+            name does not exist. A recorded result that differs from
+            today's is a caveat with no reason given. t=y is named as
+            test mode without saying what a receiver does with it.
+            Who fixes it is not written for forwarded or list mail.

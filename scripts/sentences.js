@@ -167,8 +167,68 @@ const KEY_CASES = [
 ];
 for (const c of KEY_CASES) CASES.push(c);
 
-function run(name, text, check) {
-  const r = HA.analyze(text, check ? { keyCheck: check } : undefined);
+// The record check, per outcome. The DMARC part is the real tree walk read
+// from answers written here, and the SPF part is written out by hand in
+// the shape src/dnsrecords.js returns, so nothing is looked up.
+const DR = HA.dnsrecords;
+const RC_DAY = { at: Date.UTC(2026, 11, 14, 12), day: 'December 14, 2026' };
+// table: name without _dmarc. to a record, a list of records, or 'failed'.
+function rcWalk(domain, table) {
+  const names = DR.walkNames(domain);
+  return DR.policyOf(DR.walkRead(domain, names, names.map((n) => {
+    const a = table[n];
+    return a === 'failed' ? { status: 'timeout', records: [], why: 'no response' } : a === undefined ? { status: 'nxdomain', records: [] } : { status: 'ok', records: [].concat(a) };
+  })));
+}
+const rcSpf = (o) => Object.assign({ domain: 'shop.example', ip: '203.0.113.90', at: 'shop.example', path: [], lookups: 0, voids: 0, visited: [], record: 'v=spf1 include:_spf.mailer.example ip4:198.51.100.0/24 -all' }, o);
+const SPF_LISTED = rcSpf({ result: 'pass', term: 'ip4:203.0.113.0/24', at: '_spf.mailer.example', path: ['shop.example'], lookups: 1 });
+const SPF_NOT = rcSpf({ result: 'fail', term: '-all', lookups: 1 });
+const RC_REC = 'v=DMARC1; p=reject; rua=mailto:reports@shop.example';
+function rc(table, spf, o) {
+  o = o || {};
+  const dmarc = rcWalk(o.from || 'shop.example', table);
+  const orgs = Object.assign({ [o.from || 'shop.example']: dmarc.org }, o.orgs);
+  return Object.assign({ from: o.from || 'shop.example', dmarc, orgs, spf, queries: 4 }, RC_DAY);
+}
+const RC_AR = (spf, dmarc, d) => 'dkim=pass header.d=' + (d || 'shop.example') + ' header.s=s1; spf=' + spf + ' smtp.mailfrom=b-1@shop.example smtp.remote-ip=203.0.113.90; ' + dmarc;
+const RC_DM_PASS = 'dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example';
+const RC_PASS = rcv({ ar: RC_AR('pass', RC_DM_PASS), sigs: [['shop.example', 's1']] });
+const RC_SPF_FAIL = rcv({ ar: RC_AR('fail', RC_DM_PASS), sigs: [['shop.example', 's1']] });
+const RC_SUB = rcv({ ar: RC_AR('fail', RC_DM_PASS, 'mail.shop.example'), sigs: [['mail.shop.example', 's1']] });
+const RC_NONE_THEN = rcv({ ar: RC_AR('pass', 'dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=shop.example'), sigs: [['shop.example', 's1']] });
+const RC_NEWS = rcv({ ar: 'dkim=pass header.d=news.shop.example header.s=s1; spf=pass smtp.mailfrom=b-1@news.shop.example smtp.remote-ip=203.0.113.90; dmarc=pass (p=QUARANTINE sp=NONE dis=NONE) header.from=news.shop.example', sigs: [['news.shop.example', 's1']], from: 'Shop news <news@news.shop.example>' });
+const RC_NO_IP = rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; spf=pass smtp.mailfrom=b-1@shop.example; ' + RC_DM_PASS, sigs: [['shop.example', 's1']], received: false });
+const spfErr = (why, o) => rcSpf(Object.assign({ result: 'permerror', why, lookups: 3 }, o));
+const REC_CASES = [
+  ['record check: matches, server listed', RC_PASS, rc({ 'shop.example': RC_REC }, SPF_LISTED)],
+  ['record check: exact match asked for, server not listed', RC_SUB, rc({ 'shop.example': 'v=DMARC1; p=reject; adkim=s; aspf=s; rua=mailto:reports@shop.example' }, SPF_NOT, { orgs: { 'mail.shop.example': 'shop.example' } })],
+  ['record check: exact match asked for, and it matches exactly', RC_PASS, rc({ 'shop.example': 'v=DMARC1; p=reject; adkim=s; aspf=s; rua=mailto:reports@shop.example' }, null)],
+  ['record check: setting from the main domain', RC_NEWS, rc({ 'shop.example': 'v=DMARC1; p=quarantine; sp=none; rua=mailto:reports@shop.example' }, rcSpf({ domain: 'news.shop.example', at: 'news.shop.example', result: 'pass', term: 'ip4:203.0.113.90', record: 'v=spf1 ip4:203.0.113.90 -all' }), { from: 'news.shop.example' })],
+  ['record check: setting changed since, test mode, pct, no reports address', RC_NONE_THEN, rc({ 'shop.example': 'v=DMARC1; p=quarantine; pct=20; t=y' }, null)],
+  ['record check: p= written wrong', RC_NONE_THEN, rc({ 'shop.example': 'v=DMARC1; p=monitor; rua=mailto:reports@shop.example' }, null)],
+  ['record check: no setting today, one on arrival', RC_PASS, rc({}, null)],
+  ['record check: two DMARC records', RC_PASS, rc({ 'shop.example': [RC_REC, 'v=DMARC1; p=none'] }, null)],
+  ['record check: no answer', RC_PASS, rc({ 'shop.example': 'failed' }, rcSpf({ result: 'temperror', why: 'dns', name: 'shop.example', record: '' }))],
+  ['record check: a parent name gave no answer', RC_SUB, rc({ 'shop.example': RC_REC, example: 'failed' }, null, { orgs: { 'mail.shop.example': null } })],
+  ['record check: organization begins elsewhere, so it fails today', RC_SUB, rc({ 'shop.example': RC_REC + '; psd=n' }, null, { orgs: { 'mail.shop.example': 'mail.shop.example' } })],
+  ['record check: server not listed, failed on arrival', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, SPF_NOT)],
+  ['record check: server not listed today, softfail, listed on arrival', RC_PASS, rc({ 'shop.example': RC_REC }, rcSpf({ result: 'softfail', term: '~all', record: 'v=spf1 ip4:198.51.100.0/24 ~all' }))],
+  ['record check: server listed today, failed on arrival', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, SPF_LISTED)],
+  ['record check: no SPF record', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, rcSpf({ result: 'none', why: 'no-record', record: '' }))],
+  ['record check: two SPF records', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, spfErr('multiple', { count: 2, record: '', lookups: 0 }))],
+  ['record check: SPF record does not parse', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, spfErr('syntax', { detail: 'ipv4:203.0.113.90 is not an SPF term' }))],
+  ['record check: SPF over 10 lookups', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, spfErr('lookups', { lookups: 11 }))],
+  ['record check: SPF void lookups', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, spfErr('voids', { voids: 3 }))],
+  ['record check: SPF include with no record', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, spfErr('include-none', { term: 'include:_spf.gone.example', name: '_spf.gone.example' }))],
+  ['record check: SPF mx with too many servers', RC_SPF_FAIL, rc({ 'shop.example': RC_REC }, spfErr('mx-count', { term: 'mx' }))],
+  ['record check: SPF macro not evaluated', RC_PASS, rc({ 'shop.example': RC_REC }, rcSpf({ result: 'unknown', why: 'macro', term: 'exists:%{i}._spf.shop.example', lookups: 1 }))],
+  ['record check: SPF ptr not evaluated', RC_PASS, rc({ 'shop.example': RC_REC }, rcSpf({ result: 'unknown', why: 'ptr', term: 'ptr', lookups: 1 }))],
+  ['record check: no sending address in the headers', RC_NO_IP, rc({ 'shop.example': RC_REC }, rcSpf({ ip: '', result: 'not-evaluated', why: 'no-ip' }))],
+];
+for (const c of REC_CASES) CASES.push([c[0], c[1], undefined, c[2]]);
+
+function run(name, text, check, rec) {
+  const r = HA.analyze(text, check || rec ? { keyCheck: check, recordCheck: rec } : undefined);
   if (!r.finding) throw new Error(name + ': no finding');
   return r.finding;
 }
@@ -201,6 +261,17 @@ function lines(f) {
       if (x.who) pair('Signature check, who fixes it', x.who);
       x.steps.forEach((s, i) => pair('Signature check step ' + (i + 1), s));
       x.notes.forEach((s, i) => pair('Signature check note ' + (i + 1), s));
+    });
+  }
+  if (f.recordCheck) {
+    pair('Record check', f.recordCheck.intro);
+    f.recordCheck.results.forEach((x) => {
+      const n = 'Record check, ' + (x.key === 'dmarc' ? 'DMARC' : 'SPF');
+      out.push([n + ' label, plain', x.word]);
+      pair(n + ' on arrival', x.recorded);
+      pair(n + ' today', x.line);
+      if (x.who) pair(n + ', who fixes it', x.who);
+      x.notes.forEach((s, i) => pair(n + ' note ' + (i + 1), s));
     });
   }
   return out;
@@ -280,9 +351,9 @@ const vis = (s) => String(s).replace(HIDDEN_G, c => '<U+' + c.codePointAt(0).toS
 
 function render() {
   let md = '# Sentence inventory\n';
-  for (const [name, text, check] of CASES) {
+  for (const [name, text, check, rec] of CASES) {
     md += '\n## ' + name + '\n\n';
-    md += lines(run(name, text, check)).map(([l, s]) => l + ': ' + vis(s)).join('\n\n') + '\n';
+    md += lines(run(name, text, check, rec)).map(([l, s]) => l + ': ' + vis(s)).join('\n\n') + '\n';
   }
   md += '\n## Delivery sources\n\n';
   md += SOURCES.map(x => x.join(': ')).join('\n\n') + '\n';
@@ -290,6 +361,8 @@ function render() {
   md += Object.keys(HA.finding.SIGNAL_UI).map(k => k + ': ' + HA.finding.SIGNAL_UI[k]).join('\n\n') + '\n';
   md += '\n## Signature check labels\n\n';
   md += Object.keys(HA.finding.KEY_UI).map(k => k + ': ' + HA.finding.KEY_UI[k]).join('\n\n') + '\n';
+  md += '\n## Record check labels\n\n';
+  md += Object.keys(HA.finding.REC_UI).map(k => k + ': ' + HA.finding.REC_UI[k]).join('\n\n') + '\n';
   md += '\n## Filter code meanings\n\n';
   md += meanings().map(([code, t, p]) => code + '. Technical: ' + t + ' Plain: ' + p).join('\n\n') + '\n';
   return md;

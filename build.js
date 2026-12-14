@@ -3,7 +3,8 @@
 // dist/index.html is a full document that opens from disk. Its
 // Content-Security-Policy lets the page connect only to dns-audit.com, for
 // the usage note after each read, and to cloudflare-dns.com, for the DKIM
-// key lookup the reader starts, and script-src allows only the hashes of
+// key lookup and the DMARC and SPF record lookup the reader starts, and
+// script-src allows only the hashes of
 // the two inline scripts: the theme script in the head and the page script.
 // dist/artifact.html is the same body without the document shell, for
 // hosts that wrap the page themselves (the claude.ai preview).
@@ -18,11 +19,13 @@ const ROOT = __dirname;
 const SITE = 'https://headers.dns-audit.com/';
 // Where the page sends its usage note (POST /api/usage on the dns-audit.com server)
 const USAGE_ORIGIN = 'https://dns-audit.com';
-// Where the signature check looks up a DKIM key, and only when the reader
-// presses its button (src/dkimkey.js). The request carries the key name.
+// Where the signature check looks up a DKIM key (src/dkimkey.js) and the
+// record check looks up DMARC and SPF records (src/dnsrecords.js), each
+// only when the reader presses its button. A request carries a DNS name
+// and a record type.
 const DOH_ORIGIN = 'https://cloudflare-dns.com';
 // Load order matters: each module reads the HA namespace the one before it filled.
-const SRC = ['parse.js', 'psl.js', 'received.js', 'auth.js', 'providers.js', 'dkimverify.js', 'dkimkey.js', 'finding.js', 'analyze.js'];
+const SRC = ['parse.js', 'psl.js', 'received.js', 'auth.js', 'providers.js', 'dkimverify.js', 'dkimkey.js', 'dnsrecords.js', 'finding.js', 'analyze.js'];
 // Fixtures shown as samples on the page. Synthetic only; never real headers.
 const SAMPLES = { gmail: 'gmail-show-original.txt', esp: 'esp-unaligned.txt', forwarded: 'forwarded.txt', exchange: 'exchange-online-inbound.txt', arc: 'arc-forwarded-i2.txt', twodkim: 'two-dkim.txt' };
 // Runs in the head so a saved theme applies before first paint, as
@@ -117,6 +120,7 @@ function jsonLd(page) {
         'DMARC result computed independently beside the receiver\'s',
         'Forwarded mail read through the ARC chain',
         'DKIM signature check against the published key, naming why a signature failed',
+        'Live DMARC and SPF lookup: the policy and alignment modes today, and SPF evaluated for the sending address',
         'Hop timeline with delays, TLS, and the receiver custody point',
         'Spam filter headers decoded for Microsoft 365, Google, Proofpoint, Mimecast, Cisco, Barracuda, SpamAssassin, and Rspamd',
       ],

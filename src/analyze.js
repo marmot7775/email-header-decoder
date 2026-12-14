@@ -7,7 +7,7 @@
 //     not count or carries a condition. technical and plain are the same
 //     finding for two readers. src lists the field indexes it came from.
 //   Any value the page shows carries src the same way.
-//   finding = { keyCheck, status, state, headline: Sentence, cause: Sentence,
+//   finding = { keyCheck, recordCheck, status, state, headline: Sentence, cause: Sentence,
 //     consequence: Sentence | null, delivery: Sentence | null, details, fixes, flags, limits: [Sentence],
 //     forwarded: { yes, by, preForward, src } }; see finding.js.
 //   decoded = { filters: [{ id, name, items, note, outcome, src, side }],
@@ -90,6 +90,7 @@
 
   // opts.keyCheck is the result of the signature check (dkimkey.js), when
   // the reader ran one; the finding then states what it found.
+  // opts.recordCheck is the result of the record check (dnsrecords.js).
   function analyze(text, opts) {
     const parsed = P.parseHeaders(text);
     const fields = parsed.fields;
@@ -97,7 +98,7 @@
     const chain = HA.received.buildChain(fields);
     const { auth, alignment } = HA.auth.buildAuth(fields, chain, message);
     const decoded = HA.providers.decodeAll(fields, message, auth, chain);
-    const finding = parsed.blockFound ? HA.finding.build({ message, chain, auth, alignment, decoded, fields, keyCheck: opts && opts.keyCheck }) : null;
+    const finding = parsed.blockFound ? HA.finding.build({ message, chain, auth, alignment, decoded, fields, keyCheck: opts && opts.keyCheck, recordCheck: opts && opts.recordCheck }) : null;
     const flags = flagsOf(text, parsed, message, chain, auth);
     if (finding && finding.status === 'forwarded') flags.push('forwarded');
     if (finding && finding.flags.some(x => x.hidden)) flags.push('hidden-characters');

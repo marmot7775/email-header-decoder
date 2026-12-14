@@ -343,7 +343,9 @@
     if (status === 'pass') {
       if (!spfAligned && s.result === 'pass' && dkimAligned) add('pass', 'Alignment comes from DKIM alone, which is enough. For SPF to align too, set a custom Return-Path domain under ' + from + ' at ' + svc.t + '.', 'Nothing needs fixing. If you want both checks to match, give ' + svc.p + ' a custom return address on ' + from + ' (often called a custom return path).', s.src);
       // A mailbox provider's own domain is not the reader's to change.
-      if (dm.policy.p === 'none' && !MAILBOX_OPERATORS.includes(HA.received.operatorOf(from))) add('caveat', from + ' publishes p=none, so forged mail is not stopped. Once aggregate reports show every real source passing, move to p=quarantine.', 'Your DMARC setting only watches. It doesn\'t stop fake mail that uses your domain. Once the DMARC reports show all your real mail passing, ask whoever manages the DNS for ' + from + ' to change it to quarantine.', dm.src);
+      // Not when the record check found a stronger policy published today.
+      const stronger = !!ctx.rc && ctx.rc.results.some(x => x.key === 'dmarc' && x.policy && x.policy !== 'none');
+      if (dm.policy.p === 'none' && !stronger && !MAILBOX_OPERATORS.includes(HA.received.operatorOf(from))) add('caveat', from + ' publishes p=none, so forged mail is not stopped. Once aggregate reports show every real source passing, move to p=quarantine.', 'Your DMARC setting only watches. It doesn\'t stop fake mail that uses your domain. Once the DMARC reports show all your real mail passing, ask whoever manages the DNS for ' + from + ' to change it to quarantine.', dm.src);
     }
     if (!f.length && status !== 'pass') add('unknown', 'Nothing in these headers points at a single change. Compare with a copy of the same message delivered to a different mailbox provider.', 'These headers do not show one clear fix. Send the same message to another mailbox, such as Gmail or Outlook, and compare.');
     return f;
@@ -352,11 +354,14 @@
   function limitsOf(ctx) {
     const { auth, alignment, chain, fw } = ctx;
     const l = [];
-    if (alignment.modeNote) l.push(alignment.modeNote);
+    // The record check read adkim, aspf and the organizational domain from
+    // DNS, so those two limits no longer hold.
+    const dmToday = ctx.rc ? ctx.rc.results.find(x => x.key === 'dmarc' && x.known && x.kind !== 'none' && x.kind !== 'multiple') : null;
+    if (alignment.modeNote && !dmToday) l.push(alignment.modeNote);
     const from = alignment.from;
     const relaxedRows = alignment.rows.filter(r => r.passed && r.relaxedOnly);
     const approx = [from].concat(alignment.rows).filter(x => x.approximate && x.domain);
-    if (from.defined && (relaxedRows.length || approx.length)) {
+    if (from.defined && (relaxedRows.length || approx.length) && !dmToday) {
       l.push(say('unknown', 'The organizational domain' + (from.org ? ' ' + from.org : '') + ' comes from a short built in suffix list, not from DNS or the full Public Suffix List that receivers use' + (approx.length ? '; for ' + Array.from(new Set(approx.map(x => x.domain))).join(', ') + ' it is an approximation' : '') + '. Relaxed alignment here rests on it.', 'This page works out where the sender\'s organization begins from its own short list, so the looser domain match is its best reading, not a certainty.', from.src.concat(relaxedRows.flatMap(r => r.src))));
     }
     if (chain.trust.operator === 'Google') l.push(say('unknown', 'Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.', 'Gmail does not record in the headers whether it put the message in spam. Only the mailbox shows that.', []));
@@ -576,6 +581,203 @@
     return { at: check.at, day: check.day, source: check.source === 'file' ? 'file' : 'paste', intro, results: check.results.filter(r => ctx.auth.signatures[r.signature]).map(r => keyResult(r, ctx, check)) };
   }
 
+  // The record check the reader starts with a button (dnsrecords.js). It
+  // looks up the DMARC record that covers the From domain and the SPF
+  // record of the domain SPF checked, as they stand today, and evaluates
+  // both for this message. What the receiver recorded at delivery and
+  // what the lookup found are two facts, side by side, and where they
+  // disagree the page gives no reason. The words on the button live here
+  // so the Simple word test reads them.
+  const REC_UI = {
+    go: 'Look up the DNS settings',
+    again: 'Look up again',
+    under: 'This looks up the DMARC setting and the list of approved servers (SPF) as they stand today.',
+    busy: 'Looking up the DNS settings.',
+    sample: 'This lookup runs on your own messages, not on the samples.',
+    arrived: 'When the message arrived',
+    today: 'Looked up today',
+    who: 'Who fixes it',
+    dmarc: 'The DMARC setting',
+    spf: 'The list of approved servers (SPF)',
+  };
+  const POLICY_PLAIN = { none: 'watch only (none)', quarantine: 'send failures to spam (quarantine)', reject: 'refuse failures (reject)' };
+
+  function recDmarc(ctx, check) {
+    const { auth, alignment, receiver } = ctx;
+    const w = check.dmarc;
+    if (!w) return null;
+    const from = alignment.from, fd = from.domain, dm = auth.dmarc;
+    const rcv = plainReceiver(receiver), Rcv = upFirst(rcv);
+    const src = uniq(from.src.concat(dm.src));
+    const dnsOwner = 'whoever manages the DNS for ' + (w.source || fd);
+    const stepWord = { record: 'a record', none: 'no record', multiple: 'more than one record', failed: 'no answer' };
+    const facts = [];
+    const notes = [];
+    let kind, state, word, line, who = null;
+
+    // What the receiver recorded at delivery.
+    const was = dm.policy.p;
+    const recorded = auth.primary < 0 ? say('unknown', 'No receiver\'s Authentication-Results is in these headers, so no DMARC result from delivery exists.', 'These headers hold no record from a receiving mail system for the sender check (DMARC).', [])
+      : !dm.reported ? say('unknown', receiver + ' recorded no DMARC result at delivery.', Rcv + ' recorded no result for the sender check (DMARC) when the message arrived.', src)
+        : say(dm.state, receiver + ' recorded dmarc=' + dm.result + (was ? ' with p=' + was + (dm.policy.sp ? ' and sp=' + dm.policy.sp : '') : ' and quoted no policy') + ' for ' + (dm.headerFrom || fd) + ' at delivery.',
+          Rcv + ' recorded that the message ' + ({ pass: 'passed', fail: 'failed' }[dm.result] || 'got no clear result from') + ' the sender check (DMARC)' + (POLICY_PLAIN[was] ? ', and read the DMARC setting as ' + POLICY_PLAIN[was] : '') + ' when it arrived.', src);
+
+    const walked = w.steps.map(s => '_dmarc.' + s.domain + ' ' + stepWord[s.status]).join(', ');
+    facts.push(['Tree walk', walked]);
+    if (w.org) facts.push(['Organizational domain', w.org + ({ 'psd-n': ', from psd=n', 'psd-y': ', one label below a psd=y record', 'fewest-labels': ', the record with the fewest labels', 'no-record': ', no record found' }[w.how] || '')]);
+
+    if (!w.source && (w.incomplete || w.ownStatus === 'failed')) {
+      kind = 'no-answer'; state = 'unknown'; word = 'No answer';
+      line = say('unknown', 'A TXT query in the tree walk from _dmarc.' + fd + ' got no answer over DNS over HTTPS, so the walk is incomplete and no policy is stated.', 'The lookup got no answer, so this check did not run. Try again in a minute.', src);
+    } else if (!w.source && w.ownStatus === 'multiple') {
+      kind = 'multiple'; state = 'fail'; word = 'Set up wrong';
+      line = say('fail', '_dmarc.' + fd + ' returns more than one DMARC record. RFC 9989 4.10 has a receiver discard all of them, so no policy applies to ' + fd + ' today.', fd + ' has more than one DMARC setting today. Mail systems ignore all of them when that happens, so ' + fd + ' is not protected.', src);
+      who = say('fail', upFirst(dnsOwner) + ' removes every DMARC record at _dmarc.' + fd + ' but one.', upFirst(dnsOwner) + ' fixes this, by deleting the extra DMARC settings so one is left.', src);
+    } else if (!w.source) {
+      kind = 'none'; state = was ? 'caveat' : 'unknown'; word = 'No setting';
+      line = say(state, 'No DMARC record covers ' + fd + ' today. The tree walk (RFC 9989 4.10) asked ' + numWord(w.steps.length) + ' name' + (w.steps.length === 1 ? '' : 's') + ', from _dmarc.' + fd + ' up, and found no usable record.' + (was ? ' ' + receiver + ' recorded p=' + was + ' at delivery, and this page does not say what changed.' : ''),
+        fd + ' has no DMARC setting today, so mail systems are not told what to do with mail that fails the sender check.' + (was ? ' ' + Rcv + ' read one when the message arrived. This page cannot show what changed.' : ''), src);
+    } else {
+      const t = w.tags;
+      const inherited = w.source !== HA.psl.lookup(fd).key;
+      facts.unshift(['Record name', '_dmarc.' + w.source], ['Record', w.record], ['Applies', w.applied + '=' + w.policy], ['Modes', 'adkim=' + t.adkim + (t.adkimSet ? '' : ' (default)') + ', aspf=' + t.aspf + (t.aspfSet ? '' : ' (default)')]);
+      // Alignment under the modes the record sets, with each organizational
+      // domain from its own tree walk. A walk that got no answer leaves the
+      // suffix list's reading in place.
+      const key = (d) => HA.psl.lookup(d).key;
+      const fk = key(fd);
+      const orgOf = (d) => check.orgs && check.orgs[key(d)];
+      const rows = alignment.rows.filter(r => r.passed && r.domain).map((r) => {
+        const mode = r.kind === 'dkim' ? t.adkim : t.aspf;
+        const exact = key(r.domain) === fk;
+        const fo = orgOf(fd), ro = orgOf(r.domain);
+        const sameOrg = fo && ro ? fo === ro : r.relaxed;
+        return { r, mode, exact, sameOrg, ok: exact || (mode === 'r' && sameOrg), name: (r.kind === 'dkim' ? 'DKIM d=' : 'SPF ') + r.domain };
+      });
+      const ok = rows.filter(x => x.ok);
+      const comp = auth.computed.result;
+      const near = rows.filter(x => !x.ok && x.sameOrg && x.mode === 's');
+      const modesT = 'adkim=' + t.adkim + ' and aspf=' + t.aspf;
+      const head = 'The DMARC record for ' + fd + ' today is at _dmarc.' + w.source + (inherited ? ', its organizational domain by the tree walk (RFC 9989 4.10)' : '') + ', and ' + w.applied + '=' + w.policy + ' applies, with ' + modesT + '.';
+      const headP = 'Today the DMARC setting for ' + fd + ' is ' + POLICY_PLAIN[w.policy] + '.' + (inherited ? ' It comes from ' + w.source + ', the main domain.' : '');
+      if (comp === 'none') {
+        kind = 'found'; state = 'unknown'; word = 'Found';
+        line = say('unknown', head, headP, src);
+      } else if (ok.length) {
+        kind = comp === 'pass' ? 'match' : 'match-now'; state = comp === 'pass' ? 'pass' : 'caveat'; word = comp === 'pass' ? 'Matches' : 'Matches today';
+        const exactOnly = ok.every(x => x.mode === 's');
+        line = say(state, head + ' Under those modes DMARC computes to pass through ' + joinList(ok.map(x => x.name), 'and') + '.' + (comp === 'pass' ? '' : ' Relaxed alignment from this page\'s suffix list computed fail: the tree walk puts the organizational domain elsewhere.'),
+          headP + (exactOnly ? ' It asks for an exact domain match, and this message matches exactly.' : ' It allows a close domain match, and this message matches.') + (comp === 'pass' ? '' : ' The headers alone had suggested it would not.'), src);
+      } else if (comp === 'pass') {
+        kind = near.length ? 'strict' : 'org-moved'; state = 'fail'; word = 'Fails today';
+        line = near.length
+          ? say('fail', head + ' ' + joinList(near.map(x => x.name), 'and') + ' passed and shares an organizational domain with ' + fd + ', but ' + (near.some(x => x.r.kind === 'dkim') ? 'adkim=s' : 'aspf=s') + ' requires the same name, so nothing aligns and DMARC computes to fail under the published modes.',
+            headP + ' It asks for an exact domain match. This message was vouched for by ' + joinList(Array.from(new Set(near.map(x => x.r.domain))), 'and') + ', which is close but not exact, so it fails the sender check (DMARC) under today\'s setting.', src)
+          : say('fail', head + ' The tree walk puts ' + fd + ' under the organizational domain ' + (orgOf(fd) || 'it could not determine') + ' and ' + joinList(rows.map(x => x.name + ' under ' + (orgOf(x.r.domain) || 'one it could not determine')), 'and') + ', so no passing identifier aligns and DMARC computes to fail. This page\'s suffix list had computed a relaxed pass.',
+            headP + ' Looked up today, the domains in this message do not belong to the same organization, so it fails the sender check (DMARC).', src);
+        if (near.length) who = say('fail', upFirst(dnsOwner) + ' sets the alignment mode, and ' + ctx.svc.t + ' chooses the domain it signs or bounces with. Either sign with d=' + fd + ' itself or publish the relaxed mode.', upFirst(dnsOwner) + ' can loosen the setting to allow a close match, or ' + ctx.svc.p + ' can sign as ' + fd + ' exactly.', src);
+      } else {
+        kind = 'found'; state = 'unknown'; word = 'Found';
+        line = say('unknown', head + ' Under those modes no passing identifier aligns with ' + fd + ', as the headers already showed.', headP + ' Looking it up does not change the result for this message.', src);
+      }
+      // The policy the receiver quoted against the one that applies today.
+      const wasFor = w.applied === 'p' ? was : dm.policy.sp || was;
+      if (wasFor && POLICIES_SET.has(wasFor) && wasFor !== w.policy) {
+        if (state === 'pass' || state === 'unknown') { state = 'caveat'; word = 'Changed'; }
+        notes.push(say('caveat', receiver + ' quoted ' + (w.applied === 'p' || !dm.policy.sp ? 'p=' : 'sp=') + wasFor + ' at delivery, and ' + w.applied + '=' + w.policy + ' applies today. This page does not say what changed in between.', Rcv + ' read the DMARC setting as ' + POLICY_PLAIN[wasFor] + ' when the message arrived, and today it is ' + POLICY_PLAIN[w.policy] + '. This page cannot show when it changed.', src));
+      }
+      if (t.pBad) notes.push(say('caveat', 'The record\'s p= is ' + (t.pWas ? t.pWas + ', which is not a policy' : 'missing') + '. RFC 9989 4.7 has a receiver read it as p=none because rua= is present.', 'The DMARC setting is written wrong, so mail systems treat it as watch only (none). Ask ' + dnsOwner + ' to correct it.', src));
+      if (t.t === 'y') notes.push(say('caveat', 'The record carries t=y, the test mode of RFC 9989 4.7, which asks receivers not to apply the stated policy in full.', 'The DMARC setting is marked as a test, so mail systems may go easier on failures than it says.', src));
+      if (t.pct && t.pct !== '100') notes.push(say('caveat', 'The record carries pct=' + t.pct + '. RFC 9989 removed the pct tag, so a receiver that follows it ignores the value.', 'The DMARC setting uses an older option (pct) that newer mail systems ignore.', src));
+      if (!t.rua) notes.push(say('caveat', 'The record has no rua=, so no receiver sends aggregate reports for ' + w.source + '.', 'The DMARC setting names no address for reports, so nobody sees who sends mail as ' + fd + '.', src));
+      const listOrg = HA.psl.lookup(fd).orgKey;
+      if (w.org && listOrg && w.org !== listOrg) notes.push(say('unknown', 'The tree walk gives the organizational domain ' + w.org + ', and this page\'s suffix list gave ' + listOrg + '. Receivers that follow RFC 9989 use the tree walk.', 'Looked up today, the sender\'s organization begins at ' + w.org + ', not where the headers alone suggested.', src));
+      if (w.incomplete) notes.push(say('unknown', 'One query in the tree walk got no answer, so a record at that name is not ruled out.', 'One lookup got no answer, so part of this result is a best reading.', src));
+    }
+    return { key: 'dmarc', title: REC_UI.dmarc, domain: fd, policy: w.policy || '', kind, state, word, recorded, line, who, notes, facts, src, known: kind !== 'no-answer' && !w.incomplete };
+  }
+  const POLICIES_SET = new Set(['none', 'quarantine', 'reject']);
+
+  function recSpf(ctx, check) {
+    const { auth, receiver, svc } = ctx;
+    const s = check.spf;
+    if (!s) return null;
+    const row = auth.spf;
+    const sd = row.domain || s.domain, got = row.result || '';
+    const rcv = plainReceiver(receiver), Rcv = upFirst(rcv);
+    const src = row.src;
+    const ip = s.ip;
+    const moved = !!(ctx.fw && ctx.fw.yes) || !!(ctx.list && ctx.list.take);
+    const dnsOwner = 'whoever manages the DNS for ' + sd;
+    const notes = [];
+    let kind = s.result, state, word, line, who = null;
+
+    const recorded = auth.primary < 0 && !got ? say('unknown', 'No receiver\'s SPF result is in these headers.', 'These headers hold no record from a receiving mail system for the list of approved servers (SPF).', [])
+      : !got ? say('unknown', receiver + ' recorded no SPF result at delivery.', Rcv + ' recorded no result for the list of approved servers (SPF) when the message arrived.', src)
+        : say(HA.auth.resultState(got), receiver + ' recorded spf=' + got + ' for ' + sd + (ip ? ' from ' + ip : '') + ' at delivery.',
+          Rcv + ({ pass: ' recorded that the sending server was on the list of approved servers for ' + sd, fail: ' recorded that the sending server was not on the list of approved servers for ' + sd, softfail: ' recorded that the sending server was not on the list of approved servers for ' + sd, none: ' found no list of approved servers for ' + sd }[got] || ' could not get a clear answer from the list of approved servers for ' + sd) + ' when the message arrived.', src);
+
+    const where = s.at && s.at !== s.domain ? ' in the record at ' + s.at + (s.path && s.path.length > 1 ? ', reached through ' + s.path.slice(1).concat([s.at]).join(', then ') : '') : '';
+    const used = ' The evaluation used ' + (s.lookups ? numWord(s.lookups) : 'none') + ' of the 10 DNS lookups RFC 7208 4.6.4 allows.';
+    const differs = (now) => got && got !== now;
+    const fixWho = () => say('fail', upFirst(dnsOwner) + ' publishes the SPF record, and ' + svc.t + ' documents the term to add.', upFirst(dnsOwner) + ' fixes this, with the setting from ' + svc.p + '.', src);
+    const P_ERR = {
+      multiple: [sd + ' publishes ' + numWord(s.count || 2) + ' SPF records today. RFC 7208 4.5 makes more than one a permerror.', sd + ' has more than one list of approved servers today. Mail systems treat that as an error, so the check fails. Ask ' + dnsOwner + ' to merge them into one.'],
+      syntax: ['The SPF record at ' + s.at + ' does not parse: ' + (s.detail || 'a term is not valid') + '. RFC 7208 4.6 makes that a permerror.', 'The list of approved servers for ' + s.at + ' is written wrong, so mail systems cannot read it. Ask whoever manages the DNS for ' + s.at + ' to correct it.'],
+      lookups: ['Evaluating the SPF record for ' + sd + ' reaches the limit of 10 DNS lookups (RFC 7208 4.6.4) before any term matches ' + ip + ', which is a permerror.', 'The list of approved servers for ' + sd + ' points to too many other lists. Mail systems stop after 10 lookups and treat the check as an error. Ask ' + dnsOwner + ' to shorten it.'],
+      voids: ['More than two lookups in the SPF record for ' + sd + ' returned no data. RFC 7208 4.6.4 makes that a permerror.', 'The list of approved servers for ' + sd + ' points to names that no longer exist, and mail systems treat that as an error. Ask ' + dnsOwner + ' to remove them.'],
+      'include-none': [(s.term || 'A term') + ' in the SPF record at ' + s.at + ' names ' + (s.name || 'a domain') + ', which publishes no SPF record. RFC 7208 5.2 makes that a permerror.', 'The list of approved servers for ' + sd + ' points to another list, at ' + (s.name || 'another domain') + ', that does not exist. Mail systems treat that as an error. Ask ' + dnsOwner + ' to remove it or correct the name.'],
+      'mx-count': [(s.term || 'An mx term') + ' in the SPF record at ' + s.at + ' names more than 10 mail exchangers. RFC 7208 4.6.4 makes that a permerror.', 'The list of approved servers for ' + sd + ' names too many mail servers at once, and mail systems treat that as an error. Ask ' + dnsOwner + ' to shorten it.'],
+    };
+    if (s.result === 'temperror') {
+      kind = 'no-answer'; state = 'unknown'; word = 'No answer';
+      line = say('unknown', 'A query for ' + (s.name || sd) + ' got no answer over DNS over HTTPS, so SPF was not evaluated.', 'The lookup got no answer, so this check did not run. Try again in a minute.', src);
+    } else if (s.result === 'not-evaluated') {
+      state = 'unknown'; word = 'Found';
+      line = say('unknown', sd + ' publishes an SPF record today. The headers show no client address, so the record was not evaluated.', sd + ' has a list of approved servers today. These headers do not show which server sent the message, so it was not checked against the list.', src);
+    } else if (s.result === 'unknown') {
+      state = 'unknown'; word = 'Not checked';
+      line = say('unknown', (s.term || 'A term') + ' in the SPF record at ' + s.at + ' is ' + (s.why === 'ptr' ? 'a ptr mechanism' : 'a macro') + ', which this page does not evaluate, so no result for ' + ip + ' is computed.', 'The list of approved servers for ' + sd + ' uses a feature this page does not read, so the sending server was not checked against it.', src);
+    } else if (s.result === 'pass') {
+      state = differs('pass') ? 'caveat' : 'pass'; word = differs('pass') ? 'Listed today' : 'Listed';
+      line = say(state, 'Evaluated today (RFC 7208 4), ' + ip + ' passes SPF for ' + sd + ': it matches ' + s.term + where + '.' + used + (differs('pass') ? ' ' + receiver + ' recorded spf=' + got + ' at delivery, and this page does not say what changed.' : ''),
+        'The server that sent this message is on the list of approved servers for ' + sd + ' today.' + (differs('pass') ? ' ' + Rcv + ' recorded otherwise when the message arrived. This page cannot show what changed.' : ''), src);
+    } else if (s.result === 'none') {
+      state = got === 'pass' ? 'caveat' : 'fail'; word = 'No list';
+      line = say(state, sd + ' publishes no SPF record today' + (s.why === 'nxdomain' ? ': the name does not exist in DNS' : ': no TXT record there starts with v=spf1') + '.' + (got === 'pass' ? ' ' + receiver + ' recorded spf=pass at delivery, and this page does not say what changed.' : ''),
+        sd + ' has no list of approved servers today, so this check cannot pass for it.' + (got === 'pass' ? ' ' + Rcv + ' found one when the message arrived. This page cannot show what changed.' : ''), src);
+      if (state === 'fail' && !moved) who = fixWho();
+    } else if (s.result === 'permerror') {
+      const e = P_ERR[s.why] || ['The SPF record for ' + sd + ' evaluates to permerror.', 'The list of approved servers for ' + sd + ' is set up wrong, so mail systems cannot read it.'];
+      state = 'fail'; word = 'Set up wrong'; kind = 'permerror-' + s.why;
+      line = say('fail', e[0] + (got === 'pass' ? ' ' + receiver + ' recorded spf=pass at delivery, and this page does not say what changed.' : ''), e[1], src);
+    } else {
+      // fail, softfail or neutral
+      const soft = s.result !== 'fail';
+      state = got === 'pass' ? 'caveat' : s.result === 'neutral' ? 'caveat' : 'fail'; word = got === 'pass' ? 'Not listed today' : 'Not listed';
+      const top = s.record ? HA.dnsrecords.spfParse(s.record).terms.filter(t => t.kind !== 'all').map(t => t.text) : [];
+      line = say(state, 'Evaluated today (RFC 7208 4), SPF for ' + sd + ' returns ' + s.result + ' for ' + ip + (s.term ? ': the first term that matches is ' + s.term + where : ': no term matches') + '.' + used + (top.length ? ' The record authorizes ' + joinList(top.slice(0, 8), 'and') + (top.length > 8 ? ', and more' : '') + '.' : '') + (got === 'pass' ? ' ' + receiver + ' recorded spf=pass at delivery, and this page does not say what changed.' : ''),
+        'The server that sent this message is not on the list of approved servers for ' + sd + ' today.' + (soft && s.result === 'softfail' ? ' The list asks mail systems to treat that as suspicious instead of refusing the message.' : '') + (got === 'pass' ? ' ' + Rcv + ' recorded that it was when the message arrived. This page cannot show what changed.' : '') + (moved && got !== 'pass' ? ' A forward or a mailing list sends from its own server, so this is expected for mail that was passed along.' : ''), src);
+      if (state === 'fail' && !moved) who = say('fail', upFirst(dnsOwner) + ' adds the term ' + svc.t + ' documents to the SPF record, if ' + ip + ' is a server that should send for ' + sd + '.', upFirst(dnsOwner) + ' fixes this, by adding ' + svc.p + ' to the list, if that server should be sending mail for ' + sd + '.', src);
+    }
+    const facts = [['Domain', sd]];
+    if (ip) facts.push(['Address', ip]);
+    if (s.record) facts.push(['Record', s.record]);
+    if (s.visited && s.visited.length > 1) facts.push(['Records read', s.visited.map(v => v.domain).join(', ')]);
+    if (!['not-evaluated', 'temperror'].includes(s.result)) facts.push(['Result today', s.result + (s.term ? ', from ' + s.term + (s.at && s.at !== s.domain ? ' at ' + s.at : '') : '')], ['DNS lookups', s.lookups + ' of 10' + (s.voids ? ', ' + s.voids + ' void' : '')]);
+    return { key: 'spf', title: REC_UI.spf, domain: sd, kind, state, word, recorded, line, who, notes, facts, src, known: !['no-answer', 'unknown'].includes(kind) };
+  }
+
+  function recordCheckOf(ctx, check) {
+    if (!check || (!check.dmarc && !check.spf)) return null;
+    const rcv = plainReceiver(ctx.receiver);
+    const intro = say('unknown',
+      'Looked up ' + check.day + ' over DNS over HTTPS at cloudflare-dns.com. These are the records as they stand today. The results ' + ctx.receiver + ' recorded at delivery are a separate fact and are not changed by this lookup.',
+      'Looked up today, ' + check.day + '. DNS settings can change, so they may differ from what ' + rcv + ' saw when the message arrived.', []);
+    const results = [recDmarc(ctx, check), recSpf(ctx, check)].filter(Boolean);
+    return results.length ? { at: check.at, day: check.day, intro, results } : null;
+  }
+
   // The block under the headline. It answers two questions from results
   // the page already has, so a forged display name or a spam rating does
   // not sit under a Passed headline. Is the sender who it appears to be
@@ -647,10 +849,11 @@
     list.unproven = listClaim && !list.pre.length && !list.broken.some(k => k.relaxed);
     list.take = listClaim && !list.unproven;
     const kc = keyCheckOf({ auth, receiver, svc }, ctx.keyCheck);
+    const rc = recordCheckOf({ auth, alignment, receiver, svc, fw, list }, ctx.recordCheck);
     // A signature the receiver failed, with a cause this check found.
     const kcCause = (i) => { const x = kc && kc.results.find(r => r.signature === i); return x && x.cause && x.received === 'fail' ? Object.assign({ day: kc.day }, x) : null; };
-    const c = Object.assign({}, ctx, { receiver, svc, fw, dm, list, kcCause });
-    const out = { keyCheck: kc, status: 'unknown', state: 'unknown', headline: null, cause: null, consequence: null, delivery: null, details: [], fixes: [], flags: [], limits: [], forwarded: { yes: fw.yes, by: fw.by, preForward: fw.yes ? { writer: fw.writer, result: fw.preResult, derived: !!fw.derived, text: preText(fw), src: fw.aarSrc } : null, src: fw.src } };
+    const c = Object.assign({}, ctx, { receiver, svc, fw, dm, list, kcCause, rc });
+    const out = { keyCheck: kc, recordCheck: rc, status: 'unknown', state: 'unknown', headline: null, cause: null, consequence: null, delivery: null, details: [], fixes: [], flags: [], limits: [], forwarded: { yes: fw.yes, by: fw.by, preForward: fw.yes ? { writer: fw.writer, result: fw.preResult, derived: !!fw.derived, text: preText(fw), src: fw.aarSrc } : null, src: fw.src } };
     const finish = (status, headline, cause) => {
       out.status = status;
       out.state = status === 'pass' && dm.disagreement ? 'caveat' : STATE_OF[status];
@@ -972,7 +1175,7 @@
     return cause;
   }
 
-  HA.finding = { build, forwardOf, joinList, keyCheckOf, STATUS_WORD, KEY_UI, SIGNAL_UI };
+  HA.finding = { build, forwardOf, joinList, keyCheckOf, recordCheckOf, STATUS_WORD, KEY_UI, REC_UI, SIGNAL_UI };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.finding;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -144,6 +144,7 @@
     else if (f.state === 'pass') h += '<h3>What to do</h3><p class="fpara">Nothing to fix.</p>';
     h += '<h3>The checks</h3><div class="tiles">' + tiles().map(tileHtml).join('') + '</div>';
     h += keyCheckHtml();
+    h += recordCheckHtml();
     if (f.cause) h += '<h3>Why</h3>' + para(f.cause);
     if (f.consequence) h += '<h3>What the DMARC setting did</h3>' + para(f.consequence);
     if (f.delivery) h += '<h3>What this means from here on</h3>' + para(f.delivery);
@@ -164,6 +165,10 @@
   // word comes from finding.js; this only lays it out.
   const KEY_UI = HA.finding.KEY_UI;
   let keyBusy = false, lastCheck = null, fileOf = null;
+  // The record check is held the same way as the signature check: for the
+  // text it was run on, and no longer.
+  let recBusy = false, lastRec = null;
+  const analyzeNow = (text) => HA.analyze(text, lastCheck || lastRec ? { keyCheck: lastCheck ? lastCheck.check : undefined, recordCheck: lastRec ? lastRec.check : undefined } : undefined);
   function keyCheckHtml() {
     if (!R.auth.signatures.length) return '';
     const kc = R.finding.keyCheck;
@@ -206,7 +211,7 @@
       // Checking, disabled.
       if ($('headers').value !== text) { renderFinding(); return; }
       lastCheck = check ? { text, check } : null;
-      R = HA.analyze(text, lastCheck ? { keyCheck: lastCheck.check } : undefined);
+      R = analyzeNow(text);
       renderAll();
       const kc = R.finding.keyCheck;
       if (kc && kc.results.length) announce(kc.results.map(x => x.word + ': ' + x.line.plain).join(' '));
@@ -215,6 +220,55 @@
     };
     const subtle = typeof crypto !== 'undefined' && crypto.subtle ? crypto.subtle : null;
     HA.dkimkey.checkAll(file ? file.exact : text, (u, o) => fetch(u, o), { source: file ? 'file' : 'paste', encoding: file ? 'latin1' : 'utf8', truncated: !!(file && file.truncated), subtle }).then(done, () => done(null));
+  }
+
+  // The record check: a button, then the DMARC setting and the SPF list as
+  // they stand today, each beside what the receiver recorded. Nothing is
+  // looked up until the button is pressed, and never for a built-in sample.
+  // Every word comes from finding.js.
+  const REC_UI = HA.finding.REC_UI;
+  function recordCheckHtml() {
+    if (!R.alignment.from.defined && (!R.auth.spf || R.auth.spf.absent)) return '';
+    const rc = R.finding.recordCheck;
+    let h = '<h3 id="h-reccheck">The DNS settings today</h3>';
+    if (sample) return h + '<p class="fpara">' + esc(REC_UI.sample) + '</p>';
+    if (rc) {
+      h += '<p class="fpara">' + esc(rc.intro.plain) + '</p>';
+      for (const x of rc.results) {
+        h += '<div class="kc s-' + x.state + '">' +
+          '<p class="kc-id">' + chip(x.state, x.word) + '<span>' + esc(x.title) + '</span><span class="mono">' + esc(x.domain) + '</span></p>' +
+          '<dl class="kc-two"><dt>' + esc(REC_UI.arrived) + '</dt><dd>' + esc(x.recorded.plain) + '</dd>' +
+          '<dt>' + esc(REC_UI.today) + '</dt><dd>' + esc(x.line.plain) + '</dd></dl>';
+        if (x.who) h += '<p class="fpara"><strong>' + esc(REC_UI.who) + ':</strong> ' + esc(x.who.plain) + '</p>';
+        for (const n of x.notes) h += '<p class="fpara">' + esc(n.plain) + '</p>';
+        h += '<details class="more"><summary>Technical details</summary><p class="fpara">' + esc(rc.intro.technical) + '</p>' + says([x.recorded, x.line].concat(x.who ? [x.who] : [], x.notes)) +
+          (x.facts.length ? '<dl class="meta kc-facts">' + x.facts.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd class="mono">' + esc(v) + '</dd>').join('') + '</dl>' : '') + '</details></div>';
+      }
+    }
+    h += '<div class="kc-go"><button type="button" class="btn' + (rc ? '' : ' primary') + '" id="rec-check"' + (recBusy ? ' disabled' : '') + '>' + esc(recBusy ? REC_UI.busy : rc ? REC_UI.again : REC_UI.go) + '</button>' +
+      '<p class="note-line">' + esc(REC_UI.under) + '</p></div>';
+    return h;
+  }
+  function runRecordCheck() {
+    if (!R || recBusy || sample) return;
+    const text = $('headers').value;
+    recBusy = true;
+    renderFinding();
+    const done = (check) => {
+      recBusy = false;
+      if (!R) return;
+      // The box changed while the lookup ran: its answer is for other text and
+      // is dropped, and the button is drawn ready again.
+      if ($('headers').value !== text) { renderFinding(); return; }
+      lastRec = check ? { text, check } : null;
+      R = analyzeNow(text);
+      renderAll();
+      const rc = R.finding.recordCheck;
+      if (rc && rc.results.length) announce(rc.results.map(x => x.title + ': ' + x.word + '. ' + x.line.plain).join(' '));
+      const b = $('rec-check');
+      if (b) b.focus({ preventScroll: true });
+    };
+    HA.dnsrecords.checkAll(R, (u, o) => fetch(u, o), {}).then(done, () => done(null));
   }
 
   // A plain text report for a ticket or an email to a client.
@@ -241,6 +295,15 @@
         L.push(x.d + ', ' + KEY_UI.arrived.toLowerCase() + ': ' + x.recorded.plain, x.d + ', ' + KEY_UI.today.toLowerCase() + ' (' + f.keyCheck.day + '): ' + x.line.plain);
         if (x.who) L.push(KEY_UI.who + ': ' + x.who.plain);
         x.steps.forEach(st => L.push('- ' + st.plain));
+        x.notes.forEach(n => L.push(n.plain));
+        L.push('Technical: ' + x.line.technical);
+      }
+    }
+    if (f.recordCheck) {
+      L.push('', 'The DNS settings today: ' + f.recordCheck.intro.plain);
+      for (const x of f.recordCheck.results) {
+        L.push(x.title + ', ' + REC_UI.arrived.toLowerCase() + ': ' + x.recorded.plain, x.title + ', ' + REC_UI.today.toLowerCase() + ' (' + f.recordCheck.day + '): ' + x.line.plain);
+        if (x.who) L.push(REC_UI.who + ': ' + x.who.plain);
         x.notes.forEach(n => L.push(n.plain));
         L.push('Technical: ' + x.line.technical);
       }
@@ -560,6 +623,7 @@
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('#key-check')) { runKeyCheck(); return; }
+    if (e.target.closest('#rec-check')) { runRecordCheck(); return; }
     const jump = e.target.closest('[data-jump]');
     if (jump && R) { if ($('analysis').contains($(jump.dataset.jump))) $('analysis').open = true; $(jump.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
     const more = e.target.closest('[data-more], [data-expand]');
@@ -640,7 +704,8 @@
     if (!text.trim()) { $('results').hidden = true; R = null; return; }
     lit = [];
     if (lastCheck && lastCheck.text !== text) lastCheck = null;
-    try { R = HA.analyze(text, lastCheck ? { keyCheck: lastCheck.check } : undefined); } catch (e) {
+    if (lastRec && lastRec.text !== text) lastRec = null;
+    try { R = analyzeNow(text); } catch (e) {
       // Never leave the previous result on screen for a paste that failed.
       R = null;
       $('results').hidden = false;

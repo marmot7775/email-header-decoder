@@ -364,7 +364,7 @@ test('page: the lookup runs only from the button, never for a sample, and the us
   assert.match(app, /if \(e\.target\.closest\('#key-check'\)\) \{ runKeyCheck\(\); return; \}/);
   assert.match(app, /if \(sample\) return h \+ '<p class="fpara">' \+ esc\(KEY_UI\.sample\)/);
   assert.match(app, /send\(\{ tool: 'header-decoder', status: \(R\.finding && R\.finding\.status\) \|\| 'unknown', sample: !!sample, ref: referrerHost\(\) \}\);/);
-  assert.equal(app.split('fetch(').length - 1, 2, 'the usage note and the key lookup');
+  assert.equal(app.split('fetch(').length - 1, 3, 'the usage note, the key lookup, and the record lookup');
   const ui = HA.finding.KEY_UI;
   assert.deepEqual([ui.failed, ui.check, ui.under], ['Find out why the signature failed', 'Check the signature', 'This looks up the sender\'s published key (DKIM key) and checks the signature again.']);
   // The only lookup address in the build is the one the decision names
