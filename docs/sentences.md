@@ -6644,6 +6644,58 @@ today: Checked today
 
 who: Who fixes it
 
+## Comparing two messages
+
+- The sender check (DMARC) / DMARC result
+- The sender's domain / From domain
+- The approved servers check (SPF) / SPF
+- The signatures (DKIM) / DKIM signatures
+- The hidden return address (Return-Path) / Return-Path domain
+- The sending service / Sending platform
+- The server that handed the message over / First relay
+- The receiving system / Receiver
+- Whether it was forwarded / Forwarding
+
+a: This message
+
+b: The other message
+
+differs: Differs
+
+fact: What was compared
+
+### The same message twice
+
+Plain: Both messages got the same result: No DMARC setting. They match on everything compared here.
+
+Technical: Both messages have the same DMARC result: No DMARC setting. They agree on every fact compared here.
+
+### Same result, different senders
+
+Plain: Both messages got the same result: Failed. They differ in the sender's domain, the approved servers check (SPF), the signatures (DKIM), the hidden return address (Return-Path), the sending service, and the server that handed the message over. The two messages come from different senders, so each was checked against its own sender's settings.
+
+Technical: Both messages have the same DMARC result: Failed. They differ in From domain, SPF, DKIM signatures, Return-Path domain, sending platform, and first relay. The From domains belong to different organizational domains, so each message was judged against a different DMARC record.
+
+### A forwarded failure beside a direct pass
+
+Plain: The two messages got different results. This message: Failed. The other message: Passed. They also differ in the sender's domain, the approved servers check (SPF), the signatures (DKIM), the hidden return address (Return-Path), the server that handed the message over, the receiving system, and whether it was forwarded. This page can't tell which difference decided the result. The two messages come from different senders, so each was checked against its own sender's settings.
+
+Technical: The DMARC results differ. This message: Failed. The other message: Passed. They also differ in From domain, SPF, DKIM signatures, Return-Path domain, first relay, receiver, and forwarding. The headers do not say which difference decided the result. The From domains belong to different organizational domains, so each message was judged against a different DMARC record.
+
+### Two passes that differ
+
+Plain: Both messages got the same result: Passed. They differ in the sender's domain, the approved servers check (SPF), the signatures (DKIM), the hidden return address (Return-Path), the server that handed the message over, and the receiving system.
+
+Technical: Both messages have the same DMARC result: Passed. They differ in From domain, SPF, DKIM signatures, Return-Path domain, first relay, and receiver.
+
+### Neither can be judged
+
+Plain: Both messages got the same result: Can't judge. They differ in the sender's domain, the signatures (DKIM), the hidden return address (Return-Path), and the server that handed the message over.
+
+Technical: Both messages have the same DMARC result: Cannot judge. They differ in From domain, DKIM signatures, Return-Path domain, and first relay.
+
+Second paste unreadable. Plain: The second paste holds nothing this page can read as a message.
+
 ## Whole domain links
 
 Plain: These headers show one message. A domain check reads every email setting for shop.example, whichever service sent the message.

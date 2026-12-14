@@ -193,6 +193,7 @@ test/             node:test suite over analyze() with synthetic
 scripts/corpus-count.js  Counts unread field names and hops over an
                   mbox or a folder of .eml files. Prints counts
                   only; real mail is never committed.
+src/compare.js    Two analyzed messages, fact by fact: what differs.
 scripts/platforms-import.js  Writes src/platform-catalog.js from
                   Sendermap's vendors.json.
 scripts/sentences.js  Writes docs/sentences.md, every string the
@@ -334,6 +335,15 @@ cause replaces the finding's line that the headers cannot show
 which only when the receiver recorded dkim=fail for that signature.
 RSA keys under 1024 bits are not valid (RFC 8301 3.2), and 1024 to
 2047 bits is a caveat on a result that otherwise checks out.
+
+Comparing two messages (2026-12-14). A second paste box under the
+finding compares the message on screen with another, row by row:
+DMARC result, From domain, SPF, DKIM signatures, Return-Path domain,
+sending platform, first relay, receiver, forwarding. A host or
+address under the same registrable domain is not a difference. The
+page lists what differs and never says which difference caused a
+different result. Nothing is looked up for the second message; it
+sends one usage note with the same four facts as any read.
 
 The whole domain links (2026-12-14). Under the finding, two links
 open the From domain's audit at dns-audit.com/?d= and its sender map

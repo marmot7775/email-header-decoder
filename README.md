@@ -58,6 +58,8 @@ Live at https://headers.dns-audit.com, part of
 - **It names the sending service** from 93 it knows, most of them
   from Sendermap's catalog, and says how strong the evidence is. A
   service it can't place is left unnamed.
+- **It compares two messages.** Paste one that passed beside one
+  that failed and it lists what differs between them, row by row.
 - **It hands the domain on.** Two links under the finding open the
   From domain's full audit at dns-audit.com and its sender map at
   Sendermap.

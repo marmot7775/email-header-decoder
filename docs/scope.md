@@ -112,6 +112,9 @@ First release
     the finding open the From domain's audit at dns-audit.com and
     its sender map at sendermap.dns-audit.com. Not for a sample, a
     mailbox provider's domain, or a From domain that cannot exist.
+18. (Added 2026-12-14.) Compare two messages. A second paste box
+    lists what differs between the message on screen and another,
+    in nine rows. It names the differences and gives no cause.
 
 Parked
 Bounce and SMTP code decoding (separate tool).

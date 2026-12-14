@@ -85,6 +85,10 @@ src/platform-catalog.js  Generated data, loaded before
                  domains from Sendermap's catalog. providers.js
                  merges it into PLATFORMS, keeping its own names and
                  header evidence first.
+src/compare.js   Loaded last. compare.of(A, B) takes two analyze()
+                 results and returns a summary Sentence and nine
+                 rows, each with a label and a value in both voices
+                 and a differs flag. Pure: no lookups, no state.
 src/dkimkey.js   The signature check. lookup() asks
                  cloudflare-dns.com/dns-query for name and type=TXT
                  with accept: application/dns-json, through a fetch
