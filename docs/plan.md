@@ -277,7 +277,10 @@ is handed out only after that. Status as of 2026-12-14.
    gateways, DMARC reporting and SPF hosting services, any domain
    two vendors share, and adobe.com and oraclecloud.com, general
    company domains the catalog lists under one product. The
-   confidence rules are unchanged. Tests 336 to 341.
+   confidence rules are unchanged. Tests 336 to 341. PR 65, main
+   4923a6d, live 2026-12-14 as Worker version f4b3019f. CodeQL
+   flagged two lines of the new test as URL substring checks; they
+   were exact matches on a list, and PR 66 rewrote them.
 
 Decisions
 
