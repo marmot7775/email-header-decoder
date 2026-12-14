@@ -134,6 +134,8 @@ src/finding.js   The finding, the one sentence result. Reads
                  groups on the receiver's side, without compauth),
                  each with a state, an answer, and its items, plus
                  a scope sentence when nothing fired.
+                 nextOf builds finding.next, the two links from the
+                 From domain to its audit and its sender map.
                  recordCheckOf turns a record check into two
                  blocks, DMARC and SPF, each with what the receiver
                  recorded, what the lookup found today, who fixes

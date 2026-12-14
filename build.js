@@ -40,7 +40,7 @@ const cspFor = (...scripts) => "default-src 'none'; script-src " + scripts.map(s
 // page itself could make. Every URL is parsed and its host compared whole,
 // so a look-alike host, another account, a protocol-relative URL, or an
 // upper-case scheme does not pass on a matching prefix.
-const OWN_HOSTS = new Set(['dns-audit.com', 'headers.dns-audit.com', 'aprf.dns-audit.com']);
+const OWN_HOSTS = new Set(['dns-audit.com', 'headers.dns-audit.com', 'aprf.dns-audit.com', 'sendermap.dns-audit.com']);
 function linkAllowed(raw) {
   const u = String(raw).trim();
   if (u === '' || u.startsWith('#')) return true;

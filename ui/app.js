@@ -148,6 +148,14 @@
     if (f.cause) h += '<h3>Why</h3>' + para(f.cause);
     if (f.consequence) h += '<h3>What the DMARC setting did</h3>' + para(f.consequence);
     if (f.delivery) h += '<h3>What this means from here on</h3>' + para(f.delivery);
+    // From one message to the whole domain. Never for a built-in sample,
+    // whose domains are made up.
+    if (f.next && !sample) {
+      const NU = HA.finding.NEXT_UI;
+      h += '<h3>' + esc(NU.head) + '</h3>' + para(f.next.intro) + '<ul class="next-links">' +
+        '<li><a href="' + esc(f.next.audit) + '" target="_blank" rel="noopener">' + esc(NU.audit) + ' <span class="mono">' + esc(f.next.domain) + '</span> ' + esc(NU.auditAt) + '</a></li>' +
+        '<li><a href="' + esc(f.next.map) + '" target="_blank" rel="noopener">' + esc(NU.map) + ' <span class="mono">' + esc(f.next.domain) + '</span></a></li></ul>';
+    }
     // The same finding in the protocol's terms, with the lines it came from.
     const tp = (s) => s ? '<p class="fpara">' + esc(s.technical) + srcBtn(s.src) + '</p>' : '';
     h += '<details class="more" id="finding-more"><summary>Technical details</summary>';

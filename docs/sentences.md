@@ -6644,6 +6644,20 @@ today: Checked today
 
 who: Who fixes it
 
+## Whole domain links
+
+Plain: These headers show one message. A domain check reads every email setting for shop.example, whichever service sent the message.
+
+Technical: One message shows one sending path. The audit reads the DNS for shop.example itself: SPF, DKIM, DMARC, MX, MTA-STS, TLS-RPT, BIMI, and DNSSEC. Sendermap lists every service its records authorize or point to.
+
+head: Check the whole domain
+
+audit: Audit
+
+auditAt: at dns-audit.com
+
+map: Map the services that send mail for
+
 ## Record check labels
 
 go: Look up the DNS settings

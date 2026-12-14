@@ -108,12 +108,15 @@ First release
     parse, more than 10 lookups, void lookups, an include with no
     record. Each result stands beside what the receiver recorded. A
     macro or ptr term is not evaluated.
+17. (Added 2026-12-14.) Check the whole domain. Two links under
+    the finding open the From domain's audit at dns-audit.com and
+    its sender map at sendermap.dns-audit.com. Not for a sample, a
+    mailbox provider's domain, or a From domain that cannot exist.
 
 Parked
 Bounce and SMTP code decoding (separate tool).
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).
-Link from a failing domain to its dns-audit.com audit.
 Compare two messages side by side.
 
 Testing
