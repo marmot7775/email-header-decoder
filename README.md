@@ -42,7 +42,10 @@ Live at https://headers.dns-audit.com, part of
 - **Look-alike From domains are flagged.** A From domain written in
   look-alike letters, such as mathematical bold or fullwidth
   characters, is called forged, since no registered domain can be
-  spelled that way.
+  spelled that way. A From domain that mixes Latin with Cyrillic or
+  Greek letters, such as paypal.com with a Cyrillic a, is shown as
+  the letters it reads as and flagged even when DMARC passed, since
+  whoever registered it set up the checks.
 - **It can say why DKIM failed.** Select the signature check and
   the page looks up the sender's DKIM key, verifies the signature
   again in your browser, and names the cause: no key, a revoked or

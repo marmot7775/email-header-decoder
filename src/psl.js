@@ -107,6 +107,92 @@ de nl be ch li lu se no dk fi is ie cz sk si ee lv lt bg rs eu io ai me tv cc ws
     } catch (e) { return d; }
   }
 
+  // RFC 3492 decoding, so an A-label (xn--) reads as the letters a
+  // mail client shows. Returns null for a label that does not decode.
+  function punyDecode(s) {
+    const base = 36, tmin = 1, tmax = 26, skew = 38, damp = 700;
+    const adapt = (delta, n, first) => {
+      delta = first ? Math.floor(delta / damp) : delta >> 1;
+      delta += Math.floor(delta / n);
+      let k = 0;
+      while (delta > 455) { delta = Math.floor(delta / 35); k += base; }
+      return k + Math.floor(36 * delta / (delta + skew));
+    };
+    const cut = s.lastIndexOf('-');
+    const out = cut > 0 ? Array.from(s.slice(0, cut)) : [];
+    if (out.some(c => c.charCodeAt(0) > 0x7f)) return null;
+    let n = 128, bias = 72, i = 0;
+    for (let p = cut > 0 ? cut + 1 : 0; p < s.length;) {
+      const old = i;
+      for (let w = 1, k = base; ; k += base) {
+        if (p >= s.length) return null;
+        const c = s.charCodeAt(p++);
+        const d = c - 48 < 10 ? c - 22 : c - 65 < 26 ? c - 65 : c - 97 < 26 ? c - 97 : base;
+        if (d >= base) return null;
+        i += d * w;
+        const t = k <= bias ? tmin : k >= bias + tmax ? tmax : k - bias;
+        if (d < t) break;
+        w *= base - t;
+        if (i > 0x10ffff * 64) return null;
+      }
+      bias = adapt(i - old, out.length + 1, old === 0);
+      n += Math.floor(i / (out.length + 1));
+      i %= out.length + 1;
+      if (n > 0x10ffff || (n >= 0xd800 && n <= 0xdfff)) return null;
+      out.splice(i++, 0, String.fromCodePoint(n));
+    }
+    return out.join('');
+  }
+
+  // The domain as a mail client shows it: each xn-- label decoded.
+  function unicode(domain) {
+    return clean(domain).split('.').map(l => {
+      if (!/^xn--/i.test(l)) return l;
+      const u = punyDecode(l.slice(4).toLowerCase());
+      return u ? u.normalize('NFC') : l;
+    }).join('.');
+  }
+
+  // Letters in the Cyrillic, Greek, and Armenian blocks that read as a
+  // Latin letter in lowercase, from the Unicode confusables data
+  // (UTS 39). A letter outside this table has no Latin twin here.
+  const TWIN = {
+    'а': 'a', 'с': 'c', 'ԁ': 'd', 'е': 'e', 'һ': 'h', 'і': 'i', 'ј': 'j', 'ӏ': 'l', 'о': 'o', 'р': 'p', 'ԛ': 'q', 'ѕ': 's', 'ԝ': 'w', 'х': 'x', 'у': 'y', 'ү': 'y', 'ɡ': 'g',
+    'α': 'a', 'ϲ': 'c', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'υ': 'u', 'χ': 'x', 'γ': 'y',
+    'օ': 'o', 'ս': 'u', 'հ': 'h', 'ո': 'n', 'ց': 'g', 'զ': 'q', 'ա': 'w'
+  };
+  const SCRIPT = [['Cyrillic', /[Ѐ-ԯᲀ-᲏ⷠ-ⷿꙀ-ꚟ]/], ['Greek', /[Ͱ-Ͽἀ-῿]/], ['Armenian', /[԰-֏]/]];
+  const scriptOf = (ch) => /[a-zÀ-ɏ]/i.test(ch) && ch !== 'ɡ' ? 'Latin' : ((SCRIPT.find(([, re]) => re.test(ch)) || [ch === 'ɡ' ? 'Latin' : ''])[0]);
+
+  // A registrable domain that imitates a Latin one (an IDN homograph).
+  // A label that mixes Latin with Cyrillic, Greek, or Armenian letters, or
+  // mixes two of those, fails the Highly Restrictive profile of UTS 39.
+  // A label written wholly in one of them is flagged only when every
+  // letter has a Latin twin and the top level label is Latin, as in a
+  // Cyrillic name under .com that reads as an English word. Returns null,
+  // or the name as shown, the Latin it reads as (when every odd letter has
+  // a twin), and the scripts it mixes.
+  function homograph(domain) {
+    const shown = unicode(domain).toLowerCase();
+    if (!/[^\x00-\x7f]/.test(shown) || HIDDEN.test(shown)) return null;
+    const labels = shown.split('.');
+    const tld = labels[labels.length - 1];
+    let hit = false, whole = true;
+    const scripts = new Set();
+    for (const l of labels.slice(0, -1)) {
+      const seen = new Set(Array.from(l).map(scriptOf).filter(Boolean));
+      const odd = ['Cyrillic', 'Greek', 'Armenian'].filter(s => seen.has(s));
+      if (!odd.length) continue;
+      odd.forEach(s => scripts.add(s));
+      if (seen.has('Latin') || odd.length > 1) { hit = true; whole = false; scripts.add('Latin'); continue; }
+      const letters = Array.from(l).filter(c => !/[0-9-]/.test(c));
+      if (letters.every(c => TWIN[c]) && /^[a-z]+$/.test(tld)) hit = true;
+    }
+    if (!hit) return null;
+    const read = Array.from(shown).map(c => TWIN[c] || c).join('');
+    return { shown, reads: /^[\x00-\x7f]+$/.test(read) ? read : '', scripts: Array.from(scripts), whole };
+  }
+
   function publicSuffix(domain) {
     const labels = clean(domain).split('.');
     if (labels.length < 2) return labels[0] || '';
@@ -141,7 +227,7 @@ de nl be ch li lu se no dk fi is ie cz sk si ee lv lt bg rs eu io ai me tv cc ws
   // Two hosts run by one operator share an organizational domain.
   function sameOperator(a, b) { const x = orgDomain(a), y = orgDomain(b); return !!x && x === y; }
 
-  HA.psl = { orgDomain, organizationalDomain: orgDomain, sameOperator, publicSuffix, lookup, ascii, HIDDEN };
+  HA.psl = { orgDomain, organizationalDomain: orgDomain, sameOperator, publicSuffix, lookup, ascii, unicode, homograph, HIDDEN };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.psl;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

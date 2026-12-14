@@ -267,6 +267,28 @@ is handed out only after that. Status as of 2026-12-14.
    build.js allows the sendermap host. The scope had parked this;
    it came off the parked list. Tests 331 to 336.
 
+12 Look-alike From domains in other alphabets.             DONE
+   Picked by Neil on 2026-12-14. A From domain such as
+   xn--pypal-4ve.com (paypal.com with a Cyrillic a) passed DMARC,
+   since its owner set it up, and the page read Passed with the
+   sender question answered yes. psl.js: unicode() decodes A-labels
+   per RFC 3492, and homograph() finds a label that mixes Latin
+   with Cyrillic, Greek, or Armenian letters, or two of those, which
+   the Highly Restrictive profile of UTS 39 does not allow, and a
+   label written wholly in one of them when every letter has a Latin
+   twin and the top level label is Latin. A table of twins from the
+   Unicode confusables data gives the Latin it reads as. finding.js:
+   a fail flag that names the name as shown, the Latin it reads as,
+   and that its results speak for it alone; the fix becomes treat
+   it as phishing; no delivery line; no audit link. Mixed alphabets
+   with no Latin reading are a caveat with no fix change. The status
+   and the headline are unchanged, as for the other flags.
+   docs/sentences.md gains three cases. Tests 336 to 345. Browser
+   check in headless Chrome at 1280 and 375px. Not done: ASCII look
+   alikes such as paypa1.com or rnicrosoft.com, which need a list of
+   brands to compare against; Reply-To, Return-Path, and DKIM d=
+   domains are not checked.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -677,3 +699,13 @@ Decisions
             today's is a caveat with no reason given. t=y is named as
             test mode without saying what a receiver does with it.
             Who fixes it is not written for forwarded or list mail.
+2026-12-14  Look-alike From domains in other alphabets, settled
+            without being asked. They are registrable, unlike
+            mathematical bold, so the wording says a different
+            domain anyone can register, not forged. Only the From
+            domain is checked. Latin with Han, kana, or Hangul is
+            not a mix this flags, since Japanese and Chinese names
+            mix them by design. A whole Cyrillic or Greek label is
+            flagged only under a Latin top level label, so a name
+            under .рф or .ελ is left alone. The headline stays
+            Passed: the sender question under it carries the flag.

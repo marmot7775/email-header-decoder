@@ -425,6 +425,20 @@
       const folded = fa.domain.normalize('NFKC').toLowerCase();
       if (folded !== fa.domain && /^[\x00-\x7f]+$/.test(folded)) fl.push(Object.assign(say('fail', 'The From domain ' + fa.domain + ' is written in look-alike characters that read as ' + folded + '. IDNA (RFC 5892) does not allow them, so no registered domain is spelled that way.', 'The sender\'s address uses special characters made to look like ' + folded + '. No real address can be spelled that way, so this message is forged.', fa.src), { lookalike: true }));
     }
+    // A registrable domain that imitates a Latin one (an IDN homograph):
+    // DMARC can pass for it, since its owner set it up.
+    const hg = fa && fa.domain && !fl.some(x => x.lookalike) ? HA.psl.homograph(fa.domain) : null;
+    if (hg) {
+      const shownT = 'The From domain ' + fa.domain + (hg.shown !== fa.domain.toLowerCase() ? ', shown as ' + hg.shown + ',' : '');
+      const odd = hg.scripts.filter(x => x !== 'Latin');
+      const how = hg.whole ? 'is written in ' + joinList(odd) + ' letters' : 'mixes ' + joinList(['Latin'].concat(odd).filter(x => hg.scripts.includes(x))) + ' letters';
+      fl.push(Object.assign(hg.reads
+        ? say('fail', shownT + ' ' + how + ' that read as ' + hg.reads + '. It is a separate domain anyone can register (an IDN homograph), so its SPF, DKIM, and DMARC results speak for it, not for ' + hg.reads + '.',
+          'The sender\'s address ' + how + ' made to look like ' + hg.reads + '. It is a different address that anyone can buy, so passing the sender check (DMARC) says nothing about ' + hg.reads + '.', fa.src)
+        : say('caveat', shownT + ' ' + how + ' in one label, which the Highly Restrictive profile of UTS 39 does not allow. Look-alike domains are built this way.',
+          'The sender\'s address ' + how + '. Scam addresses do this to look like a real company\'s.', fa.src),
+        { homograph: true, reads: hg.reads, shown: hg.shown }));
+    }
     for (const x of hiddenIn(message, auth)) fl.push(x);
     const untrustedPass = auth.all.filter(r => r.untrusted && r.entries.some(e => e.method === 'dmarc' && e.result === 'pass'));
     if (untrustedPass.length && status !== 'pass') fl.push(say('caveat', 'An Authentication-Results field the receiver did not write claims dmarc=pass. It is ignored here: the sender or a hop before the receiver could have written it.', 'One set of results in the headers claims the message passed, but the receiving system did not write it, so it is ignored.', untrustedPass.flatMap(r => r.src)));
@@ -852,7 +866,7 @@
     const from = ctx.alignment.from;
     if (!from.defined || !from.domain) return null;
     const key = HA.psl.lookup(from.domain).key;
-    if (!NEXT_NAME.test(key) || flags.some(x => x.lookalike || (x.hidden && x.forged))) return null;
+    if (!NEXT_NAME.test(key) || flags.some(x => x.lookalike || (x.homograph && x.reads) || (x.hidden && x.forged))) return null;
     if (MAILBOX_OPERATORS.includes(HA.received.operatorOf(from.domain))) return null;
     const q = encodeURIComponent(key);
     return { domain: key,
@@ -952,6 +966,9 @@
       const fake = out.flags.find(x => x.lookalike);
       if (fake) out.fixes = [say('fail', 'Treat the message as phishing: the From domain cannot be registered, so nobody owns it to set up DMARC. Report it to your mail provider and do not act on its links or requests.', 'Treat this as a scam. The sender\'s address is fake, so there is nothing to set up. Report it as phishing and don\'t click its links or reply.', fake.src)];
       const hid = !fake && out.flags.find(x => x.hidden && x.forged);
+      // A domain that imitates another: its owner set up what passed.
+      const twin = !fake && !hid && out.flags.find(x => x.homograph && x.reads);
+      if (twin) out.fixes = [say('fail', 'Treat the message as phishing: ' + twin.shown + ' reads as ' + twin.reads + ' but is a different domain, and whoever registered it controls the checks it passed. Report it to your mail provider and do not act on its links or requests.', 'Treat this as a scam. The address only looks like ' + twin.reads + ', and passing the checks doesn\'t make it ' + twin.reads + '. Report it as phishing and don\'t click its links or reply.', twin.src)];
       // Nothing aligns because the From domain only looks like another one;
       // that, not a sending service, is the cause.
       if (hid && status === 'fail' && !out.forwarded.blamed) out.cause = say('fail', 'The From domain ' + fd + ' only looks like ' + hid.seen + ': it holds a hidden character, so nothing that passed, for ' + hid.seen + ' or any other domain, aligns with it.', 'The sender\'s address only looks like ' + hid.seen + '. It hides a character, so no check that passed counts for it.', uniq(hid.src.concat(out.cause ? out.cause.src : [])));

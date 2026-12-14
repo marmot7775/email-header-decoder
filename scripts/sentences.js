@@ -119,6 +119,9 @@ const CASES = [
   ['pass by an rsa-sha1 signature', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; ' + ESP_SPF + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example', above: ['DKIM-Signature: v=1; a=rsa-sha1; c=relaxed/relaxed; d=shop.example; s=s1; h=from:to:subject:date:message-id; bh=SyntheticBh=; b=s1SyntheticValue'] })],
   ['fail with a list claim and nothing from before the list', rcv({ ar: 'dkim=pass header.d=list.example header.s=l1; spf=pass smtp.mailfrom=owner@list.example; ' + REJECT, sigs: [['list.example', 'l1']], extra: ['List-Id: <club.list.example>'] })],
   ['fail with a hidden character in the From domain', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; ' + ESP_SPF + '; dmarc=fail (p=REJECT sp=REJECT dis=REJECT) header.from=sh\u200bop.example', sigs: [['shop.example', 's1']], from: 'Shop <orders@sh\u200bop.example>' })],
+  ['pass for a From domain that mixes Latin and Cyrillic letters', rcv({ ar: 'dkim=pass header.d=xn--shp-ted.example header.s=s1; spf=pass smtp.mailfrom=orders@xn--shp-ted.example; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--shp-ted.example', sigs: [['xn--shp-ted.example', 's1']], from: 'Shop <orders@xn--shp-ted.example>' })],
+  ['pass for a From domain in Cyrillic letters that read as Latin', rcv({ ar: 'dkim=pass header.d=xn--80ak6aa92e.com header.s=s1; spf=pass smtp.mailfrom=orders@xn--80ak6aa92e.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--80ak6aa92e.com', sigs: [['xn--80ak6aa92e.com', 's1']], from: 'Apple <orders@xn--80ak6aa92e.com>' })],
+  ['pass for a From domain that mixes alphabets with no Latin twin', rcv({ ar: 'spf=pass smtp.mailfrom=orders@xn--shpp-14d.example; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--shpp-14d.example', from: 'Shop <orders@xn--shpp-14d.example>' })],
 ];
 
 // The signature check, per outcome. Each check is written out by hand, in

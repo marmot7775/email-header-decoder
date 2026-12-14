@@ -257,6 +257,16 @@ A From domain in look-alike letters that NFKC folds to ASCII
 those characters, so no registered domain is spelled that way. A
 quoted display name split off by a stray comma is not an address.
 
+A From domain in other alphabets that imitates a Latin one (an IDN
+homograph, 2026-12-14) is flagged too, from psl.homograph(): Latin
+mixed with Cyrillic, Greek, or Armenian in one label (UTS 39 Highly
+Restrictive), or a whole label of Latin twins under a Latin top level
+label. Such a domain can be registered, so it is called a different
+domain, not forged, and DMARC can pass for it. When it reads as a
+Latin name the flag is a fail, the fix is treat it as phishing, and
+there is no delivery line or audit link. With no Latin reading it is
+a caveat. The status and headline do not change.
+
 A filter header below the receiver's first Received stamp is
 marked before custody. Microsoft's own fields count as the
 receiver's when Microsoft received.

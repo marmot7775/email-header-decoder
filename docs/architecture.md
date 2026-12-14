@@ -39,7 +39,11 @@ src/psl.js       Organizational domain from an abbreviated public
                  gives the A-label forms (key, orgKey) that
                  alignment compares, through the URL parser's IDNA;
                  names with hidden characters or NFKC compatibility
-                 forms stay as written.
+                 forms stay as written. unicode() decodes xn--
+                 labels (RFC 3492), and homograph() names a domain
+                 that mixes Latin with Cyrillic, Greek, or Armenian
+                 letters, or is written wholly in Latin twins of
+                 one of them, with the Latin it reads as.
 src/received.js  Received fields into a chronological hop chain
                  with per hop delay, slowest hop, clock skew, TLS
                  evidence, and internal relay detection (two hosts
