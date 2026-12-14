@@ -25,7 +25,7 @@ const USAGE_ORIGIN = 'https://dns-audit.com';
 // and a record type.
 const DOH_ORIGIN = 'https://cloudflare-dns.com';
 // Load order matters: each module reads the HA namespace the one before it filled.
-const SRC = ['parse.js', 'psl.js', 'received.js', 'auth.js', 'providers.js', 'dkimverify.js', 'dkimkey.js', 'dnsrecords.js', 'finding.js', 'analyze.js'];
+const SRC = ['parse.js', 'psl.js', 'received.js', 'auth.js', 'platform-catalog.js', 'providers.js', 'dkimverify.js', 'dkimkey.js', 'dnsrecords.js', 'finding.js', 'analyze.js'];
 // Fixtures shown as samples on the page. Synthetic only; never real headers.
 const SAMPLES = { gmail: 'gmail-show-original.txt', esp: 'esp-unaligned.txt', forwarded: 'forwarded.txt', exchange: 'exchange-online-inbound.txt', arc: 'arc-forwarded-i2.txt', twodkim: 'two-dkim.txt' };
 // Runs in the head so a saved theme applies before first paint, as
