@@ -379,6 +379,26 @@ const SOURCES = [
 const HIDDEN_G = new RegExp(HA.psl.HIDDEN.source, 'g');
 const vis = (s) => String(s).replace(HIDDEN_G, c => '<U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + '>');
 
+// Comparing two messages: the labels, then the summary for pairs of
+// fixtures that cover each shape the summary takes.
+const COMPARE_PAIRS = [
+  ['The same message twice', 'dmarc-none.txt', 'dmarc-none.txt'],
+  ['Same result, different senders', 'platform-sendgrid.txt', 'esp-unaligned.txt'],
+  ['A forwarded failure beside a direct pass', 'forwarded.txt', 'gmail-show-original.txt'],
+  ['Two passes that differ', 'subdomain-relaxed.txt', 'dmarc-pass-unaligned.txt'],
+  ['Neither can be judged', 'two-from.txt', 'no-auth-results.txt'],
+];
+function compared() {
+  const fx = (f) => HA.analyze(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', f), 'utf8'));
+  let md = HA.compare.LABELS.map(([, t, p]) => '- ' + p + ' / ' + t).join('\n') + '\n\n' + Object.keys(HA.compare.UI).map(k => k + ': ' + HA.compare.UI[k]).join('\n\n') + '\n';
+  for (const [name, a, b] of COMPARE_PAIRS) {
+    const c = HA.compare.of(fx(a), fx(b));
+    md += '\n### ' + name + '\n\nPlain: ' + c.summary.plain + '\n\nTechnical: ' + c.summary.technical + '\n';
+  }
+  md += '\nSecond paste unreadable. Plain: ' + HA.compare.of(fx('dmarc-none.txt'), HA.analyze('hello')).unread.plain + '\n';
+  return md;
+}
+
 // The links from one message to the whole domain: one sentence, the same
 // for every case but for the domain, and the link words.
 function wholeDomain() {
@@ -398,6 +418,7 @@ function render() {
   md += Object.keys(HA.finding.SIGNAL_UI).map(k => k + ': ' + HA.finding.SIGNAL_UI[k]).join('\n\n') + '\n';
   md += '\n## Signature check labels\n\n';
   md += Object.keys(HA.finding.KEY_UI).map(k => k + ': ' + HA.finding.KEY_UI[k]).join('\n\n') + '\n';
+  md += '\n## Comparing two messages\n\n' + compared();
   md += '\n## Whole domain links\n\n';
   md += wholeDomain().map(([l, s]) => l + ': ' + s).join('\n\n') + '\n';
   md += '\n## Record check labels\n\n';

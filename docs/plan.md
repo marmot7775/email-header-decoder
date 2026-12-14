@@ -1,6 +1,6 @@
 Email Header Decoder, plan
 
-Twelve steps. Each ends with a report and a commit, and the next prompt
+Thirteen steps. Each ends with a report and a commit, and the next prompt
 is handed out only after that. Status as of 2026-12-14.
 
 1  Repo, parser, hop timeline, page skeleton, tests, build.    DONE
@@ -280,7 +280,20 @@ is handed out only after that. Status as of 2026-12-14.
    confidence rules are unchanged. Tests 336 to 341. PR 65, main
    4923a6d, live 2026-12-14 as Worker version f4b3019f. CodeQL
    flagged two lines of the new test as URL substring checks; they
-   were exact matches on a list, and PR 66 rewrote them.
+   were exact matches on a list, and PR 66 rewrote them (main
+   d0f11ec, Worker version 8cf650aa).
+
+13 Compare two messages.                                   DONE
+   src/compare.js: compare.of(A, B) returns a summary and nine
+   rows (DMARC result, From domain, SPF, DKIM signatures,
+   Return-Path domain, sending platform, first relay, receiver,
+   forwarding), each in both voices with a differs flag. The page
+   adds a closed section under the finding with a second paste
+   box; the comparison follows the first message when it changes.
+   On a phone each row stacks. Tests 341 to 349, one of them over
+   every pair of fixtures for wording. Chromium at 1280 light, 375
+   and 320 dark: no sideways scroll, no errors, no request but the
+   usage note.
 
 Decisions
 
@@ -661,6 +674,12 @@ Decisions
 2026-12-14  Neil could not supervise and said to keep going down the
             list and use judgement. Steps from 10 on were picked and
             settled that way, each recorded here.
+2026-12-14  Comparison, settled without being asked. It lists what
+            differs and gives no cause: two messages rarely differ
+            in one thing. Rows compare on the registrable domain, so
+            a rotating host or address is not noise. The second
+            message sends a usage note like any read. Copy report
+            does not carry the comparison yet.
 2026-12-14  Platform catalog, settled without being asked. Generated
             and committed, not fetched: the page loads nothing. This
             page's own 21 names and their header evidence win over
