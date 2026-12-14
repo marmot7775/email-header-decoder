@@ -137,6 +137,10 @@ src/auth.js       Authentication-Results per RFC 8601 (Google form
                   Received-SPF, DKIM-Signature, the ARC set per RFC
                   8617 with chain checks, identifier alignment, and
                   a computed DMARC result beside the reported one.
+src/platform-catalog.js  Generated. Sending services and the domains
+                  they send from, taken from Sendermap's vendor
+                  catalog by scripts/platforms-import.js. Never edit
+                  by hand.
 src/providers.js  Filter header decode (Microsoft SCL, BCL, CAT,
                   SFV, IPV, compauth; Proofpoint; Mimecast; Cisco;
                   Barracuda; SpamAssassin; Rspamd), platform
@@ -189,6 +193,8 @@ test/             node:test suite over analyze() with synthetic
 scripts/corpus-count.js  Counts unread field names and hops over an
                   mbox or a folder of .eml files. Prints counts
                   only; real mail is never committed.
+scripts/platforms-import.js  Writes src/platform-catalog.js from
+                  Sendermap's vendors.json.
 scripts/sentences.js  Writes docs/sentences.md, every string the
                   finding and the filter decode can show, by case.
                   npm run sentences; commit the file with any
@@ -265,7 +271,18 @@ Platform confidence: high for a platform header or two kinds of
 evidence, medium for Return-Path or DKIM d= alone, low for the
 relay name alone. A fix names the platform only at high
 confidence. Platform matches are on label boundaries, not
-substrings.
+substrings. Since 2026-12-14 the names this page did not have come
+from Sendermap's catalog (src/platform-catalog.js), so the two tools
+name a service the same way. Only vendors in its Marketing,
+Transactional, Support and CRM, and Commerce and apps categories are
+taken, by the registrable domain of their SPF includes and return
+path hosts. Mailbox providers, security gateways, and DMARC
+reporting or SPF hosting services are left out, and so is a domain
+two vendors share. A name and a domain this page already had keep
+their place, and catalog entries carry no header evidence, so one
+alone is never above medium. To refresh: node
+scripts/platforms-import.js path/to/sendermap/data/vendors.json
+"sendermap <version>", then run the tests.
 
 X-Microsoft-Antispam-Mailbox-Delivery is shown as written. Its
 dest field alone gets a reading, I as the Inbox and J as the Junk

@@ -1,6 +1,6 @@
 Email Header Decoder, plan
 
-Eleven steps. Each ends with a report and a commit, and the next prompt
+Twelve steps. Each ends with a report and a commit, and the next prompt
 is handed out only after that. Status as of 2026-12-14.
 
 1  Repo, parser, hop timeline, page skeleton, tests, build.    DONE
@@ -265,7 +265,19 @@ is handed out only after that. Status as of 2026-12-14.
    None for a sample, a mailbox provider's own domain, a look-alike
    or hidden character From domain, or no single From domain.
    build.js allows the sendermap host. The scope had parked this;
-   it came off the parked list. Tests 331 to 336.
+   it came off the parked list. Tests 331 to 336. PR 64, main
+   8fd83dd, live 2026-12-14 as Worker version fe8b5946.
+
+12 Sending platforms from Sendermap's catalog.             DONE
+   scripts/platforms-import.js reads Sendermap's vendors.json and
+   writes src/platform-catalog.js: 89 services and 105 domains from
+   release 0.1.16, by the registrable domain of each SPF include and
+   return path host. providers.js merges it into PLATFORMS, which
+   goes from 21 names to 93. Left out: mailbox providers, security
+   gateways, DMARC reporting and SPF hosting services, any domain
+   two vendors share, and adobe.com and oraclecloud.com, general
+   company domains the catalog lists under one product. The
+   confidence rules are unchanged. Tests 336 to 341.
 
 Decisions
 
@@ -646,6 +658,10 @@ Decisions
 2026-12-14  Neil could not supervise and said to keep going down the
             list and use judgement. Steps from 10 on were picked and
             settled that way, each recorded here.
+2026-12-14  Platform catalog, settled without being asked. Generated
+            and committed, not fetched: the page loads nothing. This
+            page's own 21 names and their header evidence win over
+            the catalog's, so no existing result changes its name.
 2026-12-14  Whole domain links, settled without being asked. Both
             sites already run from ?d=. The links open in a new tab
             so the pasted headers are not lost. A click is logged by

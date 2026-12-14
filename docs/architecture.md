@@ -80,6 +80,11 @@ src/dkimverify.js  Verifies one DKIM signature given its key. Pure,
                  separate those causes. Hashing reads each field
                  byte for byte as given, from parse.exactLines, not
                  the unfolded and repaired value.
+src/platform-catalog.js  Generated data, loaded before
+                 providers.js: 89 sending services and their
+                 domains from Sendermap's catalog. providers.js
+                 merges it into PLATFORMS, keeping its own names and
+                 header evidence first.
 src/dkimkey.js   The signature check. lookup() asks
                  cloudflare-dns.com/dns-query for name and type=TXT
                  with accept: application/dns-json, through a fetch
