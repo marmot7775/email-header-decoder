@@ -16,9 +16,9 @@ function check(where, s) {
 }
 
 test('sentences: every case runs, and no sentence breaks the copy rules', () => {
-  for (const [name, text, keyCheck] of S.CASES) {
+  for (const [name, text, keyCheck, recordCheck] of S.CASES) {
     let f;
-    assert.doesNotThrow(() => { f = S.run(name, text, keyCheck); }, name + ' threw');
+    assert.doesNotThrow(() => { f = S.run(name, text, keyCheck, recordCheck); }, name + ' threw');
     for (const [label, s] of S.lines(f)) {
       check(name + ', ' + label, s);
       if (/plain/i.test(label)) assert.ok(!/;/.test(s), name + ', ' + label + ' has a semicolon: ' + s);
@@ -26,6 +26,7 @@ test('sentences: every case runs, and no sentence breaks the copy rules', () => 
     }
   }
   for (const [k, v] of Object.entries(HA.finding.SIGNAL_UI)) { check('question ' + k, v); assert.ok(!SIMPLE_BANNED.test(v), 'question ' + k + ' uses a word Simple avoids: ' + v); }
+  for (const [k, v] of Object.entries(HA.finding.REC_UI)) { check('label ' + k, v); assert.ok(!/;/.test(v) && !SIMPLE_BANNED.test(v.replace(/\([^)]*\)/g, '')), 'label ' + k + ' uses a word Simple avoids: ' + v); }
   for (const [k, v] of Object.entries(HA.finding.KEY_UI)) { check('label ' + k, v); assert.ok(!/;/.test(v) && !SIMPLE_BANNED.test(v.replace(/\([^)]*\)/g, '')), 'label ' + k + ' uses a word Simple avoids: ' + v); }
   for (const [code, t, p] of S.meanings()) { check(code, t); check(code, p); assert.ok(!SIMPLE_BANNED.test(p.replace(/Trusted ARC sealers/g, '').replace(/\([^)]*\)/g, '')), code + ' Simple uses a word Simple avoids: ' + p); }
 });
@@ -34,13 +35,15 @@ test('sentences: every case runs, and no sentence breaks the copy rules', () => 
 // as the DKIM pass nothing backs is (issue 14).
 test('sentences: no two cases share a cause and its limits', () => {
   const seen = new Map();
-  for (const [name, text, check] of S.CASES) {
-    const f = S.run(name, text, check);
+  for (const [name, text, check, rec] of S.CASES) {
+    const f = S.run(name, text, check, rec);
     const c = f.cause;
     // A signature check case is there for what the check found.
     const kc = f.keyCheck ? f.keyCheck.results.flatMap(x => [x.line].concat(x.notes)) : [];
     const sg = f.signals ? f.signals.sender.items.concat(f.signals.spam.items, [f.signals.spam.answer]) : [];
-    const key = [c].concat(f.limits, kc, sg).map(s => s.technical + '\n' + s.plain).join('\n');
+    // A record check case is there for what the lookup found.
+    const rc = f.recordCheck ? f.recordCheck.results.flatMap(x => [x.line].concat(x.notes)) : [];
+    const key = [c].concat(f.limits, kc, rc, sg).map(s => s.technical + '\n' + s.plain).join('\n');
     assert.ok(!seen.has(key), name + ' and ' + seen.get(key) + ' produce the same cause: ' + c.technical);
     seen.set(key, name);
   }

@@ -28,18 +28,21 @@
     return parts.length ? parts.join('') : s;
   }
 
-  // One TXT lookup. Resolves to { status, records, cname, target, rcode }:
+  // One lookup, TXT unless opts.type says A, AAAA or MX (dnsrecords.js).
+  // Resolves to { status, records, cname, target, rcode }:
   // status is ok, nxdomain, nodata, servfail, timeout or error. cname lists
   // the names the answer passed through, and target is the last of them.
+  const TYPES = { TXT: 16, A: 1, AAAA: 28, MX: 15 };
   async function lookup(name, fetchFn, opts) {
     const timeoutMs = (opts && opts.timeoutMs) || TIMEOUT_MS;
+    const type = opts && TYPES[opts.type] ? opts.type : 'TXT';
     const base = { name, records: [], cname: [], target: '', rcode: null };
     if (!NAME_OK.test(name)) return Object.assign(base, { status: 'error', why: 'not a DNS name' });
     let timer;
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timeout = new Promise(resolve => { timer = setTimeout(() => { if (ctl) ctl.abort(); resolve('timeout'); }, timeoutMs); });
     try {
-      const req = fetchFn(DOH + '?name=' + encodeURIComponent(name) + '&type=TXT', { headers: { accept: 'application/dns-json' }, signal: ctl ? ctl.signal : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      const req = fetchFn(DOH + '?name=' + encodeURIComponent(name) + '&type=' + type, { headers: { accept: 'application/dns-json' }, signal: ctl ? ctl.signal : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' })
         .then(r => r.ok ? r.json() : { httpStatus: r.status });
       const res = await Promise.race([req, timeout]);
       if (res === 'timeout') return Object.assign(base, { status: 'timeout' });
@@ -51,7 +54,7 @@
       base.target = base.cname.length ? base.cname[base.cname.length - 1] : '';
       if (res.Status === 3) return Object.assign(base, { status: 'nxdomain' });
       if (res.Status !== 0) return Object.assign(base, { status: 'servfail', why: 'RCODE ' + res.Status });
-      base.records = answers.filter(a => a.type === 16).map(a => txtJoin(a.data));
+      base.records = answers.filter(a => a.type === TYPES[type]).map(a => type === 'TXT' ? txtJoin(a.data) : String(a.data || '').trim());
       return Object.assign(base, { status: base.records.length ? 'ok' : 'nodata' });
     } catch (e) {
       return Object.assign(base, { status: ctl && ctl.signal.aborted ? 'timeout' : 'error', why: 'no response' });

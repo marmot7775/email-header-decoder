@@ -27,7 +27,7 @@ status, whether a built-in sample was read, and ref, the host name of
 the site that linked to the page (never its path or query; absent for
 a direct visit or a link from this site). Neil kept ref on 2026-11-02.
 Never add header text, addresses, or domains to it. The signature
-check adds nothing to it.
+check and the record check add nothing to it.
 
 The second is the DKIM key lookup (Neil, 2026-11-13). It runs only
 when the reader presses the signature check button: never on paste,
@@ -37,7 +37,21 @@ and type=TXT in the query and accept: application/dns-json. The only
 thing sent is the name selector._domainkey.domain, read from a
 DKIM-Signature field in the pasted text. No other header text,
 address, or domain goes anywhere. A name that is not made of DNS
-labels is not sent. The page does not advertise any of this as a
+labels is not sent.
+
+The same host answers the record check (Neil, 2026-12-14). It runs
+only when the reader presses its own button, Look up the DNS
+settings: never on paste, on page load, or for a built-in sample.
+src/dnsrecords.js asks for the DMARC records of the tree walk from
+the From domain (RFC 9989 4.10, at most eight names), the same walk
+for the SPF domain and up to six DKIM d= domains, and the SPF record
+of the domain SPF checked, with the TXT, A, AAAA and MX records its
+terms name (RFC 7208). A query holds a DNS name and a record type.
+The names come from domains in the headers and from the SPF records
+themselves. An SPF term with a macro is never turned into a name, so
+no address, local part, or client IP goes into a query.
+
+The page does not advertise any of this as a
 privacy feature (Neil, 2026-10-28: not a selling point).
 
 The header and footer are the canonical copy from dns-audit's
@@ -57,13 +71,16 @@ what the receiver recorded at delivery, as two facts. Where they
 disagree the page gives no reason. A verification failure on pasted
 text reads as could not confirm, because copying can change
 whitespace; only a message file supports a failure. A recorded pass
-that fails today is unknown. DKIM keys are the only thing looked up:
-the DMARC record, SPF, and the organizational domain are still read
-from the headers alone.
-Where the page cannot know something (adkim and aspf, the
-organizational domain, Gmail's spam decision, unverified ARC
-seals) it says so in the limits list under the finding rather
-than defaulting silently. Unknown filter codes show raw, with no
+that fails today is unknown. The record check (2026-12-14) is the
+other lookup: the DMARC record, adkim and aspf, the organizational
+domain by the tree walk, and SPF evaluated for the address the
+receiver saw, all as of today and beside what the receiver recorded.
+Where the two differ the page says so and gives no reason. Without
+it those are read from the headers alone.
+Where the page cannot know something (adkim and aspf and the
+organizational domain until the record check answers, Gmail's spam
+decision, unverified ARC seals) it says so in the limits list under
+the finding rather than defaulting silently. Unknown filter codes show raw, with no
 meaning attached. Unnamed beats guessed, for platforms and for
 codes alike.
 
@@ -130,15 +147,22 @@ src/dkimkey.js    The signature check: the DKIM key lookup over DNS
                   over HTTPS, with fetch passed in, the key record
                   per RFC 6376 3.6.1, and checkAll(), which the page
                   calls only from the button.
+src/dnsrecords.js The record check: the DMARC tree walk and policy
+                  (RFC 9989 4.10), the organizational domain of each
+                  identifier, and an SPF evaluator (RFC 7208) for one
+                  address, with fetch passed in. checkAll(R, fetch)
+                  is called only from the button.
 src/finding.js    The sentence. Status, headline, cause, policy
                   consequence, details, fixes, flags, and limits.
                   Also every word of the signature check result
-                  (keyCheckOf) and its button (KEY_UI), the two
+                  (keyCheckOf) and its button (KEY_UI), of the record
+                  check (recordCheckOf, REC_UI), the two
                   questions under the headline (signalsOf), and the
                   delivery sentence (deliveryOf).
 src/analyze.js    analyze(text, opts) returns one plain result
                   object. The page renders it; the tests assert on
-                  it. opts.keyCheck carries a signature check.
+                  it. opts.keyCheck carries a signature check and
+                  opts.recordCheck a record check.
 ui/page.html      Markup and tokens. Site header, paste box, then
                   finding with the check tiles, message, alignment,
                   authentication, path, filter headers, raw headers
@@ -286,6 +310,23 @@ cause replaces the finding's line that the headers cannot show
 which only when the receiver recorded dkim=fail for that signature.
 RSA keys under 1024 bits are not valid (RFC 8301 3.2), and 1024 to
 2047 bits is a caveat on a result that otherwise checks out.
+
+The record check (2026-12-14). Its own button, under the signature
+check, on any message with a From domain or an SPF domain. The policy
+comes from the From domain's record, else its organizational domain's
+(sp= when present, np= when the From domain does not exist), else a
+psd=y record. Alignment today uses the record's adkim and aspf and
+each identifier's organizational domain from its own tree walk, over
+the results the receiver recorded: the page does not re-run DKIM
+here. A walk that got no answer leaves the suffix list's reading in
+place and says so. SPF stops as not evaluated at a macro or a ptr
+term unless an earlier term matched. A recorded SPF pass that is not
+listed today, or the reverse, is a caveat with no reason given. Who
+fixes it is written only for mail that was not forwarded or sent
+through a list. t=y is described only as the test mode of RFC 9989
+4.7, without saying what a receiver does with it. When the DMARC part
+answers, the adkim and aspf limit and the suffix list limit leave the
+limits list.
 
 The delivery sentence (2026-11-13) says what the result means for
 mail from here on, under What the DMARC setting did. It is written
