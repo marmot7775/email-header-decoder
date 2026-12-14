@@ -55,6 +55,9 @@ Live at https://headers.dns-audit.com, part of
   whether the message aligns under them. It evaluates the SPF record
   for the address the receiver saw and names the term that matched,
   or the error: two records, more than 10 lookups, a dead include.
+- **It hands the domain on.** Two links under the finding open the
+  From domain's full audit at dns-audit.com and its sender map at
+  Sendermap.
 - **It says what the result means from here on.** Where an RFC or
   the published sender rules of Google, Yahoo, or Microsoft's
   Outlook.com cover the result, one sentence says what to expect

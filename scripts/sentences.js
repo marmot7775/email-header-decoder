@@ -379,6 +379,13 @@ const SOURCES = [
 const HIDDEN_G = new RegExp(HA.psl.HIDDEN.source, 'g');
 const vis = (s) => String(s).replace(HIDDEN_G, c => '<U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + '>');
 
+// The links from one message to the whole domain: one sentence, the same
+// for every case but for the domain, and the link words.
+function wholeDomain() {
+  const n = run(CASES[0][0], CASES[0][1]).next;
+  return [['Plain', n.intro.plain], ['Technical', n.intro.technical]].concat(Object.keys(HA.finding.NEXT_UI).map(k => [k, HA.finding.NEXT_UI[k]]));
+}
+
 function render() {
   let md = '# Sentence inventory\n';
   for (const [name, text, check, rec] of CASES) {
@@ -391,6 +398,8 @@ function render() {
   md += Object.keys(HA.finding.SIGNAL_UI).map(k => k + ': ' + HA.finding.SIGNAL_UI[k]).join('\n\n') + '\n';
   md += '\n## Signature check labels\n\n';
   md += Object.keys(HA.finding.KEY_UI).map(k => k + ': ' + HA.finding.KEY_UI[k]).join('\n\n') + '\n';
+  md += '\n## Whole domain links\n\n';
+  md += wholeDomain().map(([l, s]) => l + ': ' + s).join('\n\n') + '\n';
   md += '\n## Record check labels\n\n';
   md += Object.keys(HA.finding.REC_UI).map(k => k + ': ' + HA.finding.REC_UI[k]).join('\n\n') + '\n';
   md += '\n## Filter code meanings\n\n';
@@ -401,4 +410,4 @@ function render() {
 const OUT = path.join(__dirname, '..', 'docs', 'sentences.md');
 if (require.main === module) fs.writeFileSync(OUT, render());
 
-module.exports = { CASES, run, lines, meanings, render, OUT };
+module.exports = { CASES, run, lines, meanings, wholeDomain, render, OUT };

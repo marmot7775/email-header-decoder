@@ -26,6 +26,8 @@ test('sentences: every case runs, and no sentence breaks the copy rules', () => 
     }
   }
   for (const [k, v] of Object.entries(HA.finding.SIGNAL_UI)) { check('question ' + k, v); assert.ok(!SIMPLE_BANNED.test(v), 'question ' + k + ' uses a word Simple avoids: ' + v); }
+  for (const [l, s] of S.wholeDomain().slice(0, 2)) { check('whole domain ' + l, s); if (l === 'Plain') assert.ok(!/;/.test(s) && !SIMPLE_BANNED.test(s), 'whole domain uses a word Simple avoids: ' + s); }
+  for (const [k, v] of Object.entries(HA.finding.NEXT_UI)) { check('label ' + k, v); assert.ok(!/;/.test(v) && !SIMPLE_BANNED.test(v), 'label ' + k + ' uses a word Simple avoids: ' + v); }
   for (const [k, v] of Object.entries(HA.finding.REC_UI)) { check('label ' + k, v); assert.ok(!/;/.test(v) && !SIMPLE_BANNED.test(v.replace(/\([^)]*\)/g, '')), 'label ' + k + ' uses a word Simple avoids: ' + v); }
   for (const [k, v] of Object.entries(HA.finding.KEY_UI)) { check('label ' + k, v); assert.ok(!/;/.test(v) && !SIMPLE_BANNED.test(v.replace(/\([^)]*\)/g, '')), 'label ' + k + ' uses a word Simple avoids: ' + v); }
   for (const [code, t, p] of S.meanings()) { check(code, t); check(code, p); assert.ok(!SIMPLE_BANNED.test(p.replace(/Trusted ARC sealers/g, '').replace(/\([^)]*\)/g, '')), code + ' Simple uses a word Simple avoids: ' + p); }

@@ -1,6 +1,6 @@
 Email Header Decoder, plan
 
-Ten steps. Each ends with a report and a commit, and the next prompt
+Eleven steps. Each ends with a report and a commit, and the next prompt
 is handed out only after that. Status as of 2026-12-14.
 
 1  Repo, parser, hop timeline, page skeleton, tests, build.    DONE
@@ -253,8 +253,19 @@ is handed out only after that. Status as of 2026-12-14.
    sender that seals its own forged chain. Run locally and not
    committed: 24 public gcc-patches list messages from
    inbox.sourceware.org, with Google, Microsoft and sourceware
-   seals, all 24 verified against live keys. Step 9's commit is
-   recorded above.
+   seals, all 24 verified against live keys. PR 63, main ab44e9b,
+   live 2026-12-14 as Worker version 303e613e; the live page matched
+   the build byte for byte.
+
+11 Check the whole domain.                                 DONE
+   Two links under the finding, from the From domain to its audit
+   at dns-audit.com/?d= and its sender map at
+   sendermap.dns-audit.com/?d=. finding.next (nextOf) holds the
+   ASCII domain, a sentence in both voices, and the two addresses.
+   None for a sample, a mailbox provider's own domain, a look-alike
+   or hidden character From domain, or no single From domain.
+   build.js allows the sendermap host. The scope had parked this;
+   it came off the parked list. Tests 331 to 336.
 
 Decisions
 
@@ -635,6 +646,11 @@ Decisions
 2026-12-14  Neil could not supervise and said to keep going down the
             list and use judgement. Steps from 10 on were picked and
             settled that way, each recorded here.
+2026-12-14  Whole domain links, settled without being asked. Both
+            sites already run from ?d=. The links open in a new tab
+            so the pasted headers are not lost. A click is logged by
+            the site it opens, like any visit there; this page adds
+            nothing to its own usage note.
 2026-12-14  ARC verification rules, settled without being asked. The
             signature check's button does it, with no new button: it
             is the same kind of lookup and the same question. A seal

@@ -107,7 +107,8 @@ No model name, plan, tier, or model version appears in any file
 in the repo: not in docs, comments, commit messages, or the page.
 Claude Code as the name of the tool is fine.
 
-Links may point only at dns-audit.com (with headers. and aprf.),
+Links may point only at dns-audit.com (with headers., aprf. and
+sendermap.),
 Neil's LinkedIn, and his GitHub; build.js refuses any other host. The page loads
 nothing from anywhere.
 
@@ -316,6 +317,13 @@ cause replaces the finding's line that the headers cannot show
 which only when the receiver recorded dkim=fail for that signature.
 RSA keys under 1024 bits are not valid (RFC 8301 3.2), and 1024 to
 2047 bits is a caveat on a result that otherwise checks out.
+
+The whole domain links (2026-12-14). Under the finding, two links
+open the From domain's audit at dns-audit.com/?d= and its sender map
+at sendermap.dns-audit.com/?d=. The ASCII form of the From domain is
+the only thing in the link. None for a built-in sample, a mailbox
+provider's own domain, a From domain that cannot exist, or no single
+From domain.
 
 The ARC part of the signature check (2026-12-14). One result for the
 chain, The forwarding record in Simple. It rests on every ARC-Seal

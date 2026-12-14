@@ -841,6 +841,25 @@
     return results.length ? { at: check.at, day: check.day, intro, results } : null;
   }
 
+  // Where to go from one message to the whole domain: its audit at
+  // dns-audit.com and its sender map at sendermap.dns-audit.com, both
+  // opened with the From domain. Not for a From domain that cannot exist,
+  // and not for a mailbox provider's own domain, which is not the reader's
+  // to fix. A link sends nothing until the reader follows it.
+  const NEXT_UI = { head: 'Check the whole domain', audit: 'Audit', auditAt: 'at dns-audit.com', map: 'Map the services that send mail for' };
+  const NEXT_NAME = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
+  function nextOf(ctx, flags) {
+    const from = ctx.alignment.from;
+    if (!from.defined || !from.domain) return null;
+    const key = HA.psl.lookup(from.domain).key;
+    if (!NEXT_NAME.test(key) || flags.some(x => x.lookalike || (x.hidden && x.forged))) return null;
+    if (MAILBOX_OPERATORS.includes(HA.received.operatorOf(from.domain))) return null;
+    const q = encodeURIComponent(key);
+    return { domain: key,
+      intro: say('unknown', 'One message shows one sending path. The audit reads the DNS for ' + key + ' itself: SPF, DKIM, DMARC, MX, MTA-STS, TLS-RPT, BIMI, and DNSSEC. Sendermap lists every service its records authorize or point to.', 'These headers show one message. A domain check reads every email setting for ' + key + ', whichever service sent the message.', from.src),
+      audit: 'https://dns-audit.com/?d=' + q, map: 'https://sendermap.dns-audit.com/?d=' + q };
+  }
+
   // The block under the headline. It answers two questions from results
   // the page already has, so a forged display name or a spam rating does
   // not sit under a Passed headline. Is the sender who it appears to be
@@ -928,6 +947,7 @@
       out.flags = flagsOf(Object.assign({ status }, c));
       out.signals = signalsOf(c, status, out.flags);
       out.delivery = deliveryOf(status, c, out.flags);
+      out.next = nextOf(c, out.flags);
       // A From domain that cannot exist has no owner to fix anything.
       const fake = out.flags.find(x => x.lookalike);
       if (fake) out.fixes = [say('fail', 'Treat the message as phishing: the From domain cannot be registered, so nobody owns it to set up DMARC. Report it to your mail provider and do not act on its links or requests.', 'Treat this as a scam. The sender\'s address is fake, so there is nothing to set up. Report it as phishing and don\'t click its links or reply.', fake.src)];
@@ -1238,7 +1258,7 @@
     return cause;
   }
 
-  HA.finding = { build, forwardOf, joinList, keyCheckOf, recordCheckOf, STATUS_WORD, KEY_UI, REC_UI, SIGNAL_UI };
+  HA.finding = { build, forwardOf, joinList, keyCheckOf, recordCheckOf, STATUS_WORD, KEY_UI, REC_UI, SIGNAL_UI, NEXT_UI };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.finding;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
