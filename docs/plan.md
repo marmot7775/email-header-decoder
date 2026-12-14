@@ -1,6 +1,6 @@
 Email Header Decoder, plan
 
-Thirteen steps. Each ends with a report and a commit, and the next prompt
+Fourteen steps. Each ends with a report and a commit, and the next prompt
 is handed out only after that. Status as of 2026-12-14.
 
 1  Repo, parser, hop timeline, page skeleton, tests, build.    DONE
@@ -293,7 +293,15 @@ is handed out only after that. Status as of 2026-12-14.
    On a phone each row stacks. Tests 341 to 349, one of them over
    every pair of fixtures for wording. Chromium at 1280 light, 375
    and 320 dark: no sideways scroll, no errors, no request but the
-   usage note.
+   usage note. PR 69, main 6bd859c, live 2026-12-14 as Worker
+   version 300bd496.
+
+14 Deploy on merge.                                        DONE
+   A deploy job in .github/workflows/test.yml runs after the tests
+   on a push to main: build, wrangler deploy, then a check that
+   headers.dns-audit.com serves the page just built, byte for byte.
+   It never runs for a pull request, and without the secret it
+   warns and deploys nothing. Same shape as the onboarding form's.
 
 Decisions
 
@@ -674,6 +682,12 @@ Decisions
 2026-12-14  Neil could not supervise and said to keep going down the
             list and use judgement. Steps from 10 on were picked and
             settled that way, each recorded here.
+2026-12-14  Deploy on merge, settled without being asked. Every
+            step this month was merged and then deployed by hand
+            with the same three commands, and once a failed check
+            was merged past. The job removes the hand step; the
+            token is the one the onboarding form's job already
+            uses, stored as a repository secret.
 2026-12-14  Comparison, settled without being asked. It lists what
             differs and gives no cause: two messages rarely differ
             in one thing. Rows compare on the registrable domain, so

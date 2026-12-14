@@ -218,7 +218,14 @@ ships; test/load.js loads the same list.
 
 Tests: node --test test/
 Build: node build.js
-Deploy: node build.js, then wrangler deploy (token and account in
+Deploy: a merge to main deploys by itself since 2026-12-14. The
+deploy job in .github/workflows/test.yml runs after the tests on a
+push to main: it builds, runs wrangler deploy, and fails unless
+headers.dns-audit.com then serves the page it built. It needs the
+repository secret CLOUDFLARE_API_TOKEN and the repository variable
+CLOUDFLARE_ACCOUNT_ID. After a merge, watch that run (gh run watch)
+before calling the work live. By hand, when the job cannot run:
+node build.js, then wrangler deploy (token and account in
 ~/.config/cloudflare/env; wrangler is in
 ~/.local/share/wrangler4/node_modules/.bin). Push to GitHub first.
 
