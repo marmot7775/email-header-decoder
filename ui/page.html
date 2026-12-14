@@ -595,7 +595,7 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
       <li><strong>Forwarded mail</strong> often carries ARC headers that show what passed before the forward. The page uses them to say when a forward broke a message the sender set up correctly.</li>
       <li><strong>Every hop</strong> is listed in order, with its delay and whether it was encrypted. The page marks where the receiver took custody, since anything above that point could have been written by the sender.</li>
       <li><strong>Spam filter headers</strong> from Microsoft 365, Google, Proofpoint, Mimecast, Cisco, Barracuda, SpamAssassin, and Rspamd are decoded in plain words, with the raw value beside each one.</li>
-      <li><strong>A DKIM signature</strong> can be checked again. Select the signature check and the page looks up the sender's published key, verifies the signature in your browser, and says why it failed.</li>
+      <li><strong>A DKIM signature</strong> can be checked again. Select the signature check and the page looks up the sender's published key, verifies the signature in your browser, and says why it failed. For forwarded mail it checks the forwarding record (the ARC chain) the same way.</li>
       <li><strong>The DNS settings</strong> can be looked up as they stand today. Select the lookup and the page reads the domain's DMARC setting and its list of approved servers (SPF), then says whether this message would match them now.</li>
       <li><strong>The sending platform</strong> is named only when the evidence is strong. The unsubscribe headers are checked too, including RFC 8058 one-click.</li>
     </ul>

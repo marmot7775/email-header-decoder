@@ -1,6 +1,6 @@
 Email Header Decoder, plan
 
-Nine steps. Each ends with a report and a commit, and the next prompt
+Ten steps. Each ends with a report and a commit, and the next prompt
 is handed out only after that. Status as of 2026-12-14.
 
 1  Repo, parser, hop timeline, page skeleton, tests, build.    DONE
@@ -231,6 +231,30 @@ is handed out only after that. Status as of 2026-12-14.
    SPF macros and ptr. PR 61, main af18ad6, live 2026-12-14 as
    Worker version 2a464cb4. The live page matched the build byte for
    byte and made four queries on a press, none before it.
+
+10 ARC seals verified.                                     DONE
+   The signature check now verifies the ARC chain as RFC 8617 5.2
+   has a validator do it: every ARC-Seal over the sets up to its
+   own, and the ARC-Message-Signature of the newest set, against
+   the key at each selector._domainkey.d. dkimkey.js: sealHash, and
+   checkAll returns arc. finding.js: arcCheckOf writes one result,
+   the forwarding record, beside the receiver's arc= result: checks
+   out, checks out today after a recorded failure, partly checked
+   with no body, does not check out (naming the seal or signature
+   and the sealer), a sealer key that is gone, could not confirm
+   from pasted text, a recorded pass that fails today, no answer,
+   not checked. An older ARC-Message-Signature that no longer
+   verifies is a note. When the chain verifies, the limit that said
+   seals are not verified becomes what a seal proves. Blame, status
+   and headline never change. Tests 320 to 331: a signer written
+   apart from the code seals one and two set chains, then a changed
+   body, an edited ARC-Authentication-Results, a retagged subject, a
+   wrong key, a missing key, headers alone, a missing part, and a
+   sender that seals its own forged chain. Run locally and not
+   committed: 24 public gcc-patches list messages from
+   inbox.sourceware.org, with Google, Microsoft and sourceware
+   seals, all 24 verified against live keys. Step 9's commit is
+   recorded above.
 
 Decisions
 
@@ -608,6 +632,16 @@ Decisions
             address before the @ hidden (HA.parse.hideAddresses).
             Domains and IP addresses stay, since the diagnosis rests
             on them. No tool in the October survey redacts for you.
+2026-12-14  Neil could not supervise and said to keep going down the
+            list and use judgement. Steps from 10 on were picked and
+            settled that way, each recorded here.
+2026-12-14  ARC verification rules, settled without being asked. The
+            signature check's button does it, with no new button: it
+            is the same kind of lookup and the same question. A seal
+            that verifies never moves blame or changes the status,
+            since a sender can seal a chain of its own. The Simple
+            name for the chain is the forwarding record. A missing
+            sealer key is a caveat, not a failure.
 2026-12-14  Neil picked the live DMARC and SPF lookup. It replaces the
             2026-11-13 rule that DKIM keys are the only thing looked
             up. Same host, same conditions: only from a button, never

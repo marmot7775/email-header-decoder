@@ -86,7 +86,10 @@ storage under the key `theme`, the same way dns-audit.com saves it.
 The finding reads the results the receiving server recorded at
 delivery. The organizational domain comes from a short built-in
 suffix list until you run the record lookup, which finds it by the
-tree walk. ARC seals are checked for structure, not verified.
+tree walk. ARC seals are checked for structure until you run the signature
+check, which verifies every seal and the newest ARC message
+signature. A seal that verifies shows who wrote a record, not that
+the record is true.
 
 Two parts look things up, each from its own button, both at
 cloudflare-dns.com. The record lookup reads DMARC and SPF records

@@ -65,8 +65,11 @@ No guessing. Every sentence in the finding is built from
 identifiers in the headers, until the reader runs the signature
 check. That check looks up each DKIM key and verifies each
 signature again in the browser (src/dkimverify.js: rsa-sha256 on
-BigInt, ed25519-sha256 through WebCrypto, never rsa-sha1, never ARC
-seals). Its result is marked as checked today and stands beside
+BigInt, ed25519-sha256 through WebCrypto, never rsa-sha1). Since
+2026-12-14 it also verifies the ARC chain the way RFC 8617 5.2 has a
+validator do it: every ARC-Seal, and the ARC-Message-Signature of
+the newest set, with the same keys lookup at selector._domainkey.d.
+Its result is marked as checked today and stands beside
 what the receiver recorded at delivery, as two facts. Where they
 disagree the page gives no reason. A verification failure on pasted
 text reads as could not confirm, because copying can change
@@ -79,7 +82,7 @@ Where the two differ the page says so and gives no reason. Without
 it those are read from the headers alone.
 Where the page cannot know something (adkim and aspf and the
 organizational domain until the record check answers, Gmail's spam
-decision, unverified ARC seals) it says so in the limits list under
+decision, ARC seals until the signature check verifies them) it says so in the limits list under
 the finding rather than defaulting silently. Unknown filter codes show raw, with no
 meaning attached. Unnamed beats guessed, for platforms and for
 codes alike.
@@ -230,9 +233,12 @@ and the headline says why it passed.
 Blame moves to a forward only when the earliest forwarder's
 ARC-Authentication-Results show an aligned pass, the chain holds
 together, and the receiver reported arc=pass (or Microsoft
-compauth reason 130). This page does not verify seals, so a sender
-can write an ARC set; without the receiver's word it is not a
-forward. An ARC set the final receiver sealed itself is not a
+compauth reason 130). A sender can write and seal an ARC set of its
+own, so without the receiver's word it is not a forward. That holds
+after the signature check verifies the seals too: a seal that
+verifies shows who wrote a record, not that the record is true, so
+it never moves blame, the status, or the headline. It only replaces
+the limit that says seals are not verified. An ARC set the final receiver sealed itself is not a
 forward. Nor is a set whose record holds no SPF, DKIM or DMARC
 result (Gmail seals sent mail with arc=none alone), or an i=1 set
 from the operator the message started at, where the first hop was
@@ -310,6 +316,16 @@ cause replaces the finding's line that the headers cannot show
 which only when the receiver recorded dkim=fail for that signature.
 RSA keys under 1024 bits are not valid (RFC 8301 3.2), and 1024 to
 2047 bits is a caveat on a result that otherwise checks out.
+
+The ARC part of the signature check (2026-12-14). One result for the
+chain, The forwarding record in Simple. It rests on every ARC-Seal
+and the newest ARC-Message-Signature. An older ARC-Message-Signature
+that no longer verifies is a note, since a later hop may change the
+message. A missing sealer key is a caveat, cannot be confirmed
+today, because keys are rotated and old mail outlives them. The
+button shows on a message with ARC sets and no DKIM-Signature. A
+chain with a part missing, repeated, or out of order is not verified
+and auth.js keeps naming the structural fault.
 
 The record check (2026-12-14). Its own button, under the signature
 check, on any message with a From domain or an SPF domain. The policy

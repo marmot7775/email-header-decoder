@@ -116,9 +116,11 @@
     if (key.s && !key.s.includes('*') && !key.s.includes('email')) return { outcome: 'malformed', why: 's=' + key.s.join(':') + ' does not allow email' };
     if (key.strict && sig.i && P.domainOf(sig.i) !== sig.d) return { outcome: 'malformed', why: 't=s requires the i= domain to equal d=, and i=' + sig.i + ' does not' };
     if (kind === 'rsa' && key.bits < 1024) return { outcome: 'too-short' };
-    const h = V.hashes(msg, sig);
+    // An ARC-Seal comes with its hash worked out (sealHash): it signs the
+    // ARC sets and no body.
+    const h = sig.hash ? { headerHash: sig.hash, body: null, signedCount: 0, listed: 0, hmode: 'relaxed', bmode: '' } : V.hashes(msg, sig);
     const sigBytes = V.b64decode(sig.b);
-    const facts = { body: h.body, signedCount: h.signedCount, listed: h.listed, c: h.hmode + '/' + h.bmode };
+    const facts = sig.hash ? { body: null, c: 'relaxed' } : { body: h.body, signedCount: h.signedCount, listed: h.listed, c: h.hmode + '/' + h.bmode };
     let headerOk;
     if (kind === 'rsa') {
       const r = V.rsaCheck(key.rsa, sigBytes, h.headerHash);
@@ -132,6 +134,7 @@
       if (!r) return Object.assign(facts, { outcome: 'ed25519-fail' });
       headerOk = true;
     }
+    if (sig.hash) return Object.assign(facts, { outcome: 'pass' });
     if (headerOk && !h.body) return Object.assign(facts, { outcome: 'no-body' });
     if (!h.body.matches) return Object.assign(facts, { outcome: 'body-mismatch' });
     return Object.assign(facts, { outcome: 'pass' });
@@ -141,21 +144,39 @@
   // The reader's own date, as the page writes it: November 13, 2026.
   function dayOf(ms) { const d = new Date(ms); return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
 
-  // Check every DKIM-Signature in the text. opts: { source: file | paste,
-  // encoding, truncated, now, day, subtle, timeoutMs }. The signatures are
-  // read here the way auth.js reads them, so result i is auth.signatures[i].
+  // What an ARC-Seal signs (RFC 8617 5.1.1): every ARC set from i=1 up to
+  // its own, each as ARC-Authentication-Results, ARC-Message-Signature,
+  // ARC-Seal, in relaxed form, with the b= of the last seal emptied and no
+  // line end after it. Returns null when a set below it is incomplete.
+  function sealHash(sets, upto, encoding) {
+    let text = '';
+    for (const set of sets) {
+      if (set.i > upto) break;
+      if (!set.aar || !set.ams || !set.seal) return null;
+      text += V.canonHeader(set.aar.exact, 'relaxed') + '\r\n' + V.canonHeader(set.ams.exact, 'relaxed') + '\r\n';
+      text += set.i === upto ? V.canonHeader(V.withoutB(set.seal.exact), 'relaxed') : V.canonHeader(set.seal.exact, 'relaxed') + '\r\n';
+    }
+    return V.sha256(V.toBytes(text, encoding));
+  }
+
+  // Check every DKIM-Signature in the text, and every ARC set (RFC 8617
+  // 5.2): each ARC-Seal, and each ARC-Message-Signature, of which only the
+  // newest has to hold. opts: { source: file | paste, encoding, truncated,
+  // now, day, subtle, timeoutMs }. The signatures are read here the way
+  // auth.js reads them, so result i is auth.signatures[i].
   async function checkAll(text, fetchFn, opts) {
     opts = opts || {};
     const msg = exactMessage(text, opts);
+    const exactAt = (index) => { const f = msg.fields.find(x => x.index === index); return f ? f.exact : ''; };
     const sigs = msg.parsed.fields.filter(f => f.lower === 'dkim-signature').map(f => Object.assign(HA.auth.parseDkimSignature(f.value), { src: [f.index] }));
-    const exactOf = (sig) => { const f = msg.fields.find(x => x.index === sig.src[0]); return f ? f.exact : ''; };
     const cache = new Map();
-    const results = await Promise.all(sigs.map(async (sig, index) => {
-      const alg = String(sig.a || '').toLowerCase();
-      const base = { signature: index, d: sig.d, s: sig.s, a: alg, l: sig.l, name: sig.s && sig.d ? sig.s + '._domainkey.' + sig.d : '' };
+    // One signature: the key lookup, then the verification. sig.hash marks
+    // an ARC-Seal, which has no h= and no bh=.
+    const one = async (base, sig) => {
+      const alg = base.a;
       if (/sha1/.test(alg)) return Object.assign(base, { outcome: 'sha1' });
       if (!ALGS[alg]) return Object.assign(base, { outcome: 'unknown-alg' });
-      if (!sig.d || !sig.s || !sig.b || !sig.bh || !sig.h || !NAME_OK.test(base.name)) return Object.assign(base, { outcome: 'incomplete' });
+      if (!sig.d || !sig.s || !sig.b || (!sig.hash && (!sig.bh || !sig.h)) || !NAME_OK.test(base.name)) return Object.assign(base, { outcome: 'incomplete' });
       if (!cache.has(base.name)) cache.set(base.name, lookup(base.name, fetchFn, opts));
       const dns = await cache.get(base.name);
       Object.assign(base, { dns: { status: dns.status, cname: dns.cname, target: dns.target, why: dns.why || '', records: dns.records.length } });
@@ -170,17 +191,50 @@
       // Several records: RFC 6376 6.1.2 step 4 lets a verifier try each.
       let first = null;
       for (const key of usable.filter(k => !k.revoked)) {
-        const r = Object.assign(await verifyWith(msg, Object.assign({}, sig, { a: alg, exact: exactOf(sig) }), key, opts.subtle), { k: key.k, bits: key.bits, testing: key.testing });
+        const r = Object.assign(await verifyWith(msg, sig, key, opts.subtle), { k: key.k, bits: key.bits, testing: key.testing });
         if (!first) first = r;
         if (r.outcome === 'pass' || r.outcome === 'no-body') return Object.assign(base, r);
       }
       return Object.assign(base, first);
-    }));
+    };
+    const baseOf = (sig, extra) => { const a = String(sig.a || '').toLowerCase(); return Object.assign({ d: sig.d, s: sig.s, a, l: sig.l, name: sig.s && sig.d ? sig.s + '._domainkey.' + sig.d : '' }, extra); };
+    const results = await Promise.all(sigs.map((sig, index) => { const base = baseOf(sig, { signature: index }); return one(base, Object.assign({}, sig, { a: base.a, exact: exactAt(sig.src[0]) })); }));
+
+    // The ARC sets, by instance. A field that repeats within a set, or a
+    // set with a part missing, is left to the structure check in auth.js.
+    const byI = new Map();
+    for (const f of msg.parsed.fields) {
+      const key = { 'arc-seal': 'seal', 'arc-message-signature': 'ams', 'arc-authentication-results': 'aar' }[f.lower];
+      if (!key) continue;
+      const m = key === 'aar' ? /^\s*i\s*=\s*(\d+)/.exec(f.value) : null;
+      const tags = key === 'aar' ? null : P.parseTagList(f.value).tags;
+      const i = key === 'aar' ? (m ? +m[1] : 0) : /^\d+$/.test(tags.i || '') ? +tags.i : 0;
+      if (i < 1 || i > 50) continue;
+      const set = byI.get(i) || { i };
+      if (set[key]) set.repeated = true;
+      set[key] = { index: f.index, exact: exactAt(f.index), tags };
+      byI.set(i, set);
+    }
+    const sets = Array.from(byI.values()).sort((x, y) => x.i - y.i);
+    const whole = sets.length > 0 && sets.every((set, n) => set.i === n + 1 && set.aar && set.ams && set.seal && !set.repeated);
+    const arc = !sets.length ? null : !whole ? { sets: [], complete: false } : {
+      complete: true,
+      sets: await Promise.all(sets.map(async (set) => {
+        const st = set.seal.tags, mt = set.ams.tags;
+        const sealSig = { d: (st.d || '').toLowerCase(), s: st.s || '', a: st.a || '', b: st.b || '', hash: sealHash(sets, set.i, msg.encoding) };
+        const amsSig = { d: (mt.d || '').toLowerCase(), s: mt.s || '', a: mt.a || '', b: mt.b || '', bh: mt.bh || '', h: (mt.h || '').toLowerCase(), c: mt.c || 'simple/simple', l: /^\d+$/.test(mt.l || '') ? +mt.l : null, exact: set.ams.exact };
+        const [seal, ams] = await Promise.all([
+          one(baseOf(sealSig, { i: set.i, part: 'seal', src: [set.seal.index] }), Object.assign(sealSig, { a: sealSig.a.toLowerCase() })),
+          one(baseOf(amsSig, { i: set.i, part: 'ams', src: [set.ams.index] }), Object.assign(amsSig, { a: amsSig.a.toLowerCase() })),
+        ]);
+        return { i: set.i, cv: (st.cv || '').toLowerCase(), seal, ams };
+      })),
+    };
     const at = opts.now !== undefined ? opts.now : Date.now();
-    return { at, day: opts.day || dayOf(at), source: opts.source === 'file' ? 'file' : 'paste', truncated: !!opts.truncated, bodyPresent: msg.bodyPresent, results };
+    return { at, day: opts.day || dayOf(at), source: opts.source === 'file' ? 'file' : 'paste', truncated: !!opts.truncated, bodyPresent: msg.bodyPresent, results, arc };
   }
 
-  HA.dkimkey = { DOH, lookup, txtJoin, parseKey, exactMessage, verifyWith, checkAll, dayOf, NAME_OK };
+  HA.dkimkey = { DOH, lookup, txtJoin, parseKey, exactMessage, verifyWith, sealHash, checkAll, dayOf, NAME_OK };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.dkimkey;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

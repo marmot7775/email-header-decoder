@@ -4226,6 +4226,846 @@ Signature check, today, plain: This browser can't check this kind of signature. 
 
 Signature check, today, technical: This browser's WebCrypto has no Ed25519, so the ed25519-sha256 signature (RFC 8463) was not verified. The key at s1._domainkey.shop.example was found.
 
+## forwarding record: checks out
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: The forwarding service's record is confirmed as its own. Whether to believe what it saw before the forward is still a matter of trusting that service.
+
+Limit 3, technical: The ARC seals verify today, so the results before the forward are what the named sealers wrote. A seal proves who wrote a record, not that the record is true.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the message file. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Checks out
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: The forwarding record checks out: each service that passed the message along signed its part, and the signatures match. That shows who handled the message, not whether a mail system trusts them.
+
+Forwarding record, today, technical: All two ARC-Seals and the ARC-Message-Signature of the newest set (i=2) verify against the keys published by list.example and forward.example (RFC 8617 5.2). That shows which sealers wrote the chain. Whether a sealer's record is believed is the receiver's choice.
+
+## forwarding record: checks out today, failed on arrival
+
+Plain headline: This message failed the sender check (DMARC). The signature didn't check out, it was signed by list.example, and it came from a server that forward.example allows. Nothing that checked out matches author.example, the domain in the From address.
+
+Technical headline: DMARC at mx.google.com failed because DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom), and nothing that passed aligns with the From domain author.example (RFC5322.From).
+
+Cause, plain: The message failed the check before it was ever forwarded, so the problem is with the sender, not the forward.
+
+Cause, technical: The message was already failing before the forward: mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=fail (author.example). SPF now passes only for the forwarder's domain forward.example, which does not count for author.example.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: author.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
+
+Delivery, technical: The DMARC record of author.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The problem started before the forward. If author.example didn't send this message, it's forged, and the failed check is working as it should.
+
+Fix 1, technical: Look at the sender, not the forward: the message failed before it was forwarded. If author.example did not send it, it is forged and the DMARC failure is correct.
+
+Fix 2, plain: In the settings of the service that sends this mail, turn on domain authentication for author.example. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of list.example.
+
+Fix 2, technical: At the sending service, set up domain authentication for author.example so the DKIM signature carries d=author.example or a subdomain of it, instead of d=list.example.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: The forwarding service's record is confirmed as its own. Whether to believe what it saw before the forward is still a matter of trusting that service.
+
+Limit 3, technical: The ARC seals verify today, so the results before the forward are what the named sealers wrote. A seal proves who wrote a record, not that the record is true.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
+
+Sender signal 1, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the message file. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Checks out today
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record didn't check out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=fail at delivery.
+
+Forwarding record, today, plain: The forwarding record checks out today: each service that passed the message along signed its part, and the signatures match. Gmail recorded otherwise when the message arrived. This page can't show what was different then.
+
+Forwarding record, today, technical: All two ARC-Seals and the ARC-Message-Signature of the newest set (i=2) verify against the keys published by list.example and forward.example (RFC 8617 5.2). mx.google.com recorded arc=fail at delivery, and this page does not say what differed. That shows which sealers wrote the chain. Whether a sealer's record is believed is the receiver's choice.
+
+## forwarding record: text not included
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record; mx.google.com reported arc=pass, which means it did verify them.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the pasted text. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Partly checked
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: The forwarding record is intact as far as it could be checked. The message text wasn't included, so that part wasn't compared. Drop the whole message file on the box to check it.
+
+Forwarding record, today, technical: All two ARC-Seals and the ARC-Message-Signature of the newest set (i=2) verify over the header against the keys published by list.example and forward.example (RFC 8617 5.2). No body followed the headers, so bh= of the newest set was not compared. That shows which sealers wrote the chain. Whether a sealer's record is believed is the receiver's choice.
+
+## forwarding record: a seal does not verify
+
+Plain headline: This message failed the sender check (DMARC). The signature didn't check out, it was signed by list.example, and it came from a server that forward.example allows. Nothing that checked out matches author.example, the domain in the From address.
+
+Technical headline: DMARC at mx.google.com failed because DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom), and nothing that passed aligns with the From domain author.example (RFC5322.From).
+
+Cause, plain: The message failed the check before it was ever forwarded, so the problem is with the sender, not the forward.
+
+Cause, technical: The message was already failing before the forward: mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=fail (author.example). SPF now passes only for the forwarder's domain forward.example, which does not count for author.example.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: author.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
+
+Delivery, technical: The DMARC record of author.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The problem started before the forward. If author.example didn't send this message, it's forged, and the failed check is working as it should.
+
+Fix 1, technical: Look at the sender, not the forward: the message failed before it was forwarded. If author.example did not send it, it is forged and the DMARC failure is correct.
+
+Fix 2, plain: In the settings of the service that sends this mail, turn on domain authentication for author.example. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of list.example.
+
+Fix 2, technical: At the sending service, set up domain authentication for author.example so the DKIM signature carries d=author.example or a subdomain of it, instead of d=list.example.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
+
+Sender signal 1, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the message file. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Doesn't check out
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record didn't check out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=fail at delivery.
+
+Forwarding record, today, plain: The forwarding record doesn't check out. The part signed by list.example no longer matches the message, so what it says happened before the forward can't be relied on.
+
+Forwarding record, today, technical: ARC-Seal i=1 (d=list.example s=arc1) does not verify today. The data it covers, the ARC sets up to i=1, is not what list.example sealed. RFC 8617 5.2 fails the chain.
+
+## forwarding record: newest message signature does not verify
+
+Plain headline: This message failed the sender check (DMARC). The signature didn't check out, it was signed by list.example, and it came from a server that forward.example allows. Nothing that checked out matches author.example, the domain in the From address.
+
+Technical headline: DMARC at mx.google.com failed because DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom), and nothing that passed aligns with the From domain author.example (RFC5322.From).
+
+Cause, plain: The message failed the check before it was ever forwarded, so the problem is with the sender, not the forward.
+
+Cause, technical: The message was already failing before the forward: mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=fail (author.example). SPF now passes only for the forwarder's domain forward.example, which does not count for author.example.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: author.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
+
+Delivery, technical: The DMARC record of author.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The problem started before the forward. If author.example didn't send this message, it's forged, and the failed check is working as it should.
+
+Fix 1, technical: Look at the sender, not the forward: the message failed before it was forwarded. If author.example did not send it, it is forged and the DMARC failure is correct.
+
+Fix 2, plain: In the settings of the service that sends this mail, turn on domain authentication for author.example. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of list.example.
+
+Fix 2, technical: At the sending service, set up domain authentication for author.example so the DKIM signature carries d=author.example or a subdomain of it, instead of d=list.example.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
+
+Sender signal 1, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the message file. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Doesn't check out
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record didn't check out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=fail at delivery.
+
+Forwarding record, today, plain: The forwarding record doesn't check out. The part signed by forward.example no longer matches the message, so what it says happened before the forward can't be relied on.
+
+Forwarding record, today, technical: ARC-Message-Signature i=2 (d=forward.example s=arc2) does not verify today. The body hash differs from bh=, so the message is not as forward.example last saw it. RFC 8617 5.2 fails the chain.
+
+## forwarding record: passed on arrival, fails today, older signature stale
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record; mx.google.com reported arc=pass, which means it did verify them.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the message file. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Doesn't check out today
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: Gmail recorded that the forwarding record checked out when the message arrived, but it doesn't check out today. This page can't show what changed since then.
+
+Forwarding record, today, technical: mx.google.com recorded arc=pass at delivery. Seen today: ARC-Seal i=2 (d=forward.example s=arc2) does not verify. The data it covers, the ARC sets up to i=2, is not what forward.example sealed, or the key in DNS is not the one that sealed. This copy or the key may differ from what the receiver saw, and this page does not say which.
+
+Forwarding record note 1, plain: An earlier service's signature over the message no longer matches. That's normal once a later service changes the message, as a mailing list does.
+
+Forwarding record note 1, technical: ARC-Message-Signature i=1 (d=list.example s=arc1) no longer verifies. RFC 8617 5.2 requires only the newest ARC-Message-Signature to validate, since a later hop may change the message.
+
+## forwarding record: a sealer key is gone
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record; mx.google.com reported arc=pass, which means it did verify them.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the pasted text. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Key missing
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: The forwarding record can't be confirmed today. The key that list.example signed its part with is no longer published. Gmail confirmed it when the message arrived.
+
+Forwarding record, today, technical: ARC-Seal i=1 (d=list.example s=arc1) cannot be verified today: no key in DNS at arc1._domainkey.list.example. RFC 8617 5.2 fails a chain whose seal does not validate. mx.google.com recorded arc=pass at delivery, when the key may still have been published.
+
+## forwarding record: pasted text
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record; mx.google.com reported arc=pass, which means it did verify them.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the pasted text. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Could not confirm
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: Copying can change spaces, so this check couldn't confirm the forwarding record from pasted text. Drop the message file on the box for a firm answer.
+
+Forwarding record, today, technical: Verification from pasted text did not succeed, which a paste can cause by itself. Seen here: ARC-Seal i=2 (d=forward.example s=arc2) does not verify. Only the message file gives a firm result.
+
+## forwarding record: no answer
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record; mx.google.com reported arc=pass, which means it did verify them.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the pasted text. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: No answer
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: The lookup got no answer, so the forwarding record wasn't checked. Try again in a minute.
+
+Forwarding record, today, technical: The TXT query for arc1._domainkey.list.example over DNS over HTTPS got no answer, so the chain was not verified.
+
+## forwarding record: rsa-sha1 seal
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record; mx.google.com reported arc=pass, which means it did verify them.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the pasted text. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Not checked
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: Part of the forwarding record is signed in a way this page doesn't check, so it wasn't judged.
+
+Forwarding record, today, technical: ARC-Seal i=1 (d=list.example s=arc1) was not verified: rsa-sha1, not checked. The chain is not judged without it.
+
+## forwarding record: sets incomplete
+
+Plain headline: This message failed the sender check (DMARC) because it was forwarded by list.example and forward.example. It passed before the forward, and the forward broke it.
+
+Technical headline: DMARC at mx.google.com failed because the message was forwarded by list.example and forward.example: before the forward, mx.list.example recorded spf=pass (sam@author.example), dkim=pass (author.example), and dmarc=pass (author.example), and after it DKIM d=author.example s=a1 failed verification, DKIM d=list.example s=l1 passed, and SPF passed for the Return-Path domain forward.example (RFC5321.MailFrom).
+
+Cause, plain: The sender's setup is fine. The forward re-sent the message from a server the sender's list doesn't include and changed it on the way, which broke the signature.
+
+Cause, technical: The failure belongs to the forward, not to the sender. The message passed on arrival at mx.list.example. The forward broke SPF: it sent the message on from 198.51.100.80, so SPF now checks forward.example, which is not author.example. It also broke the DKIM signature from author.example by changing the message.
+
+Policy, plain: author.example's DMARC setting asks providers to refuse fake mail. Gmail didn't apply it to this message.
+
+Policy, technical: author.example publishes p=reject, which asks for failing mail to be refused, and mx.google.com did not apply it to this message (dis=NONE).
+
+Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
+
+Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
+
+Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
+
+Detail 2, plain: The message was signed, but by list.example, not by the sender's own domain.
+
+Detail 2, technical: DKIM passed for d=list.example s=l1, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Detail 3, plain: The sending server is approved, but by forward.example, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for forward.example for 198.51.100.80, which does not align with author.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: The sender did nothing wrong. If you set up this forward, ask whoever runs the receiving mailbox to trust the forwarding service (forward.example). In Microsoft 365, an administrator adds it under Trusted ARC sealers in the Defender portal.
+
+Fix 1, technical: Nothing at the sender fixes a forward. If the forward is yours, have the final mailbox trust the forwarder's ARC seal: Gmail weighs ARC on its own; Microsoft 365 honors it only for sealers an admin adds as trusted ARC sealers in the Defender portal.
+
+Fix 2, plain: If you didn't set up this forward, there's nothing to change. Ask for a copy sent straight to you to check the sender.
+
+Fix 2, technical: If the forward is not yours, authentication worked as designed. Judge the sender by a copy delivered straight to the mailbox.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: Gmail doesn't record in the headers whether it put the message in spam. Only the mailbox shows that.
+
+Limit 2, technical: Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.
+
+Limit 3, plain: This page can't confirm the forwarding service's own record, so what it saw before the forward is taken on its word.
+
+Limit 3, technical: ARC seals are not verified here, so the results before the forward are the forwarder's own record; mx.google.com reported arc=pass, which means it did verify them.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed before the forward for author.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
+
+Spam signals, technical: Gmail writes no spam, Promotions or inbox placement decision into headers.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Signature check, plain: Checked today, November 13, 2026. What Gmail recorded when the message arrived is shown separately.
+
+Signature check, technical: Checked November 13, 2026 from the pasted text. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results mx.google.com recorded at delivery are a separate fact and are not changed by this check.
+
+Forwarding record label, plain: Not checked
+
+Forwarding record, on arrival, plain: Gmail recorded that the forwarding record checked out when the message arrived.
+
+Forwarding record, on arrival, technical: mx.google.com recorded arc=pass at delivery.
+
+Forwarding record, today, plain: The forwarding record in these headers is incomplete, so it wasn't checked.
+
+Forwarding record, today, technical: The ARC sets in these headers are not a whole chain: a part is missing, repeated, or out of order. No seal was verified.
+
 ## record check: matches, server listed
 
 Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.
@@ -5789,6 +6629,10 @@ check: Check the signature
 again: Check again
 
 under: This looks up the sender's published key (DKIM key) and checks the signature again.
+
+underArc: This looks up each published key and checks the signature and the forwarding record again.
+
+arc: The forwarding record
 
 busy: Checking the signature.
 

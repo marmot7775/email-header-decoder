@@ -372,7 +372,10 @@
     }
     const ub = auth.unbackedDkim;
     if (ub) l.push(say('caveat', 'The only trusted Authentication-Results field' + (ub.authserv ? ' (authserv-id ' + ub.authserv + ')' : '') + ' sits below the receiver\'s only Received stamp, where the sender could have written it. It reports dkim=pass, but the headers hold no DKIM-Signature, so nothing here backs that pass.', 'The sender could have written these check results. They say the message carries a valid digital signature (DKIM), but the headers hold no signature to back that.', ub.src));
-    if (fw.yes) l.push(say('unknown', 'ARC seals are not verified here, so the results before the forward are the forwarder\'s own record' + (fw.receiverArc === 'pass' ? '; ' + ctx.receiver + ' reported arc=pass, which means it did verify them.' : '.'), 'This page can\'t confirm the forwarding service\'s own record, so what it saw before the forward is taken on its word.', fw.src));
+    // The signature check verified the seals: the limit is what a seal proves.
+    const sealed = ctx.kc && ctx.kc.arc && ['intact', 'intact-now'].includes(ctx.kc.arc.kind);
+    if (fw.yes && sealed) l.push(say('unknown', 'The ARC seals verify today, so the results before the forward are what the named sealers wrote. A seal proves who wrote a record, not that the record is true.', 'The forwarding service\'s record is confirmed as its own. Whether to believe what it saw before the forward is still a matter of trusting that service.', fw.src));
+    else if (fw.yes) l.push(say('unknown', 'ARC seals are not verified here, so the results before the forward are the forwarder\'s own record' + (fw.receiverArc === 'pass' ? '; ' + ctx.receiver + ' reported arc=pass, which means it did verify them.' : '.'), 'This page can\'t confirm the forwarding service\'s own record, so what it saw before the forward is taken on its word.', fw.src));
     return l;
   }
 
@@ -442,6 +445,8 @@
     check: 'Check the signature',
     again: 'Check again',
     under: 'This looks up the sender\'s published key (DKIM key) and checks the signature again.',
+    underArc: 'This looks up each published key and checks the signature and the forwarding record again.',
+    arc: 'The forwarding record',
     busy: 'Checking the signature.',
     sample: 'This check runs on your own messages, not on the samples.',
     arrived: 'When the message arrived',
@@ -572,13 +577,71 @@
     return { signature: r.signature, d: r.d, s: r.s, outcome: r.outcome, kind, state, cause, received: got, word: KEY_WORD[kind] || (cause ? 'Cause found' : 'Not checked'), line, recorded, who, steps, notes, facts, src };
   }
 
+  // The ARC part of the signature check (RFC 8617 5.2): every ARC-Seal,
+  // and the ARC-Message-Signature of the newest set. A chain that verifies
+  // shows which sealers wrote it. Whether a sealer's record is believed is
+  // the receiver's choice, and this never says it is. Like a DKIM result,
+  // a failure on pasted text is could not confirm, and a recorded pass
+  // that fails today is unknown.
+  const ARC_WORD = { intact: 'Checks out', 'intact-now': 'Checks out today', 'intact-headers': 'Partly checked', broken: 'Doesn\'t check out', 'passed-then': 'Doesn\'t check out today', key: 'Key missing', pasted: 'Could not confirm', 'no-answer': 'No answer', 'not-checked': 'Not checked', incomplete: 'Not checked' };
+  function arcCheckOf(ctx, check) {
+    const a = check && check.arc;
+    if (!a || !ctx.auth.arc.present) return null;
+    const { auth, receiver } = ctx;
+    const rcv = plainReceiver(receiver), Rcv = upFirst(rcv);
+    const src = uniq(auth.arc.instances.flatMap(x => x.src));
+    const got = auth.arcResult ? auth.arcResult.result : '';
+    const recorded = auth.primary < 0 ? say('unknown', 'No receiver\'s Authentication-Results is in these headers, so no ARC result from delivery exists.', 'These headers hold no record from a receiving mail system for the forwarding record.', [])
+      : !got ? say('unknown', receiver + ' recorded no arc= result at delivery.', Rcv + ' recorded no result for the forwarding record when the message arrived.', src)
+        : say(HA.auth.resultState(got), receiver + ' recorded arc=' + got + ' at delivery.', Rcv + ' recorded that the forwarding record ' + ({ pass: 'checked out', fail: 'did not check out' }[got] || 'could not be checked') + ' when the message arrived.', auth.arcResult.src);
+    const paste = check.source !== 'file';
+    const facts = [], notes = [];
+    const out = (kind, state, tech, plain) => ({ kind, state, word: ARC_WORD[kind], recorded, line: say(state, tech, plain, src), notes, facts, src });
+    if (!a.complete) return out('incomplete', 'unknown', 'The ARC sets in these headers are not a whole chain: a part is missing, repeated, or out of order. No seal was verified.', 'The forwarding record in these headers is incomplete, so it was not checked.');
+
+    const n = a.sets.length, last = a.sets[n - 1];
+    const partT = (x) => (x.part === 'seal' ? 'ARC-Seal' : 'ARC-Message-Signature') + ' i=' + x.i + ' (d=' + (x.d || 'unnamed') + (x.s ? ' s=' + x.s : '') + ')';
+    const OUT_T = { pass: 'verifies', 'no-body': 'verifies over the header, body not compared', 'body-mismatch': 'body hash differs', 'header-changed': 'signed data changed', 'key-mismatch': 'not this key\'s signature', 'ed25519-fail': 'does not verify', 'no-key': 'no key in DNS', revoked: 'key revoked', malformed: 'key record malformed', 'too-short': 'key under 1024 bits', 'dns-failed': 'no answer', sha1: 'rsa-sha1, not checked', 'unknown-alg': 'unknown algorithm', incomplete: 'tags missing', unsupported: 'no Ed25519 in this browser' };
+    for (const set of a.sets) facts.push(['Set i=' + set.i, 'seal d=' + set.seal.d + ' s=' + set.seal.s + ': ' + (OUT_T[set.seal.outcome] || set.seal.outcome) + '. Message signature d=' + set.ams.d + ' s=' + set.ams.s + ': ' + (OUT_T[set.ams.outcome] || set.ams.outcome) + '.']);
+    // What the chain rests on: every seal, and the newest message signature.
+    const needed = a.sets.map(x => x.seal).concat([last.ams]);
+    const find = (list) => needed.find(x => list.includes(x.outcome));
+    const who = (x) => x.d || 'an unnamed service';
+
+    // An older message signature that no longer verifies is expected.
+    const stale = a.sets.slice(0, -1).map(x => x.ams).filter(x => TEXT_FAILS.includes(x.outcome));
+    if (stale.length && !paste) notes.push(say('unknown', joinList(stale.map(partT), 'and') + ' no longer ' + (stale.length === 1 ? 'verifies' : 'verify') + '. RFC 8617 5.2 requires only the newest ARC-Message-Signature to validate, since a later hop may change the message.', 'An earlier service\'s signature over the message no longer matches. That is normal once a later service changes the message, as a mailing list does.', stale.flatMap(x => x.src)));
+
+    let x;
+    if ((x = find(['dns-failed']))) return out('no-answer', 'unknown', 'The TXT query for ' + x.name + ' over DNS over HTTPS got no answer, so the chain was not verified.', 'The lookup got no answer, so the forwarding record was not checked. Try again in a minute.');
+    if ((x = find(['sha1', 'unknown-alg', 'incomplete', 'unsupported']))) return out('not-checked', 'unknown', partT(x) + ' was not verified: ' + OUT_T[x.outcome] + '. The chain is not judged without it.', 'Part of the forwarding record is signed in a way this page does not check, so it was not judged.');
+    if ((x = find(KEY_FAILS))) return out('key', got === 'pass' ? 'unknown' : 'caveat', partT(x) + ' cannot be verified today: ' + OUT_T[x.outcome] + ' at ' + x.name + '. RFC 8617 5.2 fails a chain whose seal does not validate.' + (got === 'pass' ? ' ' + receiver + ' recorded arc=pass at delivery, when the key may still have been published.' : ''),
+      'The forwarding record cannot be confirmed today. The key that ' + who(x) + ' signed its part with is no longer published.' + (got === 'pass' ? ' ' + Rcv + ' confirmed it when the message arrived.' : ''));
+    if ((x = find(TEXT_FAILS))) {
+      const what = x.part === 'seal' ? 'The data it covers, the ARC sets up to i=' + x.i + ', is not what ' + who(x) + ' sealed' + (x.outcome === 'key-mismatch' ? ', or the key in DNS is not the one that sealed' : '') + '.'
+        : (x.outcome === 'body-mismatch' ? 'The body hash differs from bh=' : 'A field in h= changed, or the key differs') + ', so the message is not as ' + who(x) + ' last saw it.';
+      if (paste) return out('pasted', 'unknown', 'Verification from pasted text did not succeed, which a paste can cause by itself. Seen here: ' + partT(x) + ' does not verify. Only the message file gives a firm result.', 'Copying can change spaces, so this check could not confirm the forwarding record from pasted text. Drop the message file on the box for a firm answer.');
+      if (got === 'pass') return out('passed-then', 'unknown', receiver + ' recorded arc=pass at delivery. Seen today: ' + partT(x) + ' does not verify. ' + what + ' This copy or the key may differ from what the receiver saw, and this page does not say which.', Rcv + ' recorded that the forwarding record checked out when the message arrived, but it does not check out today. This page cannot show what changed since then.');
+      return out('broken', 'fail', partT(x) + ' does not verify today. ' + what + ' RFC 8617 5.2 fails the chain.', 'The forwarding record does not check out. The part signed by ' + who(x) + ' no longer matches the message, so what it says happened before the forward cannot be relied on.');
+    }
+    const sealers = joinList(Array.from(new Set(a.sets.map(s => s.seal.d))), 'and');
+    const trust = ' That shows which sealers wrote the chain. Whether a sealer\'s record is believed is the receiver\'s choice.';
+    const trustP = ' That shows who handled the message, not whether a mail system trusts them.';
+    const headT = (n === 1 ? 'The ARC-Seal' : 'All ' + numWord(n) + ' ARC-Seals') + ' and the ARC-Message-Signature of the newest set (i=' + n + ') verify against the keys published by ' + sealers + ' (RFC 8617 5.2).';
+    if (last.ams.outcome === 'no-body') return out('intact-headers', 'caveat', headT.replace('verify against', 'verify over the header against') + ' ' + (check.truncated ? 'The file is larger than this page reads' : 'No body followed the headers') + ', so bh= of the newest set was not compared.' + trust, 'The forwarding record is intact as far as it could be checked. The message text was not included, so that part was not compared. Drop the whole message file on the box to check it.');
+    if (got === 'fail') return out('intact-now', 'caveat', headT + ' ' + receiver + ' recorded arc=' + got + ' at delivery, and this page does not say what differed.' + trust, 'The forwarding record checks out today: each service that passed the message along signed its part, and the signatures match. ' + Rcv + ' recorded otherwise when the message arrived. This page cannot show what was different then.');
+    return out('intact', 'pass', headT + trust, 'The forwarding record checks out: each service that passed the message along signed its part, and the signatures match.' + trustP);
+  }
+
   function keyCheckOf(ctx, check) {
-    if (!check || !Array.isArray(check.results) || !check.results.length) return null;
+    if (!check || !Array.isArray(check.results)) return null;
+    const arc = arcCheckOf(ctx, check);
+    if (!check.results.length && !arc) return null;
     const rcv = plainReceiver(ctx.receiver);
     const intro = say('unknown',
       'Checked ' + check.day + ' from ' + (check.source === 'file' ? 'the message file' : 'the pasted text') + '. Each key was looked up over DNS over HTTPS at cloudflare-dns.com, and each signature was verified in this browser (RFC 6376 3.7). The results ' + ctx.receiver + ' recorded at delivery are a separate fact and are not changed by this check.',
       'Checked today, ' + check.day + '. What ' + rcv + ' recorded when the message arrived is shown separately.', []);
-    return { at: check.at, day: check.day, source: check.source === 'file' ? 'file' : 'paste', intro, results: check.results.filter(r => ctx.auth.signatures[r.signature]).map(r => keyResult(r, ctx, check)) };
+    return { at: check.at, day: check.day, source: check.source === 'file' ? 'file' : 'paste', intro, results: check.results.filter(r => ctx.auth.signatures[r.signature]).map(r => keyResult(r, ctx, check)), arc };
   }
 
   // The record check the reader starts with a button (dnsrecords.js). It
@@ -852,7 +915,7 @@
     const rc = recordCheckOf({ auth, alignment, receiver, svc, fw, list }, ctx.recordCheck);
     // A signature the receiver failed, with a cause this check found.
     const kcCause = (i) => { const x = kc && kc.results.find(r => r.signature === i); return x && x.cause && x.received === 'fail' ? Object.assign({ day: kc.day }, x) : null; };
-    const c = Object.assign({}, ctx, { receiver, svc, fw, dm, list, kcCause, rc });
+    const c = Object.assign({}, ctx, { receiver, svc, fw, dm, list, kcCause, rc, kc });
     const out = { keyCheck: kc, recordCheck: rc, status: 'unknown', state: 'unknown', headline: null, cause: null, consequence: null, delivery: null, details: [], fixes: [], flags: [], limits: [], forwarded: { yes: fw.yes, by: fw.by, preForward: fw.yes ? { writer: fw.writer, result: fw.preResult, derived: !!fw.derived, text: preText(fw), src: fw.aarSrc } : null, src: fw.src } };
     const finish = (status, headline, cause) => {
       out.status = status;
