@@ -228,7 +228,9 @@ is handed out only after that. Status as of 2026-12-14.
    no page or CSP errors, and no host but cloudflare-dns.com and
    dns-audit.com. Not done: the real mail sets were not rerun, since
    nothing changes without a record check; ARC seal verification;
-   SPF macros and ptr.
+   SPF macros and ptr. PR 61, main af18ad6, live 2026-12-14 as
+   Worker version 2a464cb4. The live page matched the build byte for
+   byte and made four queries on a press, none before it.
 
 Decisions
 
