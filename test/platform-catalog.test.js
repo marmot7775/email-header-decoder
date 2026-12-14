@@ -34,10 +34,10 @@ test('the catalog is well formed, and no domain belongs to two platforms', () =>
 
 test('a name this page already used keeps its name and its header evidence', () => {
   const P = HA.providers.PLATFORMS;
-  assert.equal(P.find(p => p.domains.includes('exacttarget.com')).name, 'Salesforce Marketing Cloud');
+  assert.equal(P.find(p => p.domains.some(d => d === 'exacttarget.com')).name, 'Salesforce Marketing Cloud');
   assert.deepEqual(P.find(p => p.name === 'SendGrid').headers, ['x-sg-eid', 'x-sg-id']);
   // The catalog adds domains to a name already here
-  assert.ok(P.find(p => p.name === 'HubSpot').domains.includes('hubspot.com'));
+  assert.ok(P.find(p => p.name === 'HubSpot').domains.some(d => d === 'hubspot.com'));
   assert.equal(P.filter(p => p.name === 'HubSpot').length, 1);
 });
 
