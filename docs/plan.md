@@ -325,6 +325,16 @@ is handed out only after that. Status as of 2026-12-14.
    brands to compare against; Reply-To, Return-Path, and DKIM d=
    domains are not checked.
 
+15 The comparison in Copy report.                          DONE
+   Copy report and Copy without addresses left the comparison out.
+   compare.lines(c) in src/compare.js writes it as plain text: the
+   summary, each of the nine facts with both values under it and
+   (differs) where they differ, then the summary in technical
+   words. The report carries it after everything about the first
+   message, and only while a second message that could be read is
+   in the box. Tests 358 to 361. Chromium at 1280 light and 375
+   dark: copied with and without a comparison, and after Clear.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network

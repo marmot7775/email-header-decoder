@@ -338,6 +338,8 @@
     if (f.consequence) L.push('', 'What the DMARC setting did: ' + f.consequence.plain);
     if (f.delivery) L.push('', 'What this means from here on: ' + f.delivery.plain);
     if (f.limits.length) { L.push('', 'What these headers cannot show:'); f.limits.forEach(x => L.push('- ' + x[voice])); }
+    // The comparison on the page goes with the report; compare.js writes it.
+    if (other) { const cl = HA.compare.lines(HA.compare.of(R, other.R)); if (cl.length) L.push('', ...cl); }
     L.push('', 'Decoded at headers.dns-audit.com.');
     // Addresses are hidden before hidden characters are spelled out, so a
     // <U+200B> inside an address does not cut it in two.

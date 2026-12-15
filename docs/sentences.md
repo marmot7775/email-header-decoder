@@ -6806,6 +6806,8 @@ differs: Differs
 
 fact: What was compared
 
+report: Compared with another message:
+
 ### The same message twice
 
 Plain: Both messages got the same result: No DMARC setting. They match on everything compared here.
