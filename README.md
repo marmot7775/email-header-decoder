@@ -63,6 +63,7 @@ Live at https://headers.dns-audit.com, part of
   service it can't place is left unnamed.
 - **It compares two messages.** Paste one that passed beside one
   that failed and it lists what differs between them, row by row.
+  Copy report carries the comparison too.
 - **It hands the domain on.** Two links under the finding open the
   From domain's full audit at dns-audit.com and its sender map at
   Sendermap.
@@ -117,9 +118,8 @@ answer. An Ed25519 failure can't be split into a changed message
 or a wrong key. No other DNS record is looked up: the DMARC and SPF
 records are not read.
 
-It doesn't yet decode bounces and SMTP codes or compare two
-messages. Shareable result links are left out on
-purpose, because they would need a server.
+It doesn't yet decode bounces and SMTP codes. Shareable result
+links are left out on purpose, because they would need a server.
 
 ## Beta
 

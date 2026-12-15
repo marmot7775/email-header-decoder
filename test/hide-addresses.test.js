@@ -34,8 +34,10 @@ const cut = (name) => {
   assert.ok(m, name + '() not found');
   return m[0];
 };
-function report(text, hide) {
+// second: the text in the compare box, when the reader compared two messages.
+function report(text, hide, second) {
   const R = HA.analyze(text);
+  const other = second === undefined ? null : { text: second, R: HA.analyze(second) };
   const HIDDEN_G = new RegExp(HA.psl.HIDDEN.source, 'g');
   const vis = (s) => String(s === null || s === undefined ? '' : s).replace(HIDDEN_G, c => '<U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + '>');
   const fmtDur = HA.received.fmtDur;
@@ -43,7 +45,7 @@ function report(text, hide) {
   const STATUS_WORD = HA.finding.STATUS_WORD, SIGNAL_UI = HA.finding.SIGNAL_UI, KEY_UI = HA.finding.KEY_UI;
   const voice = 'technical', RANK = { pass: 0, caveat: 1, fail: 2, unknown: 3 };
   const cap = (x) => x ? x.charAt(0).toUpperCase() + x.slice(1) : '';
-  void R; void vis; void fmtDur; void band; void STATUS_WORD; void SIGNAL_UI; void KEY_UI; void voice; void RANK; void cap;
+  void R; void other; void vis; void fmtDur; void band; void STATUS_WORD; void SIGNAL_UI; void KEY_UI; void voice; void RANK; void cap;
   // eval is intended: it runs functions cut from this repository's own app.js
   return eval(cut('tiles') + cut('reportText') + 'reportText(hide)');
 }
@@ -93,4 +95,32 @@ test('hideAddresses: a long run with no address in it is read once, not once per
   const t = Date.now();
   assert.match(hide(long), /^From: \[hidden\]@a/);
   assert.ok(Date.now() - t < 1000, 'took ' + (Date.now() - t) + ' ms');
+});
+
+test('copy report: the comparison on the page goes into the report, and none when nothing is compared', () => {
+  const passed = message('Shop <SECRETfrom@shop.example>').replace('dkim=fail', 'dkim=pass').replace('dmarc=fail', 'dmarc=pass');
+  const alone = report(message('Shop <SECRETfrom@shop.example>'), false);
+  assert.doesNotMatch(alone, /Compared with another message/);
+  const text = report(message('Shop <SECRETfrom@shop.example>'), false, passed);
+  const c = HA.compare.of(HA.analyze(message('Shop <SECRETfrom@shop.example>')), HA.analyze(passed));
+  const at = text.indexOf('Compared with another message: ' + c.summary.plain);
+  assert.ok(at > 0, text);
+  // After everything about this message, before the closing line
+  assert.ok(at > text.indexOf('The checks:') && at < text.indexOf('Decoded at headers.dns-audit.com.'));
+  assert.match(text, /^The sender check \(DMARC\) \(differs\)\n  This message: Failed\n  The other message: Passed$/m);
+  assert.match(text, /^The sender's domain\n  This message: shop\.example\n  The other message: shop\.example$/m);
+  assert.ok(text.includes('Technical: ' + c.summary.technical));
+  for (const r of c.rows) assert.ok(text.includes(r.label.plain), r.key);
+});
+
+test('copy report: a second paste that cannot be read adds nothing', () => {
+  assert.doesNotMatch(report(message('Shop <SECRETfrom@shop.example>'), false, 'hello'), /Compared with another message|second paste/);
+});
+
+test('copy without addresses: the comparison holds no part of an address from either message', () => {
+  const second = message('Other <SECRETfrom@shop.example>').replace(/shop\.example/g, 'store.example');
+  const text = report(message('Shop <SECRETfrom@shop.example>'), true, second);
+  assert.match(text, /Compared with another message/);
+  assert.match(text, /The other message: store\.example/);
+  assert.doesNotMatch(text, /SECRET/);
 });

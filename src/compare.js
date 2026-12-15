@@ -4,6 +4,8 @@
 //   { summary: Sentence, rows: [{ key, label: { technical, plain },
 //     a: { technical, plain }, b: { technical, plain }, differs }] }
 // or { unread: Sentence } when the second paste holds no header block.
+// compare.lines(c) gives the same comparison as lines of plain text,
+// for the copied report.
 //
 // It lists what differs and stops there. Two messages rarely differ in
 // one thing only, so the page never says which difference caused a
@@ -14,7 +16,7 @@
   const HA = (root.HA = root.HA || {});
   const say = HA.parse.sentence;
 
-  const UI = { a: 'This message', b: 'The other message', differs: 'Differs', fact: 'What was compared' };
+  const UI = { a: 'This message', b: 'The other message', differs: 'Differs', fact: 'What was compared', report: 'Compared with another message:' };
   const LABELS = [
     ['result', 'DMARC result', 'The sender check (DMARC)'],
     ['from', 'From domain', 'The sender\'s domain'],
@@ -105,7 +107,18 @@
     return { summary: say(sameResult && !diff.length ? 'pass' : 'unknown', technical, plain, []), rows };
   }
 
-  HA.compare = { of, facts, UI, LABELS };
+  // The comparison for the copied report: the summary, then each fact
+  // with both values under it, then the summary in technical words.
+  // Nothing for a second paste that could not be read.
+  function lines(c) {
+    if (!c || c.unread) return [];
+    const L = [UI.report + ' ' + c.summary.plain];
+    for (const r of c.rows) L.push(r.label.plain + (r.differs ? ' (' + UI.differs.toLowerCase() + ')' : ''), '  ' + UI.a + ': ' + r.a.plain, '  ' + UI.b + ': ' + r.b.plain);
+    L.push('Technical: ' + c.summary.technical);
+    return L;
+  }
+
+  HA.compare = { of, lines, facts, UI, LABELS };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.compare;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
