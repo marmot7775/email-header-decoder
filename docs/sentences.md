@@ -2598,6 +2598,148 @@ Spam signals, plain: These headers can't say. They carry no spam rating from the
 
 Spam signals, technical: No spam filter result that this page can read was written by the receiver.
 
+## pass for a From domain that mixes Latin and Cyrillic letters
+
+Plain headline: This message passed the sender check (DMARC). It was signed by xn--shp-ted.example, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=xn--shp-ted.example s=s1 passed and SPF passed for the Return-Path domain xn--shp-ted.example (RFC5321.MailFrom), and both align with the From domain xn--shp-ted.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For xn--shp-ted.example, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: xn--shp-ted.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Detail 1, plain: The message was signed by xn--shp-ted.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=xn--shp-ted.example s=s1, which aligns with xn--shp-ted.example.
+
+Detail 2, plain: The sending server is approved by xn--shp-ted.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for xn--shp-ted.example, which aligns with xn--shp-ted.example.
+
+Fix 1, plain: Treat this as a scam. The address only looks like shop.example, and passing the checks doesn't make it shop.example. Report it as phishing and don't click its links or reply.
+
+Fix 1, technical: Treat the message as phishing: shоp.example reads as shop.example but is a different domain, and whoever registered it controls the checks it passed. Report it to your mail provider and do not act on its links or requests.
+
+Flag 1, plain: The sender's address mixes Latin and Cyrillic letters made to look like shop.example. It's a different address that anyone can buy, so passing the sender check (DMARC) says nothing about shop.example.
+
+Flag 1, technical: The From domain xn--shp-ted.example, shown as shоp.example, mixes Latin and Cyrillic letters that read as shop.example. It is a separate domain anyone can register (an IDN homograph), so its SPF, DKIM, and DMARC results speak for it, not for shop.example.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: The sender's address mixes Latin and Cyrillic letters made to look like shop.example. It's a different address that anyone can buy, so passing the sender check (DMARC) says nothing about shop.example.
+
+Sender signal 1, technical: The From domain xn--shp-ted.example, shown as shоp.example, mixes Latin and Cyrillic letters that read as shop.example. It is a separate domain anyone can register (an IDN homograph), so its SPF, DKIM, and DMARC results speak for it, not for shop.example.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+## pass for a From domain in Cyrillic letters that read as Latin
+
+Plain headline: This message passed the sender check (DMARC). It was signed by xn--80ak6aa92e.com, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=xn--80ak6aa92e.com s=s1 passed and SPF passed for the Return-Path domain xn--80ak6aa92e.com (RFC5321.MailFrom), and both align with the From domain xn--80ak6aa92e.com (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For xn--80ak6aa92e.com, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: xn--80ak6aa92e.com publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Detail 1, plain: The message was signed by xn--80ak6aa92e.com, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=xn--80ak6aa92e.com s=s1, which aligns with xn--80ak6aa92e.com.
+
+Detail 2, plain: The sending server is approved by xn--80ak6aa92e.com, which belongs to the sender.
+
+Detail 2, technical: SPF passed for xn--80ak6aa92e.com, which aligns with xn--80ak6aa92e.com.
+
+Fix 1, plain: Treat this as a scam. The address only looks like apple.com, and passing the checks doesn't make it apple.com. Report it as phishing and don't click its links or reply.
+
+Fix 1, technical: Treat the message as phishing: аррӏе.com reads as apple.com but is a different domain, and whoever registered it controls the checks it passed. Report it to your mail provider and do not act on its links or requests.
+
+Flag 1, plain: The sender's address is written in Cyrillic letters made to look like apple.com. It's a different address that anyone can buy, so passing the sender check (DMARC) says nothing about apple.com.
+
+Flag 1, technical: The From domain xn--80ak6aa92e.com, shown as аррӏе.com, is written in Cyrillic letters that read as apple.com. It is a separate domain anyone can register (an IDN homograph), so its SPF, DKIM, and DMARC results speak for it, not for apple.com.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: The sender's address is written in Cyrillic letters made to look like apple.com. It's a different address that anyone can buy, so passing the sender check (DMARC) says nothing about apple.com.
+
+Sender signal 1, technical: The From domain xn--80ak6aa92e.com, shown as аррӏе.com, is written in Cyrillic letters that read as apple.com. It is a separate domain anyone can register (an IDN homograph), so its SPF, DKIM, and DMARC results speak for it, not for apple.com.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+## pass for a From domain that mixes alphabets with no Latin twin
+
+Plain headline: This message passed the sender check (DMARC). It came from a server allowed by xn--shpp-14d.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example passed because SPF passed for the Return-Path domain xn--shpp-14d.example (RFC5321.MailFrom), and it aligns with the From domain xn--shpp-14d.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For xn--shpp-14d.example, only SPF passes and aligns. A forward or a mailing list breaks it, because SPF checks whichever server hands the message over; aligned DKIM would still pass.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: xn--shpp-14d.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also add a digital signature (DKIM). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+
+Delivery, technical: Only SPF passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+
+Detail 1, plain: The sending server is approved by xn--shpp-14d.example, which belongs to the sender.
+
+Detail 1, technical: SPF passed for xn--shpp-14d.example, which aligns with xn--shpp-14d.example.
+
+Fix 1, plain: Turn on email signing (DKIM) for xn--shpp-14d.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
+
+Fix 1, technical: DMARC depends on SPF alone, and a forward breaks SPF. Turn on DKIM signing for xn--shpp-14d.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
+
+Flag 1, plain: The sender's address mixes Latin and Cyrillic letters. Scam addresses do this to look like a real company's.
+
+Flag 1, technical: The From domain xn--shpp-14d.example, shown as shжpp.example, mixes Latin and Cyrillic letters in one label, which the Highly Restrictive profile of UTS 39 does not allow. Look-alike domains are built this way.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: There's a reason to look twice.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: The sender's address mixes Latin and Cyrillic letters. Scam addresses do this to look like a real company's.
+
+Sender signal 1, technical: The From domain xn--shpp-14d.example, shown as shжpp.example, mixes Latin and Cyrillic letters in one label, which the Highly Restrictive profile of UTS 39 does not allow. Look-alike domains are built this way.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
 ## signals: pass with a forged display name and a reply address elsewhere
 
 Plain headline: This message passed the sender check (DMARC). It was signed by notify.example, the domain in the From address, and came from a server it allows.
