@@ -1,0 +1,10 @@
+Return-Path: <alex@shop.example>
+Received: from mail.shop.example (mail.shop.example [203.0.113.90]) by mx.receiver.example with ESMTPS id q1; Mon, 14 Dec 2026 09:14:00 +0000
+Authentication-Results: mx.receiver.example; dkim=pass header.d=shop.example header.s=s1; spf=pass smtp.mailfrom=alex@shop.example; dmarc=pass (p=REJECT) header.from=shop.example
+From: Alex <alex@shop.example>
+To: pat@receiver.example
+Subject: That error
+Date: Mon, 14 Dec 2026 09:14:00 +0000
+Message-ID: <note-4@shop.example>
+
+Hi Pat, the vendor keeps getting 550 5.7.26 when they mail us. Any idea?

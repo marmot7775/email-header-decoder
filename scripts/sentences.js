@@ -379,6 +379,27 @@ const SOURCES = [
   ['Microsoft, Outlook\'s New Requirements for High Volume Senders (April 2025)', 'domains sending more than 5,000 messages a day to outlook.com, hotmail.com, and live.com need SPF and DKIM to pass and a DMARC record of at least p=none aligned with one of them. The post says both junk and rejection (550 5.7.515), so the lines say either. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730'],
 ];
 
+// Where each bounce reading comes from (src/bounce.js SOURCES), read 2026-12-16.
+const BOUNCE_SOURCES = [
+  ['IANA, SMTP Enhanced Status Codes registry', 'the name of each X.subject.detail code (RFC 3463 and the RFCs that add to it). https://www.iana.org/assignments/smtp-enhanced-status-codes/'],
+  ['RFC 5321, section 4.2.3', 'the three digit reply codes, with 556 from RFC 7504. https://www.rfc-editor.org/rfc/rfc5321'],
+  ['RFC 3464', 'the delivery status notification: Final-Recipient, Action, Status, Remote-MTA, Diagnostic-Code. https://www.rfc-editor.org/rfc/rfc3464'],
+  ['Google, Gmail SMTP errors and codes', 'https://support.google.com/a/answer/3726730'],
+  ['Microsoft, Email nondelivery reports and SMTP errors in Exchange Online', 'https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/non-delivery-reports-in-exchange-online/non-delivery-reports-in-exchange-online'],
+  ['Microsoft, Outlook\'s New Requirements for High Volume Senders', 'the 550 5.7.515 refusal at outlook.com, hotmail.com, and live.com. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730'],
+  ['Microsoft, Outlook.com postmaster troubleshooting', 'https://sendersupport.olc.protection.outlook.com/pm/troubleshooting.aspx'],
+  ['Yahoo Sender Hub, SMTP Error Codes', 'https://senders.yahooinc.com/smtp-error-codes/'],
+];
+
+// Every rule's sample reply, decoded: id, the reply, then both wordings.
+function bounces() {
+  const B = HA.bounce;
+  return B.RULES.map((r) => {
+    const x = B.decode(Object.assign(B.parseReply(r.eg), { provider: B.providerOf(r.eg, '') }));
+    return [r.id + ' (' + r.family + ', ' + B.SOURCES[r.source] + ')', r.eg, x.says.technical, x.says.plain];
+  });
+}
+
 // Invisible and direction control characters written as <U+200B>, as the page shows them.
 const HIDDEN_G = new RegExp(HA.psl.HIDDEN.source, 'g');
 const vis = (s) => String(s).replace(HIDDEN_G, c => '<U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + '>');
@@ -429,6 +450,12 @@ function render() {
   md += Object.keys(HA.finding.REC_UI).map(k => k + ': ' + HA.finding.REC_UI[k]).join('\n\n') + '\n';
   md += '\n## On a sample\n\n';
   md += Object.keys(HA.finding.SAMPLE_UI).map(k => k + ': ' + HA.finding.SAMPLE_UI[k]).join('\n\n') + '\n';
+  md += '\n## Returned message labels\n\n';
+  md += Object.keys(HA.bounce.UI).map(k => k + ': ' + HA.bounce.UI[k]).join('\n\n') + '\n';
+  md += '\n## Returned message readings\n\n';
+  md += bounces().map(([id, eg, t, p]) => id + '. Reply: ' + eg + ' Technical: ' + t + ' Plain: ' + p).join('\n\n') + '\n';
+  md += '\n## Returned message sources\n\n';
+  md += BOUNCE_SOURCES.map(x => x.join(': ')).join('\n\n') + '\n';
   md += '\n## Filter code meanings\n\n';
   md += meanings().map(([code, t, p]) => code + '. Technical: ' + t + ' Plain: ' + p).join('\n\n') + '\n';
   return md;
@@ -437,4 +464,4 @@ function render() {
 const OUT = path.join(__dirname, '..', 'docs', 'sentences.md');
 if (require.main === module) fs.writeFileSync(OUT, render());
 
-module.exports = { CASES, run, lines, meanings, wholeDomain, render, OUT };
+module.exports = { CASES, run, lines, meanings, wholeDomain, bounces, render, OUT };

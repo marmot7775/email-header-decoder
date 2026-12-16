@@ -6926,6 +6926,230 @@ spf: The list of approved servers (SPF)
 
 checks: The signature check and the DNS settings lookup run on your own messages, not on the samples.
 
+## Returned message labels
+
+head: Why the message came back
+
+said: What the server said
+
+todo: What to do
+
+who: Who fixes it
+
+to: Sent to
+
+tech: Technical details
+
+refused: Refused
+
+temporary: Temporary
+
+delayed: Delayed
+
+next: Check the sending domain
+
+more: more not shown
+
+## Returned message readings
+
+g-custom-rule (rcptpolicy, Google, Gmail SMTP errors and codes). Reply: 550 5.7.1 This message violates shop.example email policy. - gcdp abc123 - gsmtp Technical: Gmail applied an administrator's rule. The gcdp tag marks a custom policy a Google Workspace administrator created, and it can sit on the sending or the receiving side. Plain: Gmail turned the message away under a rule a Google Workspace administrator made. The rule may be at the recipient's organization or at the sender's.
+
+g-dmarc-dns (auth, Google, Gmail SMTP errors and codes). Reply: 451 4.7.26 Unauthenticated email from shop.example is not accepted due to domain's DMARC policy, but temporary DNS failures prevent authentication. - gsmtp Technical: Gmail could not complete authentication because of temporary DNS failures, and the From domain's DMARC policy does not accept unauthenticated mail. Plain: Gmail couldn't finish the sender check (DMARC) because a DNS lookup failed for now. The sender's domain asks for unproven mail to be turned away.
+
+g-dmarc (auth, Google, Gmail SMTP errors and codes). Reply: 550-5.7.26 Unauthenticated email from shop.example is not accepted due to domain's 550-5.7.26 DMARC policy. Please contact the administrator of shop.example domain. 550 5.7.26 abc123 - gsmtp Technical: Gmail did not accept the message because it failed DMARC, and the From domain's DMARC policy asks receivers not to accept unauthenticated mail. Plain: Gmail turned the message away because it failed the sender check (DMARC). The sender's own domain asks for failures to be refused.
+
+g-spf-hardfail (auth, Google, Gmail SMTP errors and codes). Reply: 550 5.7.26 The MAIL FROM domain [bounce.shop.example] has an SPF record with a hard fail policy (-all) but it fails to pass SPF checks with the ip: [203.0.113.9]. - gsmtp Technical: Gmail did not accept the message because the MAIL FROM domain publishes an SPF record ending in -all, and the sending IP does not pass it. Plain: Gmail turned the message away because the sending server isn't on the list of servers allowed to send for the domain. That list tells receivers to refuse all others.
+
+g-unauthenticated (auth, Google, Gmail SMTP errors and codes). Reply: 550 5.7.26 This mail has been blocked because the sender is unauthenticated. Gmail requires all senders to authenticate with either SPF or DKIM. Authentication results: DKIM = did not pass SPF [shop.example] with ip: [203.0.113.9] = did not pass. - gsmtp Technical: Gmail did not accept the message because neither SPF nor DKIM passed. Gmail requires every sender to authenticate with one of them. Plain: Gmail turned the message away because nothing proved who sent it. Gmail wants every message signed, or sent from a server on the sending domain's allowed list.
+
+g-spf (auth, Google, Gmail SMTP errors and codes). Reply: 550 5.7.27 This message was blocked because it didn't pass SPF authentication. Gmail requires bulk email senders to authenticate their email with SPF. - gsmtp Technical: Gmail did not accept the message because SPF did not pass. Gmail requires bulk senders to authenticate with SPF. Plain: Gmail turned the message away because the sending server isn't on the list of servers allowed to send for the domain. Gmail requires that of bulk senders.
+
+g-dkim (auth, Google, Gmail SMTP errors and codes). Reply: 550 5.7.30 This message was blocked because it didn't pass DKIM authentication. Gmail requires bulk email senders to authenticate their email with DKIM. - gsmtp Technical: Gmail did not accept the message because DKIM did not pass. Gmail requires bulk senders to sign with DKIM. Plain: Gmail turned the message away because its digital signature didn't check out. Gmail requires bulk senders to sign their mail.
+
+g-no-dmarc (auth, Google, Gmail SMTP errors and codes). Reply: 550 5.7.40 Your message was blocked because the sending domain doesn't have a DMARC record or the DMARC record doesn't specify a DMARC policy. - gsmtp Technical: Gmail did not accept the message because the sending domain has no DMARC record, or its record names no policy. Gmail requires one of bulk senders. Plain: Gmail turned the message away because the sending domain has no DMARC setting. Gmail requires one of bulk senders.
+
+g-not-aligned (auth, Google, Gmail SMTP errors and codes). Reply: 550 5.7.32 Your email was blocked because the From: header (RFC5322) in this message isn't aligned with either the authenticated SPF or DKIM organizational domain. - gsmtp Technical: Gmail did not accept the message because the From domain (RFC5322.From) is not aligned with the authenticated SPF or DKIM organizational domain. Plain: Gmail turned the message away because the domain in the From address doesn't match the domain that signed the message, or the one its server sent for.
+
+g-spf-record (auth, Google, Gmail SMTP errors and codes). Reply: 550 5.7.24 The SPF record of the sending domain has one or more suspicious entries. - gsmtp Technical: Gmail did not accept the message because the SPF record of the sending domain has one or more entries Gmail calls suspicious. Plain: Gmail turned the message away because the sending domain's list of allowed servers holds entries Gmail finds suspicious.
+
+g-ipv6 (sendhost, Google, Gmail SMTP errors and codes). Reply: 550 5.7.1 This message does not meet IPv6 sending guidelines regarding PTR records and authentication. - gsmtp Technical: Gmail did not accept the message because it does not meet Gmail's IPv6 guidelines on PTR records and authentication. Plain: Gmail turned the message away because the sending server's IPv6 address has no name on record (reverse DNS), or the message didn't prove who sent it.
+
+g-ptr (sendhost, Google, Gmail SMTP errors and codes). Reply: 550 5.7.25 This message was blocked because the sending IP address doesn't have a PTR record, or the forwarding DNS entry doesn't reference the sending IP address. - gsmtp Technical: Gmail did not accept the message because the sending IP has no PTR record, or the PTR name's forward DNS does not point back to that IP. Plain: Gmail turned the message away because the sending server's address has no name on record (reverse DNS), or the name doesn't lead back to it.
+
+g-tls-recipient (tlsin, Google, Gmail SMTP errors and codes). Reply: 421 4.7.0 TLS required for RCPT domain, closing connection. - gsmtp Technical: Gmail closed the connection because the recipient's domain requires TLS and the sending server did not use it. Plain: Gmail turned the message away because the recipient's domain accepts only encrypted connections, and the sending server didn't use one.
+
+g-tls (tlsin, Google, Gmail SMTP errors and codes). Reply: 550 5.7.29 This message was blocked because it wasn't sent over a TLS connection. Gmail requires all bulk email senders to use TLS/SSL for SMTP connections. - gsmtp Technical: Gmail did not accept the message because it was not sent over TLS. Gmail requires TLS of bulk senders. Plain: Gmail turned the message away because the sending server didn't use an encrypted connection. Gmail requires one of bulk senders.
+
+g-rate (reputation, Google, Gmail SMTP errors and codes). Reply: 421 4.7.28 Gmail has detected an unusual rate of unsolicited email originating from your DKIM domain shop.example. To protect our users from spam, email sent from your domain has been temporarily rate limited. - gsmtp Technical: Gmail detected an unusual rate of mail, or of unsolicited mail, tied to this sender's IP, netblock, SPF or DKIM domain, or a URL domain, and limited it. Plain: Gmail saw an unusual amount of mail, or of unwanted mail, from this sender and is holding it back.
+
+g-reputation-ip (reputation, Google, Gmail SMTP errors and codes). Reply: 550 5.7.1 This message is likely suspicious due to the very low reputation of the sending IP address. - gsmtp Technical: Gmail did not accept the message because of the very low reputation of the sending IP address. Plain: Gmail turned the message away because the sending server's address has a very poor reputation with Gmail.
+
+g-reputation-domain (reputation, Google, Gmail SMTP errors and codes). Reply: 550 5.7.1 This message is likely suspicious due to the very low reputation of the sending domain. - gsmtp Technical: Gmail did not accept the message because of the very low reputation of the sending domain. Plain: Gmail turned the message away because the sending domain has a very poor reputation with Gmail.
+
+g-content (content, Google, Gmail SMTP errors and codes). Reply: 421 4.7.0 This message is suspicious due to the nature of the content or the links within. - gsmtp Technical: Gmail did not accept the message because of the nature of its content or of the links in it. Plain: Gmail turned the message away because of its content or the links in it.
+
+g-security (content, Google, Gmail SMTP errors and codes). Reply: 552 5.7.0 This message was blocked because its content presents a potential security issue. - gsmtp Technical: Gmail blocked the message because its content presents a potential security issue. Google points to its list of blocked file types. Plain: Gmail blocked the message because something in it, usually an attachment, looks unsafe.
+
+g-unsolicited (reputation, Google, Gmail SMTP errors and codes). Reply: 550 5.7.1 This message is likely unsolicited email. To reduce the amount of spam sent to Gmail, this message has been blocked. - gsmtp Technical: Gmail did not accept the message because it judged it likely unsolicited mail. Plain: Gmail turned the message away because it looks like unwanted mail.
+
+g-format (format, Google, Gmail SMTP errors and codes). Reply: 550 5.7.1 This message is not RFC 5322 compliant because it has multiple From: headers. - gsmtp Technical: Gmail did not accept the message because its header fields break RFC 5322: a missing, repeated, or malformed From, Message-ID, or other field. Plain: Gmail turned the message away because it isn't built the way email standards require, for example a missing or doubled From line.
+
+g-direct (sendhost, Google, Gmail SMTP errors and codes). Reply: 550 5.7.1 The IP you're using to send email is not authorized to send email directly to our servers. Use the SMTP relay at your service provider instead. - gsmtp Technical: Gmail did not accept the message because the sending IP is not authorized to send directly to Google's servers. Google says to use the service provider's SMTP relay. Plain: Gmail turned the message away because this kind of internet address may not send straight to Gmail. Google says to send through the email provider's outgoing server.
+
+g-relay (relay, Google, Gmail SMTP errors and codes). Reply: 550 5.7.0 Mail relay denied [203.0.113.9]. Invalid credentials for relay for one of the domains in: shop.example - gsmtp Technical: Google's SMTP relay service refused the message: the sending IP or domain is not registered for relay in the Workspace account, or the account is suspended. Plain: Google's outgoing mail service wouldn't send this message on. The sending device or domain isn't set up in the Google Workspace account.
+
+g-no-user (address, Google, Gmail SMTP errors and codes). Reply: 550-5.1.1 The email account that you tried to reach does not exist. Please try double-checking the recipient's email address for typos. 550 5.1.1 abc123 - gsmtp Technical: Gmail says the email account does not exist. Plain: Gmail says the address doesn't exist.
+
+g-no-domain (domain, Google, Gmail SMTP errors and codes). Reply: 553 5.1.2 We weren't able to find the recipient domain. Please check for any spelling errors. - gsmtp Technical: Google could not find the recipient domain. Plain: Google couldn't find the domain in the address, the part after the @.
+
+g-inactive (mailbox, Google, Gmail SMTP errors and codes). Reply: 550 5.2.1 The email account that you tried to reach is inactive. - gsmtp Technical: Gmail says the email account is inactive. Plain: Gmail says the mailbox is switched off.
+
+g-recipient-rate (rcptrate, Google, Gmail SMTP errors and codes). Reply: 450 4.2.1 The user you are trying to contact is receiving mail at a rate that prevents additional messages from being delivered. - gsmtp Technical: Gmail says the recipient is receiving mail at a rate that prevents more from being delivered. Plain: Gmail says the recipient is getting mail faster than the mailbox allows.
+
+g-full (mailbox, Google, Gmail SMTP errors and codes). Reply: 552 5.2.2 The recipient's inbox is out of storage space and inactive. - gsmtp Technical: Gmail says the recipient's inbox is out of storage space. Plain: Gmail says the recipient's mailbox is full.
+
+g-header-size (format, Google, Gmail SMTP errors and codes). Reply: 552 5.3.4 Your message exceeded Google's message header size limits. - gsmtp Technical: Gmail did not accept the message because its header exceeds Google's limits on total header size, on the number of fields, or on one field. Plain: Gmail turned the message away because the hidden technical lines at the top of the message are larger than Gmail allows.
+
+g-size (size, Google, Gmail SMTP errors and codes). Reply: 552 5.3.4 Your message exceeded Google's message size limits. - gsmtp Technical: Gmail did not accept the message because it exceeds Google's limits on message size or on the number of attachments. Plain: Gmail turned the message away because it's larger than Gmail allows, or has too many attachments.
+
+g-sending-limit (senderlimit, Google, Gmail SMTP errors and codes). Reply: 550 5.4.5 Daily user sending limit exceeded. - gsmtp Technical: Google stopped the message at the sender's own account: the daily sending limit, or the SMTP relay limit, was exceeded. Plain: Google stopped the message at the sender's own account. The account reached its daily sending limit.
+
+g-loop (loop, Google, Gmail SMTP errors and codes). Reply: 554 5.4.6 Message exceeded 50 hops, this may indicate a mail loop. - gsmtp Technical: Google stopped the message after more than 50 Received hops, which may show a mail loop. Plain: Google stopped the message after it passed through more than 50 servers, which usually means it was going in a circle.
+
+g-too-many (recipients, Google, Gmail SMTP errors and codes). Reply: 550 5.5.3 Too many recipients for this sender. - gsmtp Technical: Gmail says the message, or the sender, names too many recipients. Plain: Gmail says the message went to too many addresses at once.
+
+g-login (login, Google, Gmail SMTP errors and codes). Reply: 535 5.7.8 Username and Password not accepted. - gsmtp Technical: Google's submission server did not accept the sign-in: the credentials were refused, or an application-specific password is required. Plain: Google's outgoing mail server didn't accept the user name and password.
+
+g-busy (wait, Google, Gmail SMTP errors and codes). Reply: 421 4.3.0 Temporary System Problem. Try again later. - gsmtp Technical: Gmail reported a temporary problem on its own side and asked the sender to try again later. Plain: Gmail had a temporary problem on its own side and asked for the message to be sent again later.
+
+m-auth-level (auth, Microsoft, Outlook's New Requirements for High Volume Senders). Reply: 550 5.7.515 Access denied, sending domain SHOP.EXAMPLE does not meet the required authentication level. The sender's domain in the 5322.From address doesn't meet the authentication requirements defined for the sender. Spf= Fail , Dkim= Pass , DMARC= Fail [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: Microsoft did not accept the message because the From domain does not meet its required authentication level. Outlook.com requires SPF and DKIM to pass, and an aligned DMARC record, of domains sending over 5,000 messages a day. Plain: Microsoft turned the message away because the sending domain doesn't prove its mail the way Outlook.com requires. Large senders must sign their mail, list their servers, and publish a DMARC setting.
+
+m-dmarc-reject (auth, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.509 Access denied, sending domain shop.example does not pass DMARC verification and has a DMARC policy of reject. [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: Microsoft did not accept the message because the From domain (RFC5322.From) does not pass DMARC and its DMARC record carries p=reject. Plain: Microsoft turned the message away because it failed the sender check (DMARC), and the sender's own domain asks for failures to be refused.
+
+m-spf (auth, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.23 The message was rejected because of Sender Policy Framework violation [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: Microsoft did not accept the message because of an SPF violation: the sending IP is not authorized by the MAIL FROM domain's SPF record. Plain: Microsoft turned the message away because the sending server isn't on the list of servers allowed to send for the domain.
+
+m-ipv6-auth (auth, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 450 4.7.26 Access denied, a message sent over IPv6 [2001:db8::25] must pass either SPF or DKIM validation, this message is not signed [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: Microsoft did not accept the message because mail sent to it over IPv6 must pass SPF or DKIM, and this message passed neither. Plain: Microsoft turned the message away because nothing proved who sent it, which Microsoft requires of mail arriving over IPv6.
+
+m-ipv6-ptr (sendhost, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.25 Access denied, the sending IPv6 address [2001:db8::25] must have a reverse DNS record [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: Microsoft did not accept the message because the sending IPv6 address has no reverse DNS record. Plain: Microsoft turned the message away because the sending server's IPv6 address has no name on record (reverse DNS).
+
+m-no-recipient (address, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.1.10 RESOLVER.ADR.RecipientNotFound; Recipient pat@receiver.example not found by SMTP address lookup Technical: Microsoft's SMTP address lookup did not find the recipient: the address does not exist in the receiving organization. Plain: Microsoft says the address doesn't exist at the recipient's organization.
+
+m-relay (relay, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.4.1 Relay Access Denied [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: The server that answered does not accept mail for the recipient's domain. Microsoft names a mail server or DNS misconfiguration as the cause. Plain: The mail server that answered doesn't handle mail for the recipient's domain. Microsoft says a server or DNS setup mistake causes this.
+
+m-internal-only (rcptpolicy, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.133 RESOLVER.RST.SenderNotAuthenticatedForGroup; authentication required; Delivery restriction check failed because the sender was not authenticated when sending to this group Technical: The recipient address, a mailbox, group, or public folder, is set up to reject messages sent from outside its organization. Plain: The recipient's address is set to take mail only from inside their own organization.
+
+m-group (rcptpolicy, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.124 RESOLVER.RST.RestrictedToRecipientsPermission; not authorized to send to recipient because the sender isn't on the recipient's list of senders to accept mail from Technical: The sender is not on the allowed-senders list of the distribution group the message went to. Plain: The message went to a group address that only accepts mail from senders on its own list, and the sender isn't on it.
+
+m-account-blocked (senderblocked, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.1.8 Access denied, bad outbound sender AS(42004) Technical: Microsoft blocked the sending account for sending too much spam. Microsoft says this typically means the account was compromised. Plain: Microsoft blocked the sending account for sending too much unwanted mail. Microsoft says this usually means the account was hacked.
+
+m-tenant-blocked (senderblocked, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.708 Service unavailable. Access denied, traffic not accepted from this IP. Technical: Microsoft restricted the sending tenant: most of its traffic was detected as suspicious, or it sent from unregistered domains. Plain: Microsoft restricted the whole sending organization because much of its mail looked suspicious.
+
+m-ip-banned (reputation, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.606 Access denied, banned sending IP [203.0.113.9]. To request removal from this list please visit the delist portal. Technical: Microsoft banned the sending IP address. Its list of codes points to the delist portal for removal. Plain: Microsoft has banned the sending server's address. Microsoft has a removal form called the delist portal.
+
+m-recipient-block (rcptpolicy, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.513 Service unavailable, Client host [203.0.113.9] blocked by receiver.example using Customer Block list (AS16012607) Technical: The recipient's organization blocked the sending IP address, by its own block list. Plain: The recipient's organization has blocked the sending server's address.
+
+m-sending-limit (senderlimit, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.1.90 Your message can't be sent because you've reached your daily limit for message recipients Technical: Microsoft stopped the message at the sender's own account or tenant: a recipient rate limit, a message rate limit, or the tenant's external recipient limit was exceeded. Plain: Microsoft stopped the message at the sender's own account. The account or organization reached a sending limit.
+
+m-recipient-limit (rcptrate, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.2.122 RESOLVER.RST.RecipientRecvLimitExceeded; Recipient's per hour message receive limit exceeded Technical: The recipient exceeded the number of messages a Microsoft 365 mailbox may receive in an hour, from this sender or from all senders. Plain: The recipient's Microsoft mailbox has received more mail in the last hour than it allows.
+
+m-forwarding (senderorg, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.520 Access denied, Your organization does not allow external forwarding. Please contact your administrator for further assistance. AS(7555) Technical: The sending organization's outbound spam filter policy blocked an automatic forward to an outside address. Plain: The message was an automatic forward to an outside address, and the sending organization's settings don't allow those.
+
+m-block-list (senderorg, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.703 Your message can't be delivered because messages to pat@receiver.example are blocked by your organization using Tenant Allow Block List. Technical: The sending organization blocks that address or domain in its own Tenant Allow/Block List. Plain: The sending organization has that address or domain on its own block list.
+
+m-helo (sendhost, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.506 Access Denied, Bad HELO Technical: Microsoft refused the connection because the sending server introduced itself (HELO) with the receiving server's name and not its own. Plain: Microsoft turned the message away because the sending server gave the wrong name for itself when it connected.
+
+m-from (format, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.512 Access denied, message must be RFC 5322 section 3.6.2 compliant Technical: Microsoft did not accept the message because its From field is missing, invalid, or lists several addresses with no Sender field (RFC 5322 3.6.2). Plain: Microsoft turned the message away because its From line is missing, broken, or names several senders.
+
+m-mta-sts (tlsout, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.4.8 MX hosts of receiver.example failed MTA-STS validation Technical: Microsoft, as the sending system, could not validate the recipient domain against its MTA-STS policy: the MX host or its certificate is not what the policy names. Plain: Microsoft, sending the message, couldn't confirm the recipient's mail server is the one their domain says to trust.
+
+m-dane (tlsout, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.323 tlsa-invalid: The domain failed DANE validation Technical: Microsoft, as the sending system, could not validate the recipient domain with DANE: STARTTLS, the certificate, the TLSA record, or DNSSEC failed. Plain: Microsoft, sending the message, couldn't confirm the security settings the recipient's domain publishes for its mail server.
+
+m-expired (network, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 4.4.7 QUEUE.Expired; message expired Technical: The message expired in the sending server's queue: it kept trying, and delivery did not complete in time. Plain: The sending server kept trying for a while and then gave up.
+
+m-loop (loop, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 554 5.4.14 Hop count exceeded - possible mail loop ATTR34 [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: Microsoft detected a routing loop, which a configuration error causes. Plain: Microsoft stopped the message because it was going around in a circle between mail servers.
+
+m-throttled (reputation, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 451 4.7.650 The mail server [203.0.113.9] has been temporarily rate limited due to IP reputation. (S775) [BN8NAM11FT066.eop-nam11.prod.protection.outlook.com] Technical: Microsoft detected suspicious activity and temporarily restricted the sender while it evaluates further. Plain: Microsoft saw activity it finds suspicious and is holding this sender's mail back for now.
+
+m-forwarded-auth (auth, Microsoft, Email nondelivery reports and SMTP errors in Exchange Online). Reply: 550 5.7.367 Remote server returned not permitted to relay Technical: Microsoft ties this reply to SPF or DKIM failures in forwarded or relayed mail, most often in mail flows with gateways that are not Microsoft's. Plain: Microsoft links this reply to mail that was forwarded or passed through another service and could no longer prove who sent it.
+
+y-no-user (address, Yahoo Sender Hub, SMTP Error Codes). Reply: 554 delivery error: dd This user doesn't have a yahoo.com account (pat@yahoo.com) [-5] - mta123.mail.mud.yahoo.com Technical: Yahoo says the account does not exist. Plain: Yahoo says the address doesn't exist.
+
+y-deferred (reputation, Yahoo Sender Hub, SMTP Error Codes). Reply: 421 4.7.0 [TSS04] Messages from 203.0.113.9 temporarily deferred due to unexpected volume or user complaints Technical: Yahoo temporarily deferred the message (a TS code). Yahoo gives user complaints, spam-like content, a poor IP reputation, and unusual traffic as the reasons. Plain: Yahoo put the message off for now. Yahoo gives complaints from its users, content that looks like spam, a poor sender reputation, or unusual traffic as the reasons.
+
+y-content (content, Yahoo Sender Hub, SMTP Error Codes). Reply: 554 Message not allowed - [PH01] Email not accepted for policy reasons. Technical: Yahoo did not accept the message for its content (a PH code). Yahoo lists viruses, phishing, ransomware, other malicious software, and links to them. Plain: Yahoo turned the message away for what is in it. Yahoo lists viruses, scams, harmful software, and links to them.
+
+t-greylist (wait, RFC 6647, Email Greylisting). Reply: 451 4.7.1 Greylisted, please try again in 300 seconds Technical: The receiving server greylisted the message: it puts off a first attempt from a sender it has not seen and accepts a later one (RFC 6647). Plain: The receiving server put the message off on purpose. It does that to senders it hasn't seen before, and takes the message on a later try.
+
+t-blocklist (reputation, the words of the reply itself). Reply: 554 5.7.1 Service unavailable; Client host [203.0.113.9] blocked using zen.spamhaus.example Technical: The receiving server's reply names a blocklist: the sending IP or domain is listed, and the server refuses listed senders. Plain: The receiving server turned the message away because the sending server or domain is on a blocklist. The server's reply names the list.
+
+t-relay (relay, the words of the reply itself). Reply: 554 5.7.1 <pat@receiver.example>: Relay access denied Technical: The receiving server refused to relay: it does not accept mail for that recipient domain from this client. Plain: The receiving server wouldn't pass the message along. It doesn't handle mail for that address from this sender.
+
+t-dmarc (auth, the words of the reply itself). Reply: 550 5.7.1 Email rejected per DMARC policy for shop.example Technical: The receiving server's reply names DMARC: the message failed it, and the server did not accept the failure. Plain: The receiving server turned the message away because it failed the sender check (DMARC).
+
+t-spf (auth, the words of the reply itself). Reply: 550 5.7.1 SPF check failed for bounce.shop.example Technical: The receiving server's reply names SPF: the sending IP did not pass for the MAIL FROM domain, and the server did not accept that. Plain: The receiving server turned the message away because the sending server isn't on the list of servers allowed to send for the domain.
+
+t-dkim (auth, the words of the reply itself). Reply: 550 5.7.1 Message rejected: DKIM signature invalid Technical: The receiving server's reply names DKIM: the signature did not verify, or none was acceptable, and the server did not accept that. Plain: The receiving server turned the message away because its digital signature didn't check out.
+
+t-rdns (sendhost, the words of the reply itself). Reply: 550 5.7.1 Client host rejected: cannot find your reverse hostname, [203.0.113.9] Technical: The receiving server's reply names reverse DNS: the sending IP has no PTR record the server accepts. Plain: The receiving server turned the message away because the sending server's address has no name on record (reverse DNS).
+
+t-no-user (address, the words of the reply itself). Reply: 550 5.1.1 <pat@receiver.example>: Recipient address rejected: User unknown in virtual mailbox table Technical: The receiving server's reply says the recipient is unknown: no such mailbox exists there. Plain: The receiving server says the address doesn't exist.
+
+t-full (mailbox, the words of the reply itself). Reply: 552 5.2.2 Mailbox full: user is over quota Technical: The receiving server's reply says the recipient's mailbox is full or over its quota. Plain: The receiving server says the recipient's mailbox is full.
+
+t-disabled (mailbox, the words of the reply itself). Reply: 550 5.2.1 This mailbox has been disabled Technical: The receiving server's reply says the mailbox is disabled or inactive. Plain: The receiving server says the mailbox is switched off.
+
+t-size (size, the words of the reply itself). Reply: 552 5.3.4 Message size exceeds fixed maximum message size Technical: The receiving server's reply says the message exceeds its size limit. Plain: The receiving server says the message is too large.
+
+t-rate (rate, the words of the reply itself). Reply: 421 4.7.0 Too many connections from your host, slow down Technical: The receiving server's reply describes a rate limit: too many messages or connections from this sender in a short time. Plain: The receiving server is holding mail from this sender back because too much arrived in a short time.
+
+t-spam (reputation, the words of the reply itself). Reply: 550 5.7.1 Message rejected as spam by Content Filtering Technical: The receiving server's reply says it classed the message as spam. Plain: The receiving server turned the message away as spam.
+
+r-address (address, IANA, SMTP Enhanced Status Codes registry). Reply: 550 5.1.1 Requested action not taken Technical: The receiving server returned 550 5.1.1, which the registry lists as Bad destination mailbox address. Plain: The receiving server says the address doesn't exist.
+
+r-domain (domain, IANA, SMTP Enhanced Status Codes registry). Reply: 550 5.1.2 Requested action not taken Technical: The receiving server returned 550 5.1.2, which the registry lists as Bad destination system address. Plain: The receiving server says the domain in the address takes no mail.
+
+r-mailbox (mailbox, IANA, SMTP Enhanced Status Codes registry). Reply: 452 4.2.2 Requested action not taken Technical: The receiving server returned 452 4.2.2, which the registry lists as Mailbox full. Plain: The receiving server says the mailbox isn't taking mail right now.
+
+r-size (size, IANA, SMTP Enhanced Status Codes registry). Reply: 552 5.2.3 Requested action not taken Technical: The receiving server returned 552 5.2.3, which the registry lists as Message length exceeds administrative limit. Plain: The receiving server says the message is too large.
+
+r-recipients (recipients, IANA, SMTP Enhanced Status Codes registry). Reply: 452 4.5.3 Requested action not taken Technical: The receiving server returned 452 4.5.3, which the registry lists as Too many recipients. Plain: The receiving server says the message names too many recipients.
+
+r-auth (auth, IANA, SMTP Enhanced Status Codes registry). Reply: 550 5.7.20 Requested action not taken Technical: The receiving server returned 550 5.7.20, which the registry lists as No passing DKIM signature found. Plain: The receiving server turned the message away because it couldn't prove who sent it.
+
+r-rdns (sendhost, IANA, SMTP Enhanced Status Codes registry). Reply: 550 5.7.25 Requested action not taken Technical: The receiving server returned 550 5.7.25, which the registry lists as Reverse DNS validation failed. Plain: The receiving server turned the message away because of how the sending server presents itself.
+
+r-tls (tlsin, IANA, SMTP Enhanced Status Codes registry). Reply: 550 5.7.10 Requested action not taken Technical: The receiving server returned 550 5.7.10, which the registry lists as Encryption needed. Plain: The receiving server accepts only encrypted connections, and the sending server didn't use one.
+
+r-login (login, IANA, SMTP Enhanced Status Codes registry). Reply: 535 5.7.8 Requested action not taken Technical: The receiving server returned 535 5.7.8, which the registry lists as Authentication credentials invalid. Plain: The outgoing mail server didn't accept the sign-in.
+
+r-flood (rate, IANA, SMTP Enhanced Status Codes registry). Reply: 451 4.7.28 Requested action not taken Technical: The receiving server returned 451 4.7.28, which the registry lists as Mail flood detected. Plain: The receiving server is holding mail from this sender back for now.
+
+r-loop (loop, IANA, SMTP Enhanced Status Codes registry). Reply: 554 5.4.6 Requested action not taken Technical: The receiving server returned 554 5.4.6, which the registry lists as Routing loop detected. Plain: The message went around in a circle between mail servers.
+
+r-network (network, IANA, SMTP Enhanced Status Codes registry). Reply: 451 4.4.1 Requested action not taken Technical: The receiving server returned 451 4.4.1, which the registry lists as No answer from host. Plain: The sending server couldn't reach the recipient's mail server in time.
+
+r-busy (wait, IANA, SMTP Enhanced Status Codes registry). Reply: 451 4.4.5 Requested action not taken Technical: The receiving server returned 451 4.4.5, which the registry lists as Mail system congestion. Plain: The receiving server put the message off for now.
+
+r-refused (refused, IANA, SMTP Enhanced Status Codes registry). Reply: 550 5.7.1 Requested action not taken Technical: The receiving server returned 550 5.7.1, which the registry lists as Delivery not authorized, message refused. Plain: The receiving server refused the message and its code doesn't say why.
+
+## Returned message sources
+
+IANA, SMTP Enhanced Status Codes registry: the name of each X.subject.detail code (RFC 3463 and the RFCs that add to it). https://www.iana.org/assignments/smtp-enhanced-status-codes/
+
+RFC 5321, section 4.2.3: the three digit reply codes, with 556 from RFC 7504. https://www.rfc-editor.org/rfc/rfc5321
+
+RFC 3464: the delivery status notification: Final-Recipient, Action, Status, Remote-MTA, Diagnostic-Code. https://www.rfc-editor.org/rfc/rfc3464
+
+Google, Gmail SMTP errors and codes: https://support.google.com/a/answer/3726730
+
+Microsoft, Email nondelivery reports and SMTP errors in Exchange Online: https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/non-delivery-reports-in-exchange-online/non-delivery-reports-in-exchange-online
+
+Microsoft, Outlook's New Requirements for High Volume Senders: the 550 5.7.515 refusal at outlook.com, hotmail.com, and live.com. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730
+
+Microsoft, Outlook.com postmaster troubleshooting: https://sendersupport.olc.protection.outlook.com/pm/troubleshooting.aspx
+
+Yahoo Sender Hub, SMTP Error Codes: https://senders.yahooinc.com/smtp-error-codes/
+
 ## Filter code meanings
 
 Microsoft card note. Technical: Fields of X-Forefront-Antispam-Report that Microsoft does not document are left out; Microsoft says they are for its own diagnostics. In cloud organizations CAT, not SCL, says how the message was filtered. The tenant's threshold decides the BCL action (7 by default, 6 Standard, 5 Strict); it is not in the headers. Plain: Only the parts Microsoft explains publicly are shown. Microsoft's threat category (CAT), not its spam score (SCL), decides where the message went. Each organization sets its own limit for bulk mail, and the headers don't show it.

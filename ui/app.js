@@ -159,10 +159,7 @@
     // From one message to the whole domain. Never for a built-in sample,
     // whose domains are made up.
     if (f.next && !sample) {
-      const NU = HA.finding.NEXT_UI;
-      h += '<h3>' + esc(NU.head) + '</h3>' + para(f.next.intro) + '<ul class="next-links">' +
-        '<li><a href="' + esc(f.next.audit) + '" target="_blank" rel="noopener">' + esc(NU.audit) + ' <span class="mono">' + esc(f.next.domain) + '</span> ' + esc(NU.auditAt) + '</a></li>' +
-        '<li><a href="' + esc(f.next.map) + '" target="_blank" rel="noopener">' + esc(NU.map) + ' <span class="mono">' + esc(f.next.domain) + '</span></a></li></ul>';
+      h += '<h3>' + esc(HA.finding.NEXT_UI.head) + '</h3>' + para(f.next.intro) + nextLinks(f.next);
     }
     // A sample runs neither lookup: one line here, not two empty sections.
     if (sample && (hasKeyCheck() || hasRecordCheck())) h += '<p class="fpara note-line">' + esc(HA.finding.SAMPLE_UI.checks) + '</p>';
@@ -306,6 +303,13 @@
   // part of each address before the @ is hidden; domains stay.
   function reportText(hide) {
     const f = R.finding, m = R.message, L = ['Email Header Decoder report (beta)' + (hide ? ', addresses hidden' : '')];
+    // A returned message reads first; with no headers it is the whole report.
+    if (R.bounce) {
+      L.push('');
+      HA.bounce.lines(R.bounce).forEach(l => L.push(l));
+      if (!f) { const out = L.join('\n'); return vis(hide ? HA.parse.hideAddresses(out) : out); }
+      L.push('');
+    }
     if (m.subject) L.push('Subject: ' + (hide ? '(hidden)' : (m.subject.value || '(empty)')));
     // Hidden, the From line is built from the domain alone: an address in
     // an odd form (a space in it, a quoted part) never reaches the report.
@@ -682,6 +686,45 @@
     el.classList.add('on');
   });
 
+  // The audit and Sendermap links for one domain, for the finding and the
+  // bounce reading alike.
+  function nextLinks(n) {
+    const NU = HA.finding.NEXT_UI;
+    return '<ul class="next-links">' +
+      '<li><a href="' + esc(n.audit) + '" target="_blank" rel="noopener">' + esc(NU.audit) + ' <span class="mono">' + esc(n.domain) + '</span> ' + esc(NU.auditAt) + '</a></li>' +
+      '<li><a href="' + esc(n.map) + '" target="_blank" rel="noopener">' + esc(NU.map) + ' <span class="mono">' + esc(n.domain) + '</span></a></li></ul>';
+  }
+
+  // A returned message: each refusal, what the server said, who fixes it,
+  // and what to do. bounce.js writes every word.
+  function renderBounce() {
+    const b = R.bounce, box = $('bounce');
+    box.hidden = !b;
+    if (!b) { box.innerHTML = ''; return; }
+    const BU = HA.bounce.UI;
+    const worst = b.items.some(x => x.state === 'fail') ? 'fail' : b.items.some(x => x.state === 'caveat') ? 'caveat' : 'unknown';
+    box.className = 'card finding bounce s-' + worst;
+    // One refusal speaks for itself; the summary line counts several.
+    let h = '<h2 id="h-bounce">' + esc(BU.head) + '</h2>' + (b.items.length > 1 || b.dropped ? '<div class="fhead"><p class="headline">' + esc(b.intro.plain) + '</p></div>' : '');
+    for (const x of b.items) {
+      const word = x.delayed ? BU.delayed : x.temp ? BU.temporary : BU.refused;
+      h += '<div class="bitem"><div class="fhead">' + chip(x.state, word) + '<p class="headline">' + esc(x.says.plain) + '</p></div>';
+      h += '<h3>' + esc(BU.said) + '</h3><p class="said">' + esc([x.code, x.enh, x.text].filter(Boolean).join(' ')) + '</p>';
+      if (x.recipients.length) h += '<p class="fpara">' + esc(BU.to) + ': <span class="mono">' + esc(x.recipients.join(', ')) + '</span></p>';
+      h += '<p class="fpara">' + esc(x.kind.plain) + '</p>';
+      if (x.who) h += '<h3>' + esc(BU.who) + '</h3><p class="fpara">' + esc(x.who.plain) + '</p>';
+      if (x.steps.length) h += '<h3>' + esc(BU.todo) + '</h3><ol class="steps">' + x.steps.map(s => '<li><span class="txt">' + esc(s.plain) + '</span></li>').join('') + '</ol>';
+      h += '<details class="more"><summary>' + esc(BU.tech) + '</summary>' + (x === b.items[0] ? '<p class="fpara">' + esc(b.intro.technical) + '</p>' : '') + says([x.says, x.kind].concat(x.registry ? [x.registry] : [], x.who ? [x.who] : [], x.steps)) +
+        (x.source ? '<p class="fpara note-line">Reading from ' + esc(x.source) + '.</p>' : '') + (x.remote ? '<p class="fpara note-line">Remote-MTA: <span class="mono">' + esc(x.remote) + '</span></p>' : '') + '</details></div>';
+    }
+    if (b.dropped) h += '<p class="fpara note-line">' + esc(b.dropped + ' ' + BU.more + '.') + '</p>';
+    if (b.next && !sample) {
+      h += '<h3>' + esc(BU.next) + '</h3><p class="fpara">' + esc(b.next.intro.plain) + '</p>' + nextLinks(b.next);
+    }
+    if (b.scope) h += '<p class="fpara note-line">' + esc(b.scope.plain) + '</p>';
+    box.innerHTML = h;
+  }
+
   function renderAll() {
     const open = $('raw-details') && $('raw-details').open;
     const moreOpen = $('finding-more') && $('finding-more').open;
@@ -689,6 +732,7 @@
     // One line above the cards: what the paste was read as.
     const c = R.chain;
     $('read-as').textContent = (sample ? 'Sample: ' + sample + '. ' : '') + 'Read ' + R.fields.length + ' header' + (R.fields.length === 1 ? '' : 's') + ' and ' + c.count + ' handoff' + (c.count === 1 ? '' : 's') + ' between servers.';
+    renderBounce();
     renderFinding();
     renderFilters();
     renderMessage();
@@ -788,7 +832,20 @@
       return;
     }
     $('results').hidden = false;
+    if (!R.input.blockFound && R.bounce) {
+      // A pasted refusal with no headers: the bounce reading is the result.
+      $('read-as').textContent = sample ? 'Sample: ' + sample + '.' : '';
+      renderBounce();
+      $('finding').innerHTML = ''; $('finding').hidden = true;
+      ['filters', 'message', 'alignment', 'auth', 'path', 'raw'].forEach(id => { $(id).innerHTML = ''; $(id).hidden = true; });
+      announce(R.bounce.intro.plain);
+      note(text);
+      renderCompare(false);
+      return;
+    }
+    $('finding').hidden = false;
     if (!R.input.blockFound) {
+      $('bounce').hidden = true;
       $('read-as').textContent = '';
       $('finding').innerHTML = '<h2 id="h-finding">Nothing to read</h2>' + says(R.input.notes);
       ['filters', 'message', 'alignment', 'auth', 'path', 'raw'].forEach(id => { $(id).innerHTML = ''; $(id).hidden = true; });

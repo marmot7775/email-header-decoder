@@ -10,6 +10,8 @@
 //   finding = { keyCheck, recordCheck, status, state, headline: Sentence, cause: Sentence,
 //     consequence: Sentence | null, delivery: Sentence | null, details, fixes, flags, limits: [Sentence],
 //     forwarded: { yes, by, preForward, src } }; see finding.js.
+//   bounce = null, or a returned message read: { headersOf, reporter,
+//     intro, scope, items, dropped, next }; see bounce.js.
 //   decoded = { filters: [{ id, name, items, note, outcome, src, side }],
 //     platform: { name, confidence, evidence, mailer, statement },
 //     list: [item], notes: [Sentence] }, where an item is
@@ -98,9 +100,13 @@
     const chain = HA.received.buildChain(fields);
     const { auth, alignment } = HA.auth.buildAuth(fields, chain, message);
     const decoded = HA.providers.decodeAll(fields, message, auth, chain);
+    // A returned message: its refusals, read from the text around the
+    // header block. null for ordinary mail.
+    const bounce = String(text || '').trim() ? HA.bounce.read(parsed, fields, message) : null;
     const finding = parsed.blockFound ? HA.finding.build({ message, chain, auth, alignment, decoded, fields, keyCheck: opts && opts.keyCheck, recordCheck: opts && opts.recordCheck }) : null;
     const flags = flagsOf(text, parsed, message, chain, auth);
     if (finding && finding.status === 'forwarded') flags.push('forwarded');
+    if (bounce) flags.push('bounce');
     if (finding && finding.flags.some(x => x.hidden)) flags.push('hidden-characters');
     // Sentences joined after say() built them get contracted here too.
     const seen = new Set();
@@ -109,7 +115,7 @@
       seen.add(x);
       if (typeof x.plain === 'string') x.plain = P.contract(x.plain);
       for (const k in x) walk(x[k]);
-    })({ message, chain, finding, alignment, auth, decoded, notes: parsed.notes });
+    })({ message, chain, finding, alignment, auth, decoded, bounce, notes: parsed.notes });
     return {
       version: '0.4',
       step: STEP,
@@ -117,6 +123,7 @@
       message,
       chain,
       finding,
+      bounce,
       alignment,
       auth,
       decoded,

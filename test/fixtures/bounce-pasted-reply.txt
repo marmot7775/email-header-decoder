@@ -1,0 +1,2 @@
+The response from the remote server was:
+552 5.2.2 The recipient's inbox is out of storage space and inactive. - gsmtp

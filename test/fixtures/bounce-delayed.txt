@@ -1,0 +1,26 @@
+Return-Path: <>
+From: Mail Delivery System <MAILER-DAEMON@mail.shop.example>
+To: orders@shop.example
+Subject: Delayed Mail (still being retried)
+Date: Mon, 14 Dec 2026 13:00:00 +0000
+Message-ID: <delay-3@mail.shop.example>
+Auto-Submitted: auto-replied
+Content-Type: multipart/report; report-type=delivery-status; boundary="d3"
+MIME-Version: 1.0
+
+--d3
+Content-Type: text/plain
+
+This is the mail system at host mail.shop.example. Your message could not be delivered for 4.0 hours. It will be retried until it is 5.0 days old.
+
+--d3
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; mail.shop.example
+
+Final-Recipient: rfc822; kim@slow.example
+Action: delayed
+Status: 4.4.1
+Diagnostic-Code: X-Postfix; connect to mx.slow.example[198.51.100.9]:25: Connection timed out
+
+--d3--

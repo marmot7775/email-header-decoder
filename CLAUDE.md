@@ -167,6 +167,11 @@ src/finding.js    The sentence. Status, headline, cause, policy
                   check (recordCheckOf, REC_UI), the two
                   questions under the headline (signalsOf), and the
                   delivery sentence (deliveryOf).
+src/bounce.js     Returned messages: the refusals in a delivery
+                  status notification (RFC 3464) or in pasted
+                  notice text, each with what it means, who fixes
+                  it, and what to do. Reads only the text parse.js
+                  found outside the header block. No network.
 src/analyze.js    analyze(text, opts) returns one plain result
                   object. The page renders it; the tests assert on
                   it. opts.keyCheck carries a signature check and

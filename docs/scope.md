@@ -116,11 +116,15 @@ First release
     lists what differs between the message on screen and another,
     in nine rows. It names the differences and gives no cause.
 
+19. (Added 2026-12-16.) Returned messages. A bounce notice, a
+    nondelivery report, or a refusal pasted on its own is read: what
+    the server said, what it means, who fixes it, and what to do. It
+    came off the parked list, as part of this page, not a separate
+    tool.
+
 Parked
-Bounce and SMTP code decoding (separate tool).
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).
-Compare two messages side by side.
 
 Testing
 Node test suite. Synthetic fixtures for every RFC 8601 result and
