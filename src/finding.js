@@ -364,7 +364,8 @@
     if (from.defined && (relaxedRows.length || approx.length) && !dmToday) {
       l.push(say('unknown', 'The organizational domain' + (from.org ? ' ' + from.org : '') + ' comes from a short built in suffix list, not from DNS or the full Public Suffix List that receivers use' + (approx.length ? '; for ' + Array.from(new Set(approx.map(x => x.domain))).join(', ') + ' it is an approximation' : '') + '. Relaxed alignment here rests on it.', 'This page works out where the sender\'s organization begins from its own short list, so the looser domain match is its best reading, not a certainty.', from.src.concat(relaxedRows.flatMap(r => r.src))));
     }
-    if (chain.trust.operator === 'Google') l.push(say('unknown', 'Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.', 'Gmail does not record in the headers whether it put the message in spam. Only the mailbox shows that.', []));
+    // Not when Gmail quoted dis=quarantine: then the headers do say it.
+    if (chain.trust.operator === 'Google' && !quarantined(ctx.dm)) l.push(say('unknown', 'Gmail writes no spam, Promotions or inbox placement decision into headers, so these headers cannot show where the message landed.', 'Gmail does not record in the headers whether it put the message in spam. Only the mailbox shows that.', []));
     // A DKIM result read from i= with no matching signature: d= is not here (issue 30).
     for (const x of alignment.rows.filter(r => r.dFromI && r.passed && r.relaxed && r.strict === null)) {
       l.push(say('unknown', 'The DKIM result names only i=@' + x.domain + ', and no DKIM-Signature here matches it, so its d= is not in the headers. RFC 6376 3.5 puts i= at or below d=, so relaxed alignment holds; strict alignment (adkim=s) cannot be judged.',
@@ -462,7 +463,6 @@
     underArc: 'This looks up each published key and checks the signature and the forwarding record again.',
     arc: 'The forwarding record',
     busy: 'Checking the signature.',
-    sample: 'This check runs on your own messages, not on the samples.',
     arrived: 'When the message arrived',
     today: 'Checked today',
     who: 'Who fixes it',
@@ -670,13 +670,15 @@
     again: 'Look up again',
     under: 'This looks up the DMARC setting and the list of approved servers (SPF) as they stand today.',
     busy: 'Looking up the DNS settings.',
-    sample: 'This lookup runs on your own messages, not on the samples.',
     arrived: 'When the message arrived',
     today: 'Looked up today',
     who: 'Who fixes it',
     dmarc: 'The DMARC setting',
     spf: 'The list of approved servers (SPF)',
   };
+  // On a built-in sample neither lookup runs, so the finding carries one
+  // line near its end in place of both sections.
+  const SAMPLE_UI = { checks: 'The signature check and the DNS settings lookup run on your own messages, not on the samples.' };
   const POLICY_PLAIN = { none: 'watch only (none)', quarantine: 'send failures to spam (quarantine)', reject: 'refuse failures (reject)' };
 
   function recDmarc(ctx, check) {
@@ -884,13 +886,27 @@
   // out, and Microsoft compauth is an authentication result, not a spam
   // rating. The questions live here so the Simple word test reads them.
   const SIGNAL_UI = { sender: 'Is the sender who it appears to be?', spam: 'Did the receiving system treat it as spam?' };
+  // An item marked technicalOnly says again what the plain words around
+  // it already say: the headline for a DMARC status, or another filter
+  // value for the same rating. The plain list and the plain report leave
+  // it out; Technical details keep every item.
+  const techOnly = (s) => Object.assign(s, { technicalOnly: true });
+  // Microsoft fields that repeat another field's rating in plain words:
+  // SCL 5 or 6 is the rating SFV:SPM already gives, and SRV:BULK is the
+  // CAT:BULK reading.
+  const SAID_BY = [[(i) => i.key === 'SCL' && (i.raw === '5' || i.raw === '6'), (i) => i.key === 'SFV' && i.raw === 'SPM'], [(i) => i.key === 'SRV' && i.raw === 'BULK', (i) => i.key === 'CAT' && i.raw === 'BULK']];
+  // The receiver quoted a quarantine disposition for a DMARC failure.
+  function quarantined(dm) {
+    const d = dm.disposition;
+    return dm.reported && dm.result !== 'pass' && d.value === 'quarantine' && (d.source === 'dis' || d.source === 'action');
+  }
   function signalsOf(ctx, status, flags) {
-    const { decoded, chain, alignment } = ctx;
+    const { decoded, chain, alignment, dm, receiver } = ctx;
     const fd = alignment.from.domain;
     const who = [];
-    if (status === 'fail') who.push(say('fail', 'DMARC failed for the From domain ' + fd + ' (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.', 'This message failed the sender check (DMARC), so nothing proves it came from ' + fd + '.', ctx.dm.src));
-    else if (status === 'none') who.push(say('caveat', fd + ' publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.', fd + ' has no DMARC setting, so the headers can\'t prove the message came from ' + fd + '.', ctx.dm.src));
-    else if (status === 'error') who.push(say('caveat', 'DMARC could not be evaluated for ' + fd + ', so the result says nothing about the author domain.', 'The sender check (DMARC) couldn\'t run for ' + fd + ', so the headers can\'t prove who sent this.', ctx.dm.src));
+    if (status === 'fail') who.push(techOnly(say('fail', 'DMARC failed for the From domain ' + fd + ' (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.', 'This message failed the sender check (DMARC), so nothing proves it came from ' + fd + '.', dm.src)));
+    else if (status === 'none') who.push(techOnly(say('caveat', fd + ' publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.', fd + ' has no DMARC setting, so the headers can\'t prove the message came from ' + fd + '.', dm.src)));
+    else if (status === 'error') who.push(techOnly(say('caveat', 'DMARC could not be evaluated for ' + fd + ', so the result says nothing about the author domain.', 'The sender check (DMARC) couldn\'t run for ' + fd + ', so the headers can\'t prove who sent this.', dm.src)));
     else if (status === 'unknown' && (ctx.why === 'two-from' || ctx.why === 'multi-domain')) who.push(say('fail', 'There is no single From domain, so DMARC protects no author domain here.', 'The message names more than one sender, which is a common trick in forged mail.', alignment.from.src));
     for (const x of flags) who.push(x);
     const blind = status === 'unknown' && !who.length;
@@ -901,20 +917,38 @@
         : { state: 'pass', answer: say('pass', 'No flag fired: DMARC ' + (status === 'forwarded' ? 'passed before the forward' : 'passed') + ' for ' + fd + ', and the display name, Reply-To, and From domain raise nothing.', 'Yes, as far as the headers show.', alignment.from.src), items: [] };
 
     const mine = decoded.filters.filter(g => g.side === 'receiver');
-    const hits = mine.flatMap(g => g.items.filter(i => (i.level === 'warn' || i.level === 'fail') && i.key !== 'compauth').map(i => say(LEVEL_STATE[i.level], g.name + ', ' + i.key + ' ' + i.raw + ': ' + i.technical, g.name + ': ' + i.plain, i.src)));
+    const hits = mine.flatMap(g => {
+      const hit = g.items.filter(i => (i.level === 'warn' || i.level === 'fail') && i.key !== 'compauth');
+      return hit.map(i => {
+        const s = say(LEVEL_STATE[i.level], g.name + ', ' + i.key + ' ' + i.raw + ': ' + i.technical, g.name + ': ' + i.plain, i.src);
+        return SAID_BY.some(([is, by]) => is(i) && hit.some(by)) ? techOnly(s) : s;
+      });
+    });
     const names = joinList(Array.from(new Set(mine.filter(g => g.items.some(i => (i.level === 'warn' || i.level === 'fail') && i.key !== 'compauth')).map(g => g.name))));
+    // The receiver's own DMARC disposition answers the question too. When
+    // it quoted dis=quarantine, or Microsoft action=quarantine, for a
+    // message that failed, the policy sent the message to spam, and
+    // What the DMARC setting did says so. A Gmail message is then not
+    // one the headers can't place.
+    const disp = dm.disposition;
+    const sent = quarantined(dm);
+    const where = disp.source === 'action' ? 'junk or quarantine' : 'spam';
+    const dmHit = sent ? say('fail', receiver + ' recorded ' + disp.raw + ': it applied the DMARC policy of quarantine to this message, which sent it to ' + where + '.', upFirst(plainReceiver(receiver)) + ' put this message in ' + where + ' because of the sender\'s DMARC setting.', disp.src) : null;
     // A filter that left only values this page gives no rating to has not
     // answered the question.
     const rated = mine.some(g => g.items.some(i => i.key !== 'compauth' && i.level !== 'info'));
     const gmail = chain.trust.operator === 'Google';
-    const spam = hits.length
+    const spam = dmHit && !hits.length
+      ? { state: 'fail', answer: say('fail', dmHit.technical, 'Yes. ' + dmHit.plain, dmHit.src), items: [] }
+      : dmHit ? { state: 'fail', answer: say('fail', names + ' recorded ' + numWord(hits.length) + ' result' + (hits.length === 1 ? '' : 's') + ' against this message, and the DMARC policy applied too.', 'Yes. The receiving system\'s filter rated it as spam or as a risk, and the sender\'s DMARC setting applied too.', uniq(dmHit.src.concat(hits.flatMap(x => x.src)))), items: [dmHit].concat(hits) }
+      : hits.length
       ? { state: worst(hits), answer: say(worst(hits), names + ' recorded ' + numWord(hits.length) + ' result' + (hits.length === 1 ? '' : 's') + ' against this message.', hits.some(x => x.state === 'fail') ? 'Yes. The receiving system\'s filter rated it as spam or as a risk.' : 'Partly. The receiving system\'s filter marked it, but not as spam outright.', uniq(hits.flatMap(x => x.src))), items: hits }
       : gmail ? { state: 'unknown', answer: say('unknown', 'Gmail writes no spam, Promotions or inbox placement decision into headers.', 'These headers can\'t say. Gmail doesn\'t record in the headers whether it put a message in spam.', []), items: [] }
         : !rated ? { state: 'unknown', answer: say('unknown', 'No spam filter result that this page can read was written by the receiver.', 'These headers can\'t say. They carry no spam rating from the receiving system that this page can read.', []), items: [] }
           : { state: 'pass', answer: say('pass', joinList(mine.map(g => g.name)) + ' recorded no spam, bulk or phishing result against this message.', 'No. The receiving system\'s filter recorded nothing against it.', uniq(mine.flatMap(g => g.src))), items: [] };
 
     // Nothing fired: say so, and say how far that reaches.
-    const quiet = !who.length && !hits.length && !blind;
+    const quiet = !who.length && !hits.length && !dmHit && !blind;
     const scope = quiet ? say('unknown', 'Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.', 'Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn\'t judge the message text, links, or attachments.', []) : null;
     return { sender, spam, scope };
   }
@@ -1275,7 +1309,7 @@
     return cause;
   }
 
-  HA.finding = { build, forwardOf, joinList, keyCheckOf, recordCheckOf, STATUS_WORD, KEY_UI, REC_UI, SIGNAL_UI, NEXT_UI };
+  HA.finding = { build, forwardOf, joinList, keyCheckOf, recordCheckOf, STATUS_WORD, KEY_UI, REC_UI, SAMPLE_UI, SIGNAL_UI, NEXT_UI };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.finding;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

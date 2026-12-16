@@ -362,7 +362,9 @@ test('page: the lookup runs only from the button, never for a sample, and the us
   assert.match(fn, /HA\.dkimkey\.checkAll\(/);
   assert.equal(app.split('runKeyCheck()').length - 1, 2, 'defined once, called once');
   assert.match(app, /if \(e\.target\.closest\('#key-check'\)\) \{ runKeyCheck\(\); return; \}/);
-  assert.match(app, /if \(sample\) return h \+ '<p class="fpara">' \+ esc\(KEY_UI\.sample\)/);
+  // A sample draws no signature section; one line near the end of the finding says why.
+  assert.match(app, /if \(!hasKeyCheck\(\) \|\| sample\) return '';/);
+  assert.match(app, /if \(sample && \(hasKeyCheck\(\) \|\| hasRecordCheck\(\)\)\) h \+= '<p class="fpara note-line">' \+ esc\(HA\.finding\.SAMPLE_UI\.checks\)/);
   assert.match(app, /send\(\{ tool: 'header-decoder', status: \(R\.finding && R\.finding\.status\) \|\| 'unknown', sample: !!sample, ref: referrerHost\(\) \}\);/);
   assert.equal(app.split('fetch(').length - 1, 3, 'the usage note, the key lookup, and the record lookup');
   const ui = HA.finding.KEY_UI;

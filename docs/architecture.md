@@ -148,7 +148,13 @@ src/finding.js   The finding, the one sentence result. Reads
                  flags) and spam (warn and fail items from filter
                  groups on the receiver's side, without compauth),
                  each with a state, an answer, and its items, plus
-                 a scope sentence when nothing fired.
+                 a scope sentence when nothing fired. A quarantine
+                 the receiver quoted for a DMARC failure (dis= or
+                 Microsoft action=) answers the spam question yes.
+                 An item marked technicalOnly repeats the headline
+                 or another item and shows only in Technical details.
+                 SAMPLE_UI holds the one line a sample shows in
+                 place of the two lookups.
                  nextOf builds finding.next, the two links from the
                  From domain to its audit and its sender map.
                  recordCheckOf turns a record check into two
@@ -176,8 +182,10 @@ src/analyze.js   analyze(text, opts) returns one plain result object.
 
 ui/page.html     Markup and tokens. The shared site header,
                  the paste box, then the results: finding (headline,
-                 the sender and spam questions, what to do, the four check tiles, why, what the
-                 DMARC setting did, evidence), message, alignment,
+                 the sender and spam questions, what to do, why,
+                 what the DMARC setting did, what it means from here
+                 on, the four check tiles, the two lookups,
+                 evidence), message, alignment,
                  authentication, path, filter headers, raw headers
                  collapsed. Below the tool, static text for readers
                  and search engines: what it reads, how to copy the
