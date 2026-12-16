@@ -416,6 +416,13 @@ bulk, so the 5,000 a day line is credited to Google and Microsoft
 only. Read the three provider pages again before changing a line
 that rests on them.
 
+DKIM replay signs (2026-12-16) are sender flags, never a status:
+a passing, aligned signature more than a day old at arrival, To or
+Cc missing from h=, or a signed field present more often than h=
+lists it. A From that is not oversigned joins only a sign that
+counted. An SRS Return-Path is decoded and explains why SPF named
+the forwarder; it never makes a message a forward on its own.
+
 Palette and type use dns-audit.com's tokens and fonts. Dark and
 light both work. No horizontal scroll at 375px.
 

@@ -131,6 +131,23 @@
     return { lead: lines.slice(Math.max(0, block.start - OUTSIDE_LINES), block.start), body: lines.slice(block.end, block.end + OUTSIDE_LINES) };
   }
 
+  // SRS (Sender Rewriting Scheme): a forwarder rewrites the reverse path
+  // so SPF checks its own domain. SRS0=HHH=TT=orig.example=alice@fwd.example
+  // after one forward; SRS1=HHH=first.example==HHH=TT=orig.example=alice@fwd.example
+  // after more. The separator after SRS0 or SRS1 may be =, + or -. null
+  // when the address is not in that form.
+  const SRS_DOMAIN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/i;
+  function srsOf(address) {
+    const at = String(address || '').lastIndexOf('@');
+    if (at < 1) return null;
+    const local = address.slice(0, at), forwarder = address.slice(at + 1).toLowerCase();
+    let m = /^SRS0[=+-]([^=]*)=([^=]*)=([^=]+)=(.+)$/i.exec(local);
+    if (m) return SRS_DOMAIN.test(m[3]) ? { kind: 'SRS0', forwarder, domain: m[3].toLowerCase(), local: m[4], first: '' } : null;
+    m = /^SRS1[=+-]([^=]*)=([^=]+)==([^=]*)=([^=]*)=([^=]+)=(.+)$/i.exec(local);
+    if (m) return SRS_DOMAIN.test(m[5]) && SRS_DOMAIN.test(m[2]) ? { kind: 'SRS1', forwarder, domain: m[5].toLowerCase(), local: m[6], first: m[2].toLowerCase() } : null;
+    return null;
+  }
+
   function parseHeaders(text) {
     const noise = stripPasteNoise(normalizeText(text).split('\n'));
     const lines = noise.lines;
@@ -483,7 +500,7 @@
     return out + text.slice(last);
   }
 
-  HA.parse = { parseHeaders, exactLines, sentence, contract, hideAddresses, decodeWords, stripComments, extractComments, parseAddresses, parseDate, parseTagList, domainOf, normalizeText };
+  HA.parse = { parseHeaders, exactLines, sentence, contract, hideAddresses, decodeWords, stripComments, extractComments, parseAddresses, parseDate, parseTagList, domainOf, normalizeText, srsOf };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.parse;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

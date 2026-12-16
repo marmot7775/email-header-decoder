@@ -416,6 +416,8 @@
     rows += row('Message-ID', m.messageId ? prov(m.messageId.src, '<span class="mono">' + esc(m.messageId.value) + '</span>') : absent('No Message-ID field in these headers.'));
     if (m.returnPath) rows += row('Return-Path domain', prov(m.returnPath.src, m.returnPath.empty ? '<span class="mono">&lt;&gt;</span> <span class="sub">empty, the null sender that bounces use</span>' : '<span class="mono">' + esc(m.returnPath.domain || m.returnPath.address) + '</span>'));
     else rows += row('Return-Path domain', absent('No Return-Path field. The receiving server adds it at delivery, so a sent copy has none.'));
+    const srs = m.returnPath && m.returnPath.srs;
+    if (srs) rows += row('Forwarded for', prov(m.returnPath.src, '<span class="mono">' + esc(srs.local + '@' + srs.domain) + '</span> <span class="sub">rewritten by ' + esc(srs.first ? srs.first + ', then ' + srs.forwarder : srs.forwarder) + ' (SRS)</span>'));
     $('message').innerHTML = '<h2 id="h-message">Message</h2><dl class="meta">' + rows + '</dl>' + says(m.notes);
   }
 

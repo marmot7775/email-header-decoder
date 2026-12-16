@@ -46,6 +46,56 @@ Signals, nothing fired, plain: Nothing in the headers points to forgery or spam.
 
 Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
 
+## pass with signs of DKIM replay
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed, and it aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, the pass comes from aligned DKIM, which still passes after a forward if nothing alters the signed headers or body.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+
+Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for bounce.mailer.example, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: Nothing needs fixing. If you want both checks to match, give the service that sends this mail a custom return address on shop.example (often called a custom return path).
+
+Fix 1, technical: Alignment comes from DKIM alone, which is enough. For SPF to align too, set a custom Return-Path domain under shop.example at the sending service.
+
+Flag 1, plain: The digital signature from shop.example is genuine, but it was made nine days before the message arrived and it doesn't cover the To line. Someone may have taken a real message from shop.example and sent it to other people. The headers can't prove that.
+
+Flag 1, technical: DKIM d=shop.example s=s1 passed and aligns, but its t= is nine days before arrival, longer than mail servers keep retrying (RFC 5321 4.5.4.1: four to five days) and h= does not cover To. Those are signs of DKIM replay: a signed message resent unchanged by someone else. From is not oversigned, so a second From could be added unsigned. The headers can't prove a replay.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: There's a reason to look twice.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: The digital signature from shop.example is genuine, but it was made nine days before the message arrived and it doesn't cover the To line. Someone may have taken a real message from shop.example and sent it to other people. The headers can't prove that.
+
+Sender signal 1, technical: DKIM d=shop.example s=s1 passed and aligns, but its t= is nine days before arrival, longer than mail servers keep retrying (RFC 5321 4.5.4.1: four to five days) and h= does not cover To. Those are signs of DKIM replay: a signed message resent unchanged by someone else. From is not oversigned, so a second From could be added unsigned. The headers can't prove a replay.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
 ## pass by SPF
 
 Plain headline: This message passed the sender check (DMARC). It came from a server allowed by shop.example, the domain in the From address.

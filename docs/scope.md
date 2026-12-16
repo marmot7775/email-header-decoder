@@ -122,6 +122,10 @@ First release
     came off the parked list, as part of this page, not a separate
     tool.
 
+20. (Added 2026-12-16.) DKIM replay signs under the sender question,
+    and SRS return paths decoded to the original sender and the
+    forwarder. Neither changes the finding.
+
 Parked
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).

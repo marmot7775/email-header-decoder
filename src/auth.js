@@ -121,6 +121,31 @@
     return sig;
   }
 
+  // DKIM replay facts for each signature that passed and aligns with the
+  // From domain: how old it was at arrival, whether To and Cc were signed,
+  // which fields appear more times than h= lists them, and whether From is
+  // oversigned. Facts only; finding.js decides what counts and words it.
+  const REPLAY_FIELDS = ['from', 'subject', 'to', 'cc', 'date', 'reply-to', 'sender', 'message-id'];
+  function replayOf(fields, signatures, dkim, arrival) {
+    const count = (n) => fields.filter(f => f.lower === n).length;
+    const out = [];
+    for (const row of dkim) {
+      if (!row.passed || !row.relaxed || !(row.signature >= 0) || out.some(x => x.signature === row.signature)) continue;
+      const sig = signatures[row.signature];
+      if (!sig) continue;
+      const listed = (n) => sig.signedHeaders.filter(h => h === n).length;
+      out.push({
+        signature: row.signature, d: sig.d, s: sig.s,
+        age: sig.t !== null && arrival !== null ? Math.round(arrival / 1000 - sig.t) : null,
+        toPresent: count('to') > 0, toSigned: listed('to') > 0, ccPresent: count('cc') > 0, ccSigned: listed('cc') > 0,
+        extra: REPLAY_FIELDS.filter(n => count(n) > 1 && listed(n) < count(n)),
+        fromOversigned: listed('from') > count('from'),
+        src: sig.src.slice(),
+      });
+    }
+    return out;
+  }
+
   // Which hop wrote a header that names a host: a by host with that exact
   // name, else a hop whose receiving side belongs to the same operator.
   // Returns the latest such hop, since results are stamped on arrival.
@@ -479,7 +504,8 @@
     const unbacked = !!dkimPass && !signatures.length && chain.count === 1 && b === 0 && primary.index > custodyTop
       && all.filter(r => !r.untrusted).length === 1;
     const unbackedDkim = unbacked ? { authserv: primary.authserv, src: [chain.hops[0].src[0]].concat(dkimPass.src) } : null;
-    const auth = { all, primary: primary ? all.indexOf(primary) : -1, primaryRule, exchangeOnline: exo, spf, dkim, signatures, receivedSpf, dmarc, computed, arc, arcResult, compauth, unbackedDkim, notes };
+    const replay = replayOf(fields, signatures, dkim, arrival);
+    const auth = { all, primary: primary ? all.indexOf(primary) : -1, primaryRule, exchangeOnline: exo, spf, dkim, signatures, receivedSpf, dmarc, computed, arc, arcResult, compauth, unbackedDkim, replay, notes };
     authNotes(auth);
     return { auth, alignment: alignmentOf(from, dkim, spf, computed) };
   }
@@ -610,7 +636,7 @@
     if (auth.compauth) n.push(say('unknown', 'Microsoft composite authentication: compauth=' + auth.compauth.result + (auth.compauth.reason ? ' reason=' + auth.compauth.reason : '') + '. The Filter headers section decodes the reason code.', 'Microsoft recorded its own combined check result. The Filter headers section explains it.', auth.compauth.src));
   }
 
-  HA.auth = { resultState, parseAuthResults, parseReceivedSpf, parseDkimSignature, buildArc, buildAuth, alignRow, splitOutside };
+  HA.auth = { resultState, parseAuthResults, parseReceivedSpf, parseDkimSignature, buildArc, buildAuth, alignRow, splitOutside, replayOf };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.auth;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -444,7 +444,44 @@
     const untrustedPass = auth.all.filter(r => r.untrusted && r.entries.some(e => e.method === 'dmarc' && e.result === 'pass'));
     if (untrustedPass.length && status !== 'pass') fl.push(say('caveat', 'An Authentication-Results field the receiver did not write claims dmarc=pass. It is ignored here: the sender or a hop before the receiver could have written it.', 'One set of results in the headers claims the message passed, but the receiving system did not write it, so it is ignored.', untrustedPass.flatMap(r => r.src)));
     for (const it of decoded.list) if (it.key === 'Reply-To' && it.level === 'warn') fl.push(say('caveat', it.technical, it.plain, it.src));
+    for (const x of replayFlags(auth)) fl.push(x);
     return fl;
+  }
+
+  // DKIM replay: a message the domain really signed, sent again unchanged
+  // by someone else to other recipients. The signature still passes, so
+  // only signs show in the headers, and none proves it. Three count: a
+  // signature older than a day at arrival, To or Cc left unsigned, and a
+  // signed field that appears more times than h= covers. A From that is
+  // not oversigned only adds to a sign that counted, since many honest
+  // signers do not oversign.
+  const DAY = 86400, RETRY = 5 * DAY;
+  const ageText = (sec) => sec < 2 * DAY ? Math.round(sec / 3600) + ' hours' : numWord(Math.round(sec / DAY)) + ' days';
+  function replayFlags(auth) {
+    const out = [];
+    for (const r of auth.replay || []) {
+      const t = [], p = [];
+      if (r.age !== null && r.age > DAY) {
+        t.push('its t= is ' + ageText(r.age) + ' before arrival' + (r.age > RETRY ? ', longer than mail servers keep retrying (RFC 5321 4.5.4.1: four to five days)' : ''));
+        p.push('it was made ' + ageText(r.age) + ' before the message arrived');
+      }
+      const unsigned = [r.toPresent && !r.toSigned ? 'To' : '', r.ccPresent && !r.ccSigned ? 'Cc' : ''].filter(Boolean);
+      if (unsigned.length) {
+        t.push('h= does not cover ' + unsigned.join(' or '));
+        p.push('it doesn\'t cover the ' + unsigned.join(' or ') + ' line');
+      }
+      if (r.extra.length) {
+        const names = r.extra.map(n => n.replace(/(^|-)([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace('Message-id', 'Message-ID'));
+        t.push('the message has more ' + joinList(names) + ' fields than h= lists (RFC 6376 5.4.2 signs from the bottom up)');
+        p.push('the message has a second ' + joinList(names) + ' line it doesn\'t cover');
+      }
+      if (!t.length) continue;
+      const over = !r.fromOversigned ? ' From is not oversigned, so a second From could be added unsigned.' : '';
+      out.push(Object.assign(say('caveat',
+        'DKIM d=' + r.d + (r.s ? ' s=' + r.s : '') + ' passed and aligns, but ' + joinList(t) + '. Those are signs of DKIM replay: a signed message resent unchanged by someone else.' + over + ' The headers can\'t prove a replay.',
+        'The digital signature from ' + r.d + ' is genuine, but ' + joinList(p) + '. Someone may have taken a real message from ' + r.d + ' and sent it to other people. The headers can\'t prove that.', r.src), { replay: true }));
+    }
+    return out;
   }
 
   // The signature check the reader starts with a button (dkimkey.js). It
