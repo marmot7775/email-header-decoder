@@ -143,6 +143,7 @@ CASES.push(
   ['signals: pass with a forged display name and a reply address elsewhere', rcv({ ar: 'dkim=pass header.d=notify.example header.s=n1; spf=pass smtp.mailfrom=alerts@notify.example; dmarc=pass header.from=notify.example', sigs: [['notify.example', 'n1']], from: '"security@bank.example" <alerts@notify.example>', extra: ['Reply-To: help@other.example'] })],
   ['signals: pass that Microsoft rated as spam', ms('spf=pass (sender IP is 198.51.100.44) smtp.mailfrom=shop.example; dkim=pass (signature was verified) header.d=shop.example; dmarc=pass action=none header.from=shop.example; compauth=pass reason=100', ['X-Forefront-Antispam-Report: CIP:198.51.100.44;CTRY:US;SFV:SPM;SCL:5;CAT:SPM'])],
   ['signals: pass with a filter result and nothing against it', ms('spf=pass (sender IP is 198.51.100.44) smtp.mailfrom=shop.example; dkim=pass (signature was verified) header.d=shop.example; dmarc=pass action=none header.from=shop.example; compauth=pass reason=100', ['X-Forefront-Antispam-Report: CIP:198.51.100.44;CTRY:US;SFV:NSPM;SCL:1;CAT:NONE'])],
+  ['signals: fail the receiver quarantined under the DMARC setting', rcv({ ar: 'dkim=pass header.d=mailer.example header.s=m1; spf=pass smtp.mailfrom=b@bounce.mailer.example; dmarc=fail (p=QUARANTINE sp=QUARANTINE dis=QUARANTINE) header.from=shop.example', sigs: [['mailer.example', 'm1']] })],
 );
 
 const KEY_CASES = [
@@ -274,7 +275,7 @@ function lines(f) {
   if (f.signals) {
     for (const [q, x] of [['Sender', f.signals.sender], ['Spam', f.signals.spam]]) {
       pair(q + ' signals', x.answer);
-      x.items.forEach((s, i) => pair(q + ' signal ' + (i + 1), s));
+      x.items.forEach((s, i) => pair(q + ' signal ' + (i + 1) + (s.technicalOnly ? ', in Technical details only' : ''), s));
     }
     if (f.signals.scope) pair('Signals, nothing fired', f.signals.scope);
   }
@@ -426,6 +427,8 @@ function render() {
   md += wholeDomain().map(([l, s]) => l + ': ' + s).join('\n\n') + '\n';
   md += '\n## Record check labels\n\n';
   md += Object.keys(HA.finding.REC_UI).map(k => k + ': ' + HA.finding.REC_UI[k]).join('\n\n') + '\n';
+  md += '\n## On a sample\n\n';
+  md += Object.keys(HA.finding.SAMPLE_UI).map(k => k + ': ' + HA.finding.SAMPLE_UI[k]).join('\n\n') + '\n';
   md += '\n## Filter code meanings\n\n';
   md += meanings().map(([code, t, p]) => code + '. Technical: ' + t + ' Plain: ' + p).join('\n\n') + '\n';
   return md;

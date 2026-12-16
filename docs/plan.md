@@ -335,6 +335,27 @@ is handed out only after that. Status as of 2026-12-14.
    in the box. Tests 358 to 361. Chromium at 1280 light and 375
    dark: copied with and without a comparison, and after Clear.
 
+16 Readability of the finding.                             DONE
+   Seven fixes from running the samples on the live page. The spam
+   question answers yes when the receiver quoted a quarantine for a
+   DMARC failure, Gmail's dis=quarantine or Microsoft's
+   action=quarantine, so it no longer says the headers can't tell
+   while What the DMARC setting did says spam; the Gmail limit goes
+   too in that case. A sample shows one line about both lookups
+   near the end of the finding (SAMPLE_UI) instead of two sections
+   that said only that. Why, What the DMARC setting did, and What
+   this means from here on now come before The checks, on the page
+   and in Copy report. The DMARC status item under the sender
+   question, and Microsoft SCL 5 or 6 beside SFV:SPM and SRV:BULK
+   beside CAT:BULK, are marked technicalOnly: Technical details
+   keeps them, the plain list and the report leave them out. The
+   forward sample is named Unproven forward, since the receiver did
+   not vouch for it; the trust rule is unchanged. Tile domains break
+   after a dot on a phone. The line under the paste box is a link to
+   How to copy the headers. docs/sentences.md gains one case and
+   marks the items shown in Technical details only. Tests 361 to
+   369.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -771,3 +792,13 @@ Decisions
             flagged only under a Latin top level label, so a name
             under .рф or .ελ is left alone. The headline stays
             Passed: the sender question under it carries the flag.
+2026-12-16  Readability, settled without being asked. The spam
+            answer counts Microsoft action=quarantine as well as
+            dis=quarantine, since the same contradiction arose there.
+            dis=reject is left alone: a refused message has no copy
+            to paste. The sender item for two From fields stays in
+            the plain list, since it adds that this is a common
+            trick. The forward sample was renamed rather than given
+            a new headline, because a headline that called it a
+            forward would assert what the receiver did not vouch
+            for.

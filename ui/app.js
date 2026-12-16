@@ -113,25 +113,33 @@
     } else out.push({ k: 'Delivery', q: 'How long did it take?', state: 'unknown', v: 'Unknown', d: hopWord(ch.count), jump: 'path' });
     return out;
   }
+  // A phone tile is narrow: let a domain break after a dot, never mid word.
+  const breakable = (x) => esc(x).replace(/\./g, '.<wbr>');
   function tileHtml(t) {
     return '<button type="button" class="tile ' + t.state + '" data-jump="' + t.jump + '"><span class="tk">' + t.k + '</span><span class="tq">' + esc(t.q) + '</span>' +
-      '<span class="tv"><span class="sym" aria-hidden="true">' + (STATES[t.state] || STATES.unknown)[0] + '</span>' + esc(t.v) + '</span>' + (t.d ? '<span class="td">' + esc(t.d) + '</span>' : '') + '</button>';
+      '<span class="tv"><span class="sym" aria-hidden="true">' + (STATES[t.state] || STATES.unknown)[0] + '</span>' + esc(t.v) + '</span>' + (t.d ? '<span class="td">' + breakable(t.d) + '</span>' : '') + '</button>';
   }
 
   // Two questions under the headline, answered from the result: is the
   // sender who it appears to be, and did the receiving system treat it as
   // spam. Each signal is listed with its reason. Words come from finding.js.
   const SIGNAL_UI = HA.finding.SIGNAL_UI;
+  // An item marked technicalOnly repeats the headline or another item in
+  // plain words. It stays in Technical details only.
+  function plainItems(x) {
+    return x.items.filter(i => !i.technicalOnly);
+  }
   function signalsHtml(sg) {
     if (!sg) return '';
     const row = (q, x) => '<div class="sig ' + x.state + '"><p class="sig-q">' + esc(q) + '</p><p class="sig-a"><span class="sym" aria-hidden="true">' + (STATES[x.state] || STATES.unknown)[0] + '</span>' + esc(x.answer.plain) + '</p>' +
-      (x.items.length ? '<ul class="sig-items">' + x.items.map(i => '<li>' + esc(i.plain) + '</li>').join('') + '</ul>' : '') + '</div>';
+      (plainItems(x).length ? '<ul class="sig-items">' + plainItems(x).map(i => '<li>' + esc(i.plain) + '</li>').join('') + '</ul>' : '') + '</div>';
     return '<div class="signals">' + row(SIGNAL_UI.sender, sg.sender) + row(SIGNAL_UI.spam, sg.spam) + '</div>' + (sg.scope ? '<p class="fpara sig-scope">' + esc(sg.scope.plain) + '</p>' : '');
   }
 
-  // The finding, top down: what happened, what to do, the four checks, why,
-  // and what the DMARC setting did. Each part sits under a label that says
-  // what it is. The evidence and the limits fold away under it.
+  // The finding, top down: what happened, what to do, why, what the DMARC
+  // setting did, what it means from here on, then the four checks and the
+  // two lookups. Each part sits under a label that says what it is. The
+  // evidence and the limits fold away under it.
   function renderFinding() {
     const f = R.finding;
     const para = (s) => s ? '<p class="fpara">' + esc(s.plain) + '</p>' : '';
@@ -142,12 +150,12 @@
     h += signalsHtml(f.signals);
     if (f.fixes.length) h += '<h3>What to do</h3><ol class="steps">' + f.fixes.map(x => '<li><span class="txt">' + esc(x.plain) + '</span></li>').join('') + '</ol>';
     else if (f.state === 'pass') h += '<h3>What to do</h3><p class="fpara">Nothing to fix.</p>';
-    h += '<h3>The checks</h3><div class="tiles">' + tiles().map(tileHtml).join('') + '</div>';
-    h += keyCheckHtml();
-    h += recordCheckHtml();
     if (f.cause) h += '<h3>Why</h3>' + para(f.cause);
     if (f.consequence) h += '<h3>What the DMARC setting did</h3>' + para(f.consequence);
     if (f.delivery) h += '<h3>What this means from here on</h3>' + para(f.delivery);
+    h += '<h3>The checks</h3><div class="tiles">' + tiles().map(tileHtml).join('') + '</div>';
+    h += keyCheckHtml();
+    h += recordCheckHtml();
     // From one message to the whole domain. Never for a built-in sample,
     // whose domains are made up.
     if (f.next && !sample) {
@@ -156,6 +164,8 @@
         '<li><a href="' + esc(f.next.audit) + '" target="_blank" rel="noopener">' + esc(NU.audit) + ' <span class="mono">' + esc(f.next.domain) + '</span> ' + esc(NU.auditAt) + '</a></li>' +
         '<li><a href="' + esc(f.next.map) + '" target="_blank" rel="noopener">' + esc(NU.map) + ' <span class="mono">' + esc(f.next.domain) + '</span></a></li></ul>';
     }
+    // A sample runs neither lookup: one line here, not two empty sections.
+    if (sample && (hasKeyCheck() || hasRecordCheck())) h += '<p class="fpara note-line">' + esc(HA.finding.SAMPLE_UI.checks) + '</p>';
     // The same finding in the protocol's terms, with the lines it came from.
     const tp = (s) => s ? '<p class="fpara">' + esc(s.technical) + srcBtn(s.src) + '</p>' : '';
     h += '<details class="more" id="finding-more"><summary>Technical details</summary>';
@@ -177,12 +187,13 @@
   // text it was run on, and no longer.
   let recBusy = false, lastRec = null;
   const analyzeNow = (text) => HA.analyze(text, lastCheck || lastRec ? { keyCheck: lastCheck ? lastCheck.check : undefined, recordCheck: lastRec ? lastRec.check : undefined } : undefined);
+  const hasKeyCheck = () => R.auth.signatures.length > 0 || R.auth.arc.present;
+  const hasRecordCheck = () => R.alignment.from.defined || (R.auth.spf && !R.auth.spf.absent);
   function keyCheckHtml() {
     const hasArc = R.auth.arc.present;
-    if (!R.auth.signatures.length && !hasArc) return '';
+    if (!hasKeyCheck() || sample) return '';
     const kc = R.finding.keyCheck;
     let h = '<h3 id="h-keycheck">The signature</h3>';
-    if (sample) return h + '<p class="fpara">' + esc(KEY_UI.sample) + '</p>';
     if (kc) {
       h += '<p class="fpara">' + esc(kc.intro.plain) + '</p>';
       for (const x of kc.results) {
@@ -248,10 +259,9 @@
   // Every word comes from finding.js.
   const REC_UI = HA.finding.REC_UI;
   function recordCheckHtml() {
-    if (!R.alignment.from.defined && (!R.auth.spf || R.auth.spf.absent)) return '';
+    if (!hasRecordCheck() || sample) return '';
     const rc = R.finding.recordCheck;
     let h = '<h3 id="h-reccheck">The DNS settings today</h3>';
-    if (sample) return h + '<p class="fpara">' + esc(REC_UI.sample) + '</p>';
     if (rc) {
       h += '<p class="fpara">' + esc(rc.intro.plain) + '</p>';
       for (const x of rc.results) {
@@ -303,10 +313,13 @@
     if (m.date) L.push('Date: ' + m.date.text);
     L.push('', STATUS_WORD[f.status] + ': ' + f.headline.plain);
     if (f.headline.technical !== f.headline.plain) L.push('Technical: ' + f.headline.technical);
-    if (f.signals) for (const [q, x] of [[SIGNAL_UI.sender, f.signals.sender], [SIGNAL_UI.spam, f.signals.spam]]) { L.push('', q + ' ' + x.answer.plain); x.items.forEach(i => L.push('- ' + i.plain)); }
+    if (f.signals) for (const [q, x] of [[SIGNAL_UI.sender, f.signals.sender], [SIGNAL_UI.spam, f.signals.spam]]) { L.push('', q + ' ' + x.answer.plain); plainItems(x).forEach(i => L.push('- ' + i.plain)); }
     if (f.signals && f.signals.scope) L.push('', f.signals.scope.plain);
     if (f.fixes.length) { L.push('', 'What to do:'); f.fixes.forEach(x => L.push('- ' + x.plain)); }
     else if (f.state === 'pass') L.push('', 'What to do: Nothing to fix.');
+    if (f.cause) L.push('', 'Why: ' + f.cause.plain);
+    if (f.consequence) L.push('', 'What the DMARC setting did: ' + f.consequence.plain);
+    if (f.delivery) L.push('', 'What this means from here on: ' + f.delivery.plain);
     L.push('', 'The checks:');
     for (const t of tiles()) L.push(t.k + ': ' + t.v + (t.d ? ' (' + t.d + ')' : ''));
     if (f.keyCheck) {
@@ -334,9 +347,6 @@
         L.push('Technical: ' + x.line.technical);
       }
     }
-    if (f.cause) L.push('', 'Why: ' + f.cause.plain);
-    if (f.consequence) L.push('', 'What the DMARC setting did: ' + f.consequence.plain);
-    if (f.delivery) L.push('', 'What this means from here on: ' + f.delivery.plain);
     if (f.limits.length) { L.push('', 'What these headers cannot show:'); f.limits.forEach(x => L.push('- ' + x[voice])); }
     // The comparison on the page goes with the report; compare.js writes it.
     if (other) { const cl = HA.compare.lines(HA.compare.of(R, other.R)); if (cl.length) L.push('', ...cl); }

@@ -47,7 +47,7 @@ function report(text, hide, second) {
   const cap = (x) => x ? x.charAt(0).toUpperCase() + x.slice(1) : '';
   void R; void other; void vis; void fmtDur; void band; void STATUS_WORD; void SIGNAL_UI; void KEY_UI; void voice; void RANK; void cap;
   // eval is intended: it runs functions cut from this repository's own app.js
-  return eval(cut('tiles') + cut('reportText') + 'reportText(hide)');
+  return eval(cut('tiles') + cut('plainItems') + cut('reportText') + 'reportText(hide)');
 }
 const message = (from) => [
   'Return-Path: <SECRETrp+SECRETverp=rcpt.example@bounce.mailer.example>',

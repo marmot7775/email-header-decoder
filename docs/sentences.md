@@ -250,9 +250,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -300,9 +300,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -346,9 +346,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -392,9 +392,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -434,9 +434,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -476,9 +476,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -518,9 +518,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -560,9 +560,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -602,9 +602,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -638,9 +638,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -684,9 +684,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -728,9 +728,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -774,9 +774,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -824,9 +824,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -874,9 +874,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -918,9 +918,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -968,9 +968,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1018,9 +1018,9 @@ Sender signals, plain: There's a reason to look twice.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
+Sender signal 1, in Technical details only, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
 
-Sender signal 1, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
+Sender signal 1, in Technical details only, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1068,9 +1068,9 @@ Sender signals, plain: There's a reason to look twice.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
+Sender signal 1, in Technical details only, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
 
-Sender signal 1, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
+Sender signal 1, in Technical details only, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1114,9 +1114,9 @@ Sender signals, plain: There's a reason to look twice.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
+Sender signal 1, in Technical details only, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
 
-Sender signal 1, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
+Sender signal 1, in Technical details only, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1158,9 +1158,9 @@ Sender signals, plain: There's a reason to look twice.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: The sender check (DMARC) couldn't run for shop.example, so the headers can't prove who sent this.
+Sender signal 1, in Technical details only, plain: The sender check (DMARC) couldn't run for shop.example, so the headers can't prove who sent this.
 
-Sender signal 1, technical: DMARC could not be evaluated for shop.example, so the result says nothing about the author domain.
+Sender signal 1, in Technical details only, technical: DMARC could not be evaluated for shop.example, so the result says nothing about the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1204,9 +1204,9 @@ Sender signals, plain: There's a reason to look twice.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: The sender check (DMARC) couldn't run for shop.example, so the headers can't prove who sent this.
+Sender signal 1, in Technical details only, plain: The sender check (DMARC) couldn't run for shop.example, so the headers can't prove who sent this.
 
-Sender signal 1, technical: DMARC could not be evaluated for shop.example, so the result says nothing about the author domain.
+Sender signal 1, in Technical details only, technical: DMARC could not be evaluated for shop.example, so the result says nothing about the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1344,9 +1344,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1394,9 +1394,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1548,9 +1548,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: Two signals say the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Sender signal 2, plain: One set of results in the headers claims the message passed, but the receiving system didn't write it, so it's ignored.
 
@@ -1754,9 +1754,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1804,13 +1804,13 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
-Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+Spam signals, plain: Yes. Microsoft put this message in junk or quarantine because of the sender's DMARC setting.
 
-Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+Spam signals, technical: Microsoft 365 recorded action=quarantine: it applied the DMARC policy of quarantine to this message, which sent it to junk or quarantine.
 
 ## Microsoft action none
 
@@ -1854,9 +1854,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1896,9 +1896,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -1988,9 +1988,9 @@ Sender signals, plain: There's a reason to look twice.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
+Sender signal 1, in Technical details only, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
 
-Sender signal 1, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
+Sender signal 1, in Technical details only, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2038,9 +2038,9 @@ Sender signals, plain: There's a reason to look twice.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
+Sender signal 1, in Technical details only, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
 
-Sender signal 1, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
+Sender signal 1, in Technical details only, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2080,9 +2080,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2122,9 +2122,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2164,13 +2164,13 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
-Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+Spam signals, plain: Yes. Microsoft put this message in junk or quarantine because of the sender's DMARC setting.
 
-Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+Spam signals, technical: Microsoft 365 recorded action=quarantine: it applied the DMARC policy of quarantine to this message, which sent it to junk or quarantine.
 
 ## compauth 7xx, history pass
 
@@ -2206,9 +2206,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2248,13 +2248,13 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
-Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+Spam signals, plain: Yes. Microsoft put this message in junk or quarantine because of the sender's DMARC setting.
 
-Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+Spam signals, technical: Microsoft 365 recorded action=quarantine: it applied the DMARC policy of quarantine to this message, which sent it to junk or quarantine.
 
 ## compauth 9xx, complex routing
 
@@ -2290,9 +2290,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2440,9 +2440,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2538,9 +2538,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -2586,9 +2586,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: Two signals say the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from sh<U+200B>op.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from sh<U+200B>op.example.
 
-Sender signal 1, technical: DMARC failed for the From domain sh<U+200B>op.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain sh<U+200B>op.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Sender signal 2, plain: The sender's address holds a hidden character, so it isn't shop.example even though it looks like it. No real address can be spelled that way, so this message is forged.
 
@@ -2842,9 +2842,9 @@ Spam signal 2, plain: Microsoft 365: Microsoft's spam filter decided this is spa
 
 Spam signal 2, technical: Microsoft 365, SFV SPM: Spam filtering marked it as spam.
 
-Spam signal 3, plain: Microsoft 365: Rated as spam.
+Spam signal 3, in Technical details only, plain: Microsoft 365: Rated as spam.
 
-Spam signal 3, technical: Microsoft 365, SCL 5: Spam confidence level 5: spam.
+Spam signal 3, in Technical details only, technical: Microsoft 365, SCL 5: Spam confidence level 5: spam.
 
 ## signals: pass with a filter result and nothing against it
 
@@ -2892,6 +2892,56 @@ Signals, nothing fired, plain: Nothing in the headers points to forgery or spam.
 
 Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
 
+## signals: fail the receiver quarantined under the DMARC setting
+
+Plain headline: This message failed the sender check (DMARC). It was signed by mailer.example and it came from a server that bounce.mailer.example allows. Neither of those is shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example failed because DKIM d=mailer.example s=m1 passed and SPF passed for the Return-Path domain bounce.mailer.example (RFC5321.MailFrom), but neither aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: The service sending this mail is using its own domain instead of shop.example, so the checks pass for the service but not for the sender.
+
+Cause, technical: The checks passed, but for mailer.example and bounce.mailer.example, domains that are not shop.example. That is what happens when the sending service's own domain signs and bounces the mail. DMARC counts a pass only on the From domain or, in relaxed mode, its organizational domain.
+
+Policy, plain: shop.example's DMARC setting asks providers to send fake mail to spam. The recipient's email provider sent this message to spam.
+
+Policy, technical: shop.example publishes p=quarantine, which asks for failing mail to go to spam, and mx.receiver.example sent this message to spam (dis=QUARANTINE).
+
+Delivery, plain: shop.example's DMARC setting asks mail providers to send mail that fails this way to spam. Expect that for every message with this problem, at the ones that follow it.
+
+Delivery, technical: The DMARC record of shop.example carries p=quarantine, which asks receivers to treat mail that fails DMARC as suspicious (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request.
+
+Detail 1, plain: The message was signed, but by mailer.example, not by the sender's own domain.
+
+Detail 1, technical: DKIM passed for d=mailer.example s=m1, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Detail 2, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for bounce.mailer.example, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: In the settings of the service that sends this mail, turn on domain authentication for shop.example. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of mailer.example.
+
+Fix 1, technical: At the sending service, set up domain authentication for shop.example so the DKIM signature carries d=shop.example or a subdomain of it, instead of d=mailer.example.
+
+Fix 2, plain: Once the signature is fixed, you can also give the service that sends this mail a custom return address on shop.example. Services call it a custom return path or sending domain. It's optional.
+
+Fix 2, technical: Second, after DKIM: set a custom Return-Path (bounce) domain under shop.example at the sending service so SPF aligns too.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: Yes. The recipient's email provider put this message in spam because of the sender's DMARC setting.
+
+Spam signals, technical: mx.receiver.example recorded dis=QUARANTINE: it applied the DMARC policy of quarantine to this message, which sent it to spam.
+
 ## signature check: no key found
 
 Plain headline: This message failed the sender check (DMARC). The signature didn't check out and it came from a server that bounce.mailer.example allows. Nothing that checked out matches shop.example, the domain in the From address.
@@ -2938,9 +2988,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3022,9 +3072,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3106,9 +3156,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3190,9 +3240,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3274,9 +3324,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3350,9 +3400,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3534,9 +3584,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3602,9 +3652,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3678,9 +3728,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3738,9 +3788,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3806,9 +3856,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3890,9 +3940,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -3970,9 +4020,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -4042,9 +4092,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
 
-Sender signal 1, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
 
@@ -4498,9 +4548,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
 
-Sender signal 1, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
 
@@ -4650,9 +4700,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
 
-Sender signal 1, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
 
@@ -4726,9 +4776,9 @@ Sender signals, plain: Maybe not. Treat this message with care.
 
 Sender signals, technical: One signal says the author may not be who the From line shows.
 
-Sender signal 1, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from author.example.
 
-Sender signal 1, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain author.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
 
 Spam signals, plain: These headers can't say. Gmail doesn't record in the headers whether it put a message in spam.
 
@@ -6778,8 +6828,6 @@ arc: The forwarding record
 
 busy: Checking the signature.
 
-sample: This check runs on your own messages, not on the samples.
-
 arrived: When the message arrived
 
 today: Checked today
@@ -6864,8 +6912,6 @@ under: This looks up the DMARC setting and the list of approved servers (SPF) as
 
 busy: Looking up the DNS settings.
 
-sample: This lookup runs on your own messages, not on the samples.
-
 arrived: When the message arrived
 
 today: Looked up today
@@ -6875,6 +6921,10 @@ who: Who fixes it
 dmarc: The DMARC setting
 
 spf: The list of approved servers (SPF)
+
+## On a sample
+
+checks: The signature check and the DNS settings lookup run on your own messages, not on the samples.
 
 ## Filter code meanings
 

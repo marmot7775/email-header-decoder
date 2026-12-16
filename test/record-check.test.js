@@ -297,7 +297,7 @@ test('page: the record lookup runs only from its button, never for a sample, and
   assert.match(fn, /HA\.dnsrecords\.checkAll\(/);
   assert.equal(app.split('runRecordCheck()').length - 1, 2, 'defined once, called once');
   assert.match(app, /if \(e\.target\.closest\('#rec-check'\)\) \{ runRecordCheck\(\); return; \}/);
-  assert.match(app, /if \(sample\) return h \+ '<p class="fpara">' \+ esc\(REC_UI\.sample\)/);
+  assert.match(app, /if \(!hasRecordCheck\(\) \|\| sample\) return '';/);
   assert.match(app, /send\(\{ tool: 'header-decoder', status: \(R\.finding && R\.finding\.status\) \|\| 'unknown', sample: !!sample, ref: referrerHost\(\) \}\);/);
   // Analysis alone never looks anything up
   const real = globalThis.fetch;
