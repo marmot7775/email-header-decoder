@@ -175,6 +175,12 @@ src/dnsrecords.js  The record check. walkNames and walk follow RFC
                  BigInt. checkAll(R, fetch, opts) takes an analysis
                  result and returns { dmarc, orgs, spf, queries }.
                  lookup() in dkimkey.js takes the record type.
+                 auth.replay (auth.js replayOf): DKIM replay facts
+                 per passing, aligned signature: age at arrival, To
+                 and Cc signed, fields present more often than h=
+                 lists, From oversigned. finding.js replayFlags words
+                 them as sender flags. parse.srsOf decodes an SRS0
+                 or SRS1 Return-Path into message.returnPath.srs.
 src/bounce.js    Returned messages. read(parsed, fields, message)
                  takes the text parse.js found outside the header
                  block and returns null for ordinary mail, or

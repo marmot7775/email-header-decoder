@@ -54,7 +54,13 @@
     let returnPath = null;
     if (rpF) {
       const a = P.parseAddresses(rpF.value)[0] || { address: '', domain: '', empty: true };
-      returnPath = { address: a.address, domain: a.domain, empty: !!a.empty, src: [rpF.index] };
+      returnPath = { address: a.address, domain: a.domain, empty: !!a.empty, src: [rpF.index], srs: P.srsOf(a.address) };
+      const srs = returnPath.srs;
+      if (srs) {
+        const orig = srs.local + '@' + srs.domain, via = srs.first ? srs.first + ', then ' + srs.forwarder : srs.forwarder;
+        notes.push(say('unknown', 'The Return-Path is an ' + srs.kind + ' address (Sender Rewriting Scheme). ' + via + ' rewrote it when forwarding, and the original reverse path was ' + orig + '. SPF therefore checked ' + srs.forwarder + ', not ' + srs.domain + '. A sender can write an SRS address too, so only the receiver\'s own record makes this a forward.',
+          'The hidden return address (Return-Path) shows the message was passed on by ' + via + '. The original sender was at ' + srs.domain + '. That\'s why the list of servers allowed to send (SPF) was checked for ' + srs.forwarder + '. Anyone can write an address like this, so it isn\'t proof of a forward.', [rpF.index]));
+      }
     }
     let date = null;
     if (dateF) { const d = P.parseDate(dateF.value); date = { text: dateF.value, time: d.time, tzKnown: d.tzKnown, src: [dateF.index] }; }

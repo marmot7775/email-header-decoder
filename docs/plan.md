@@ -373,6 +373,16 @@ is handed out only after that. Status as of 2026-12-14.
    domain of the returned copy. New sample: Bounce notice. Sources in
    docs/sentences.md. Tests 370 to 380.
 
+18 DKIM replay signs and SRS return paths.                 DONE
+   auth.replay lists, for each DKIM signature that passed and aligns,
+   its age at arrival, whether To and Cc are in h=, which of From,
+   Subject, To, Cc, Date, Reply-To, Sender and Message-ID appear more
+   often than h= lists them, and whether From is oversigned.
+   finding.js turns those into one caveat per signature under the
+   sender question when a sign counts. parse.srsOf decodes SRS0 and
+   SRS1 return paths; the Message card shows Forwarded for, and a
+   note says why SPF checked the forwarder. Tests 381 to 390.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -833,3 +843,15 @@ Decisions
             note is unchanged: no field says a bounce was read, and
             nothing from the notice is sent. One refusal shows without
             the summary line, which only counts several.
+2026-12-16  Replay signs and SRS, settled without being asked (Neil:
+            do everything that needs no real data). Three signs
+            count: a signature more than a day old at arrival, To or
+            Cc missing from h=, and a signed field present more often
+            than h= lists it. A From that is not oversigned counts
+            only beside one of those, since many honest signers do
+            not oversign. A signature past five days says it is older
+            than mail servers retry (RFC 5321 4.5.4.1). None of this
+            changes the status or the headline, the same as other
+            sender flags. An SRS return path is never a forward on
+            its own: a sender can write one, so the receiver's word
+            still decides.

@@ -61,6 +61,7 @@ const MS_NO_DKIM = 'dkim=none (message not signed) header.d=none';
 // Case name, headers. Names are stable: the test and the doc key on them.
 const CASES = [
   ['pass by DKIM', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; ' + ESP_SPF + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example', sigs: [['shop.example', 's1']] })],
+  ['pass with signs of DKIM replay', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; ' + ESP_SPF + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example', above: ['DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=shop.example; s=s1; t=' + (Date.parse(DATE) / 1000 - 9 * 86400) + '; h=from:subject:date; bh=SyntheticBh=; b=s1SyntheticValue'] })],
   ['pass by SPF', rcv({ ar: 'spf=pass smtp.mailfrom=orders@shop.example; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example' })],
   ['pass by both', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; spf=pass smtp.mailfrom=orders@shop.example; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=shop.example', sigs: [['shop.example', 's1']] })],
   ['pass reported with nothing aligned', rcv({ ar: ESP_SPF + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example' })],
