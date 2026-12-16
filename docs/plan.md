@@ -356,6 +356,23 @@ is handed out only after that. Status as of 2026-12-14.
    marks the items shown in Technical details only. Tests 361 to
    369.
 
+17 Returned messages.                                      DONE
+   src/bounce.js reads a bounce: a delivery status notification
+   (RFC 3464), an Exchange Online nondelivery report, or a refusal
+   pasted on its own. Each refusal gets what the server said, what it
+   means, temporary or permanent, who fixes it, and what to do, above
+   the finding in a card of its own. 90 rules, first match wins:
+   Gmail's, Microsoft's and Yahoo's own lists, then words the reply
+   carries, then the IANA registry by code. Each rule holds a sample
+   reply, and a test decodes every sample to its own rule. The same
+   refusal reported in the readable part and the status part is one
+   item. parse.js keeps the text outside the header block
+   (outside.lead, outside.body), so bounce.js never re-reads the
+   paste. A notice whose refusal is about authentication, reputation
+   or the sending host links to the audit and sender map of the From
+   domain of the returned copy. New sample: Bounce notice. Sources in
+   docs/sentences.md. Tests 370 to 380.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -802,3 +819,17 @@ Decisions
             a new headline, because a headline that called it a
             forward would assert what the receiver did not vouch
             for.
+2026-12-16  Returned messages, settled without being asked (Neil said
+            go to the bounce decoder). It reads only text the paste
+            holds and looks nothing up. A reply no rule covers shows
+            as written with no meaning, the same rule as unknown
+            filter codes. A code mentioned in the body of ordinary
+            mail is not a bounce: outside a notice, the reply has to
+            sit in a status part or ahead of the headers, and a test
+            runs every other fixture to prove none reads as one. When
+            the header block is the notice's own, the page says the
+            finding below describes the notice, since a message
+            refused in the SMTP session reached no mailbox. The usage
+            note is unchanged: no field says a bounce was read, and
+            nothing from the notice is sent. One refusal shows without
+            the summary line, which only counts several.

@@ -318,6 +318,9 @@ button { font: inherit; cursor: pointer; }
   .cmp td { border-top: 0; padding-top: 0; }
   .cmp td::before { content: attr(data-l) ": "; color: var(--muted); }
 }
+.bounce .bitem { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.bounce .bitem:first-of-type { border-top: 0; padding-top: 0; }
+.bounce .said { margin: 8px 0 0; padding: 10px 12px; background: var(--code-bg, var(--raised)); border-radius: 6px; font-family: var(--font-mono); font-size: var(--font-sm); overflow-wrap: anywhere; white-space: pre-wrap; max-width: 72ch; }
 .next-links { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; max-width: 68ch; overflow-wrap: anywhere; }
 .next-links a { display: inline-block; padding: 10px 0; min-height: 44px; }
 .kc-go .note-line { margin-top: 8px; }
@@ -576,6 +579,7 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
         <button class="link-btn" type="button" data-sample="exchange">Exchange Online</button>
         <button class="link-btn" type="button" data-sample="arc">ARC chain</button>
         <button class="link-btn" type="button" data-sample="twodkim">Two DKIM</button>
+        <button class="link-btn" type="button" data-sample="bounce">Bounce notice</button>
       </span>
     </div>
     <p class="hint"><a href="#h-how">How to copy the headers from your mail program</a></p>
@@ -589,6 +593,7 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
         <button class="btn small" type="button" id="copy-hidden" title="Leaves out the subject and hides the part of each address before the @">Copy without addresses</button>
       </span>
     </div>
+    <section class="card finding bounce" id="bounce" aria-labelledby="h-bounce" hidden></section>
     <section class="card finding" id="finding" aria-labelledby="h-finding"></section>
     <details class="analysis" id="compare">
       <summary>Compare with another message <span class="count">one that passed beside one that failed</span></summary>
@@ -646,6 +651,7 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
       <details><summary>Why are there two DMARC results?</summary><p>The receiving server writes its DMARC result into the Authentication-Results header. This page also works the result out from the SPF and DKIM results and the domains involved. When the two differ, the page names the reason, such as a rule of the receiver's own that overrode the result.</p></details>
       <details><summary>Does it verify DKIM signatures or look up DNS?</summary><p>Only when you select the signature check or the DNS settings lookup. The receiving server checked the signature at delivery, and its result decided where the message went, so the finding reads that result first. The signature check then looks up the sender's published DKIM key and verifies the signature again in your browser. It can tell a missing or wrong key from a message that changed after signing. It shows what is true today, which can differ from what the receiver saw. The DNS settings lookup reads the DMARC setting and the list of approved servers (SPF) the same way, as they stand today.</p></details>
       <details><summary>Why does the signature check ask for the message file?</summary><p>A signature covers the message byte for byte. Copying text out of a mail program can change spaces and line breaks, and that alone breaks a signature. So a failure from pasted text is reported as could not confirm. Save the message as an .eml file and drop it on the box, and the page checks the file's own bytes.</p></details>
+      <details><summary>Can it read a bounce message?</summary><p>Yes. Paste the whole notice, open the message file, or paste only the server's reply, such as a line that starts with 550. Each refusal gets what the server said, whether it is temporary or permanent, who can fix it, and what to do. The readings come from the IANA list of status codes and the error lists Gmail, Microsoft, and Yahoo publish. A reply none of them covers is shown as the server wrote it, with no meaning added.</p></details>
       <details><summary>What does aligned mean?</summary><p>DMARC passes only when SPF or DKIM passes for a domain that matches the domain in the From address. A pass for some other domain, such as a mailing platform's own, isn't aligned, and it doesn't count toward DMARC.</p></details>
     </div>
   </section>

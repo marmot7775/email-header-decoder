@@ -122,6 +122,15 @@
     return String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
   }
 
+  // The text outside the header block: what came before it and what
+  // follows it. bounce.js reads a returned message's notice from here, so
+  // it never re-reads the raw paste. Capped, since a body can be large.
+  const OUTSIDE_LINES = 6000;
+  function outsideOf(lines, block) {
+    if (!block) return { lead: lines.slice(0, OUTSIDE_LINES), body: [] };
+    return { lead: lines.slice(Math.max(0, block.start - OUTSIDE_LINES), block.start), body: lines.slice(block.end, block.end + OUTSIDE_LINES) };
+  }
+
   function parseHeaders(text) {
     const noise = stripPasteNoise(normalizeText(text).split('\n'));
     const lines = noise.lines;
@@ -130,7 +139,7 @@
     if (noise.stripped) notes.push(sentence('caveat', 'The paste carried soft hyphens or zero width characters inside field names, as a rich text copy does, so they were removed everywhere before reading.', 'The copy carried invisible formatting characters, so they were removed before reading.', []));
     if (!block) {
       notes.push(sentence('unknown', 'No header block found: no line in the paste has the form Name: value with a field real mail carries.', 'This looks like the text of an email, not its headers. Copy the message source instead. The box below the paste area says where to find it.', []));
-      return { fields: [], notes, block: null, format: 'none', bodyPresent: false, blockFound: false, repairedLines: 0 };
+      return { fields: [], notes, block: null, format: 'none', bodyPresent: false, blockFound: false, repairedLines: 0, outside: outsideOf(lines, null) };
     }
     const fields = [];
     let current = null, repaired = 0;
@@ -195,7 +204,7 @@
     });
     if (copies > 1) notes.unshift(sentence('caveat', 'The header block appears ' + (copies === 2 ? 'twice' : copies + ' times') + ' in the paste. One copy was read.', 'The headers were pasted ' + (copies === 2 ? 'twice' : copies + ' times') + '. Only one copy was read.', []));
     const bodyPresent = block.end < lines.length && lines.slice(block.end + 1).some(l => l.trim() !== '');
-    return { fields: out, notes, block: [block.start, block.end - 1], bodyStart: block.end < lines.length ? block.end + 1 : -1, format: detectFormat(lines, block, bodyPresent), bodyPresent, blockFound: out.length > 0, repairedLines: repaired };
+    return { fields: out, notes, block: [block.start, block.end - 1], bodyStart: block.end < lines.length ? block.end + 1 : -1, format: detectFormat(lines, block, bodyPresent), bodyPresent, blockFound: out.length > 0, repairedLines: repaired, outside: outsideOf(lines, block) };
   }
 
   // RFC 2047 encoded words: =?charset?B|Q?text?=

@@ -175,6 +175,17 @@ src/dnsrecords.js  The record check. walkNames and walk follow RFC
                  BigInt. checkAll(R, fetch, opts) takes an analysis
                  result and returns { dmarc, orgs, spf, queries }.
                  lookup() in dkimkey.js takes the record type.
+src/bounce.js    Returned messages. read(parsed, fields, message)
+                 takes the text parse.js found outside the header
+                 block and returns null for ordinary mail, or
+                 { headersOf, reporter, intro, scope, items, dropped,
+                 next }. dsnGroups reads RFC 3464 status parts,
+                 freeReplies the replies quoted in readable text,
+                 parseReply one reply with its continuation lines,
+                 and decode() a reply into its reading by RULES
+                 (first match wins), FAMILY (who fixes it and what to
+                 do), and the IANA registry. lines() is the Copy
+                 report text. No network.
 src/analyze.js   analyze(text, opts) returns one plain result object.
                  The page renders it; the tests assert on it.
                  opts.keyCheck is a signature check to state, and
@@ -244,10 +255,10 @@ the DMARC and SPF blocks), alignment (rows per identifier with
 aligned, strict, mode), auth (all A-R, primary, spf, dkim, dmarc,
 computed, arc, arcResult, compauth, unbackedDkim), chain (hops, totalSec,
 slowestIdx, clockSkew, originIp), decoded (filters, platform,
-list, notes), fields, flags (hidden-characters among them).
+list, notes), bounce (null, or a returned message read), fields,
+flags (hidden-characters and bounce among them).
 
 Parked for later releases
-Bounce and SMTP code decoding.
-Full public suffix list or an RFC 9989 tree walk via DNS. Link from a
-failing From domain to its dns-audit.com audit. Compare two messages
-side by side.
+Full public suffix list. (The RFC 9989 tree walk, the link to the
+dns-audit.com audit, comparing two messages, and bounce decoding
+have shipped; see docs/plan.md.)

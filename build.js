@@ -25,9 +25,9 @@ const USAGE_ORIGIN = 'https://dns-audit.com';
 // and a record type.
 const DOH_ORIGIN = 'https://cloudflare-dns.com';
 // Load order matters: each module reads the HA namespace the one before it filled.
-const SRC = ['parse.js', 'psl.js', 'received.js', 'auth.js', 'platform-catalog.js', 'providers.js', 'dkimverify.js', 'dkimkey.js', 'dnsrecords.js', 'finding.js', 'analyze.js', 'compare.js'];
+const SRC = ['parse.js', 'psl.js', 'received.js', 'auth.js', 'platform-catalog.js', 'providers.js', 'dkimverify.js', 'dkimkey.js', 'dnsrecords.js', 'finding.js', 'bounce.js', 'analyze.js', 'compare.js'];
 // Fixtures shown as samples on the page. Synthetic only; never real headers.
-const SAMPLES = { gmail: 'gmail-show-original.txt', esp: 'esp-unaligned.txt', forwarded: 'forwarded.txt', exchange: 'exchange-online-inbound.txt', arc: 'arc-forwarded-i2.txt', twodkim: 'two-dkim.txt' };
+const SAMPLES = { gmail: 'gmail-show-original.txt', esp: 'esp-unaligned.txt', forwarded: 'forwarded.txt', exchange: 'exchange-online-inbound.txt', arc: 'arc-forwarded-i2.txt', twodkim: 'two-dkim.txt', bounce: 'bounce-gmail-dmarc.txt' };
 // Runs in the head so a saved theme applies before first paint, as
 // dns-audit.com's static/theme.js does. ui/app.js saves the choice.
 const THEME_SCRIPT = "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}";

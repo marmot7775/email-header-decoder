@@ -118,8 +118,13 @@ answer. An Ed25519 failure can't be split into a changed message
 or a wrong key. No other DNS record is looked up: the DMARC and SPF
 records are not read.
 
-It doesn't yet decode bounces and SMTP codes. Shareable result
-links are left out on purpose, because they would need a server.
+Returned messages are read from the text you paste: a bounce
+notice, a nondelivery report, or the server's reply on its own. The
+reading comes from the IANA registry of status codes and the error
+lists Google, Microsoft, and Yahoo publish. A reply none of them
+covers is shown as the server wrote it, with no meaning attached.
+Shareable result links are left out on purpose, because they would
+need a server.
 
 ## Beta
 
