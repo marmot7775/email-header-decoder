@@ -551,6 +551,8 @@
     };
   }
 
+  // Every character a regular expression treats specially, escaped.
+  const reEsc = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // "550-5.7.26 first 550-5.7.26 second 550 5.7.26 third" as one reply.
   function parseReply(s) {
     const str = String(s || '').replace(/\s+/g, ' ').trim().replace(/^(smtp|x-[a-z0-9-]+)\s*;\s*/i, '').replace(/^['"(\[<#\s]+/, '');
@@ -560,7 +562,7 @@
     else if ((m = /^#?([245]\.\d{1,3}\.\d{1,3})(?![\d.])[ :-]*(.*)$/.exec(str))) { enh = m[1]; text = m[2]; }
     else return null;
     // Later lines of a multiline reply repeat the code; drop the repeats.
-    if (code) text = text.replace(new RegExp('(^|\\s)' + code + '[ -]+(?:' + (enh ? enh.replace(/\./g, '\\.') + '(?![\\d.])' : '(?=[A-Za-z<\\[])') + ')?\\s*', 'g'), '$1');
+    if (code) text = text.replace(new RegExp('(^|\\s)' + code + '[ -]+(?:' + (enh ? reEsc(enh) + '(?![\\d.])' : '(?=[A-Za-z<\\[])') + ')?\\s*', 'g'), '$1');
     return { code, enh, text: text.replace(/\s+/g, ' ').replace(/['")\]]+$/, '').trim().slice(0, 700) };
   }
 
