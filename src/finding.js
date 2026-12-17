@@ -705,13 +705,15 @@
   const REC_UI = {
     go: 'Look up the DNS settings',
     again: 'Look up again',
-    under: 'This looks up the DMARC setting and the list of approved servers (SPF) as they stand today.',
+    under: 'This looks up the DMARC setting, the list of approved servers (SPF), the brand logo setting (BIMI), and the sending server\'s name as they stand today.',
     busy: 'Looking up the DNS settings.',
     arrived: 'When the message arrived',
     today: 'Looked up today',
     who: 'Who fixes it',
     dmarc: 'The DMARC setting',
     spf: 'The list of approved servers (SPF)',
+    bimi: 'The brand logo setting (BIMI)',
+    ptr: 'The sending server\'s name (reverse DNS)',
   };
   // On a built-in sample neither lookup runs, so the finding carries one
   // line near its end in place of both sections.
@@ -884,13 +886,96 @@
     return { key: 'spf', title: REC_UI.spf, domain: sd, kind, state, word, recorded, line, who, notes, facts, src, known: !['no-answer', 'unknown'].includes(kind) };
   }
 
+  // BIMI as published today. The logo and the certificate are named, never
+  // fetched, so the page cannot say a logo shows.
+  function recBimi(ctx, check) {
+    const b = check.bimi;
+    if (!b) return null;
+    const fd = ctx.alignment.from.domain;
+    const src = ctx.alignment.from.src.concat(b.selSrc || []);
+    const owner = 'whoever manages the DNS for ' + b.domain;
+    const pol = check.dmarc && check.dmarc.policy ? check.dmarc.policy : '';
+    const enforced = pol === 'quarantine' || pol === 'reject';
+    const at = b.fallback ? ' Nothing is published at ' + b.first + ', so this is the record of ' + b.domain + '.' : '';
+    const atP = b.fallback ? ' It comes from ' + b.domain + ', since ' + fd + ' has none of its own.' : '';
+    const sel = b.fromField ? ' The message names the selector ' + b.selector + ' in BIMI-Selector.' : '';
+    const notes = [], facts = [['Name asked', b.name]];
+    if (b.record) facts.push(['Record', b.record]);
+    let state, word, kind = b.status, line, who = null;
+    if (b.status === 'failed') {
+      state = 'unknown'; word = 'No answer';
+      line = say('unknown', 'The query for ' + b.name + ' got no answer, so a BIMI record is not ruled out.', 'The lookup got no answer, so this page can\'t say whether a brand logo is set up.', src);
+    } else if (b.status === 'none') {
+      state = 'unknown'; word = 'Not set up';
+      line = say('unknown', 'No BIMI record is published at ' + b.name + (b.first ? ' or ' + b.first : '') + '.' + sel + ' BIMI is optional, and without it no mailbox shows a brand logo from DNS.', fd + ' has no brand logo setting (BIMI). It\'s optional. Without it, mailboxes that show logos won\'t show one for ' + fd + '.', src);
+    } else if (b.status === 'multiple') {
+      state = 'fail'; word = 'Written wrong';
+      line = say('fail', 'More than one BIMI record is published at ' + b.name + ', which receivers treat as no record.' + sel, fd + ' has more than one brand logo setting (BIMI), so mailboxes ignore them all.', src);
+      who = say('fail', upFirst(owner) + ' removes every BIMI record at ' + b.name + ' but one.', upFirst(owner) + ' fixes this, by deleting the extra settings so one is left.', src);
+    } else if (b.status === 'declined') {
+      state = 'unknown'; word = 'Turned off';
+      line = say('unknown', 'The BIMI record at ' + b.name + ' has empty l= and a=, which declines BIMI for the domain.' + at + sel, fd + ' has a brand logo setting (BIMI) that says not to show a logo.' + atP, src);
+    } else {
+      line = say(enforced ? 'pass' : 'caveat', 'A BIMI record is published at ' + b.name + (b.l ? ', with the logo at ' + b.l : ', with no logo l=') + (b.a ? ' and a mark certificate at ' + b.a : ' and no certificate a=') + '.' + at + sel + ' The logo and the certificate were not fetched.',
+        fd + ' has a brand logo setting (BIMI)' + (b.a ? ' with a certificate for the logo' : ' without a certificate') + '.' + atP + ' This page didn\'t open the logo or check the certificate.', src);
+      state = enforced ? 'pass' : 'caveat';
+      word = enforced ? 'Set up' : 'Set up, not in force';
+      if (b.l) facts.push(['Logo', b.l]);
+      if (b.a) facts.push(['Certificate', b.a]);
+      if (!enforced) {
+        notes.push(say('caveat', 'BIMI asks for DMARC at p=quarantine or p=reject, and ' + (pol ? 'the policy today is ' + pol : 'no DMARC policy was found today') + ', so receivers show no logo.', 'A brand logo needs the sender check (DMARC) set to send failures to spam or refuse them. ' + (pol ? 'Today it\'s set to watch only, so no logo shows.' : 'No DMARC setting was found, so no logo shows.'), src));
+        who = say('caveat', upFirst(owner) + ' moves the DMARC record to p=quarantine or p=reject once every legitimate sender passes.', upFirst(owner) + ' can fix this, by making the DMARC setting stricter once every service that sends for ' + fd + ' passes.', src);
+      }
+      if (!b.a) notes.push(say('caveat', 'Gmail and Apple Mail show a BIMI logo only with a mark certificate (VMC or CMC) named in a=.', 'Gmail and Apple Mail show a logo only when the setting lists a certificate for it.', src));
+    }
+    return { key: 'bimi', title: REC_UI.bimi, domain: b.domain, kind, state, word, recorded: say('unknown', 'Receivers record BIMI in their own fields, if at all, and these headers are not read for it.', 'The headers don\'t show whether a logo was shown when the message arrived.', []), line, who, notes, facts, src, known: b.status !== 'failed' };
+  }
+
+  // Reverse DNS for the address the receiver saw, and whether its name
+  // leads back to that address (forward confirmed).
+  function recPtr(ctx, check) {
+    const p = check.ptr;
+    if (!p || !ctx.chain) return null;
+    const hop = ctx.chain.hops[ctx.chain.trust.boundaryIdx] || {};
+    const src = ctx.chain.trust.src || [];
+    const rcv = plainReceiver(ctx.receiver), Rcv = upFirst(rcv);
+    const moved = !!(ctx.fw && ctx.fw.yes) || !!(ctx.list && ctx.list.take);
+    const recorded = hop.rdns
+      ? say('unknown', ctx.receiver + '\'s Received stamp names the client ' + hop.rdns + ' for ' + p.ip + ', usually the reverse name it found at delivery.', Rcv + ' wrote down the name ' + hop.rdns + ' for the server when the message arrived.', src)
+      : say('unknown', ctx.receiver + '\'s Received stamp names no reverse DNS name for ' + p.ip + '. Some receivers never write one.', Rcv + ' didn\'t write down a name for the server. Some mail systems never do.', src);
+    const names = p.names.map(x => x.name);
+    const facts = [['Name asked', p.name]];
+    if (names.length) facts.push(['Names', names.join(', ')]);
+    const notes = [];
+    if (moved) notes.push(say('unknown', 'This address is the last server before ' + ctx.receiver + ', which for a forward or a list is the forwarder, not the original sender.', 'The message was passed on, so this is the server that passed it on, not the one that first sent it.', src));
+    const sendRules = ' Google\'s sender guidelines ask for valid forward and reverse DNS on every sending address.';
+    const who = say('caveat', 'Whoever runs ' + p.ip + ' (the sending service or the hosting company) sets the PTR record and an A or AAAA record that matches it.', 'Whoever runs the sending server fixes this. That\'s usually the email service or the hosting company, not ' + (ctx.alignment.from.domain || 'the sender') + '.', src);
+    let state, word, line, kind = p.status;
+    if (p.status === 'failed') {
+      state = 'unknown'; word = 'No answer';
+      line = say('unknown', 'The PTR query for ' + p.ip + ' got no answer.', 'The lookup got no answer, so this page can\'t say what the server is called.', src);
+    } else if (p.status === 'none') {
+      state = 'caveat'; word = 'No name';
+      line = say('caveat', p.ip + ' has no PTR record today.' + sendRules, 'The server at ' + p.ip + ' has no name in DNS today (reverse DNS). Gmail asks every sending server to have one.', src);
+    } else if (p.confirmed) {
+      state = 'pass'; word = 'Matches';
+      const n = p.names.find(x => x.back).name;
+      line = say('pass', p.ip + ' has the PTR name ' + n + ', and ' + n + ' resolves back to ' + p.ip + ' (forward confirmed reverse DNS).', 'The server at ' + p.ip + ' is named ' + n + ', and that name leads back to it.', src);
+    } else {
+      state = 'caveat'; word = 'Doesn\'t match';
+      kind = 'unconfirmed';
+      line = say('caveat', p.ip + ' has the PTR name ' + joinList(names) + ', but ' + (names.length > 1 ? 'none resolves' : 'it does not resolve') + ' back to ' + p.ip + '.' + (p.incomplete ? ' One forward query got no answer.' : '') + sendRules, 'The server at ' + p.ip + ' is named ' + joinList(names) + ', but that name doesn\'t lead back to it. Gmail asks for a name that does.', src);
+    }
+    return { key: 'ptr', title: REC_UI.ptr, domain: p.ip, kind, state, word, recorded, line, who: state === 'caveat' && !moved ? who : null, notes, facts, src, known: p.status !== 'failed' && !p.incomplete };
+  }
+
   function recordCheckOf(ctx, check) {
-    if (!check || (!check.dmarc && !check.spf)) return null;
+    if (!check || (!check.dmarc && !check.spf && !check.bimi && !check.ptr)) return null;
     const rcv = plainReceiver(ctx.receiver);
     const intro = say('unknown',
       'Looked up ' + check.day + ' over DNS over HTTPS at cloudflare-dns.com. These are the records as they stand today. The results ' + ctx.receiver + ' recorded at delivery are a separate fact and are not changed by this lookup.',
       'Looked up today, ' + check.day + '. DNS settings can change, so they may differ from what ' + rcv + ' saw when the message arrived.', []);
-    const results = [recDmarc(ctx, check), recSpf(ctx, check)].filter(Boolean);
+    const results = [recDmarc(ctx, check), recSpf(ctx, check), recBimi(ctx, check), recPtr(ctx, check)].filter(Boolean);
     return results.length ? { at: check.at, day: check.day, intro, results } : null;
   }
 
@@ -1016,7 +1101,7 @@
     list.unproven = listClaim && !list.pre.length && !list.broken.some(k => k.relaxed);
     list.take = listClaim && !list.unproven;
     const kc = keyCheckOf({ auth, receiver, svc }, ctx.keyCheck);
-    const rc = recordCheckOf({ auth, alignment, receiver, svc, fw, list }, ctx.recordCheck);
+    const rc = recordCheckOf({ auth, alignment, receiver, svc, fw, list, chain }, ctx.recordCheck);
     // A signature the receiver failed, with a cause this check found.
     const kcCause = (i) => { const x = kc && kc.results.find(r => r.signature === i); return x && x.cause && x.received === 'fail' ? Object.assign({ day: kc.day }, x) : null; };
     const c = Object.assign({}, ctx, { receiver, svc, fw, dm, list, kcCause, rc, kc });

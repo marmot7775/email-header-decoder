@@ -12,7 +12,9 @@ The signature check, when the reader presses its button, sends a TXT
 query for each DKIM key name (selector._domainkey.domain) to
 cloudflare-dns.com over DNS over HTTPS. The record check, from its
 own button, asks the same host for the DMARC records of the tree
-walk and the SPF records an evaluation reads (TXT, A, AAAA, MX).
+walk and the SPF records an evaluation reads (TXT, A, AAAA, MX),
+the BIMI record, and reverse DNS for the origin IP (PTR, then A or
+AAAA to confirm it).
 Nothing is looked up on paste, on page load, or for a built-in
 sample.
 The same files run under Node for tests. This is the plan for the
@@ -157,11 +159,15 @@ src/finding.js   The finding, the one sentence result. Reads
                  place of the two lookups.
                  nextOf builds finding.next, the two links from the
                  From domain to its audit and its sender map.
-                 recordCheckOf turns a record check into two
-                 blocks, DMARC and SPF, each with what the receiver
+                 recordCheckOf turns a record check into up to
+                 four blocks, DMARC, SPF, BIMI, and reverse DNS, each with what the receiver
                  recorded, what the lookup found today, who fixes
                  it, notes, and facts. REC_UI holds its words.
-src/dnsrecords.js  The record check. walkNames and walk follow RFC
+src/dnsrecords.js  The record check. bimiSelector and bimiCheck read
+                 BIMI at selector._bimi of the From domain, then its
+                 organizational domain. reverseName and ptrCheck do
+                 forward confirmed reverse DNS for the origin IP,
+                 skipped for a private address. walkNames and walk follow RFC
                  9989 4.10: the domain, then seven labels when it
                  has eight or more, then each parent, at most eight
                  names, stopping at a psd tag. walkRead gives the

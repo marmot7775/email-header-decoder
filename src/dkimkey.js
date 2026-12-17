@@ -32,7 +32,7 @@
   // Resolves to { status, records, cname, target, rcode }:
   // status is ok, nxdomain, nodata, servfail, timeout or error. cname lists
   // the names the answer passed through, and target is the last of them.
-  const TYPES = { TXT: 16, A: 1, AAAA: 28, MX: 15 };
+  const TYPES = { TXT: 16, A: 1, AAAA: 28, MX: 15, PTR: 12 };
   async function lookup(name, fetchFn, opts) {
     const timeoutMs = (opts && opts.timeoutMs) || TIMEOUT_MS;
     const type = opts && TYPES[opts.type] ? opts.type : 'TXT';

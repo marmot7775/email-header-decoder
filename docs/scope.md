@@ -22,6 +22,9 @@ cloudflare-dns.com when the reader presses its button, and sends
 only the name selector._domainkey.domain. The record check
 (2026-12-14) asks the same host for DMARC and SPF records when the
 reader presses its button, and sends DNS names and record types.
+Since 2026-12-16 it also asks for the BIMI record and the reverse
+DNS of the sending server's IP address, whose PTR name is the one
+query that carries an address.
 
 Where it lives
 headers.dns-audit.com, a static site on Cloudflare, with the same
@@ -107,7 +110,10 @@ First release
     why the record is an error: two records, a term that does not
     parse, more than 10 lookups, void lookups, an include with no
     record. Each result stands beside what the receiver recorded. A
-    macro or ptr term is not evaluated.
+    macro or ptr term is not evaluated. Since 2026-12-16 it also reads
+    BIMI (logo and certificate named, never fetched, and whether
+    DMARC is at quarantine or reject) and forward confirmed reverse
+    DNS for the sending server.
 17. (Added 2026-12-14.) Check the whole domain. Two links under
     the finding open the From domain's audit at dns-audit.com and
     its sender map at sendermap.dns-audit.com. Not for a sample, a

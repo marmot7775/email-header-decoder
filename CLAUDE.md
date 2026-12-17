@@ -49,7 +49,16 @@ of the domain SPF checked, with the TXT, A, AAAA and MX records its
 terms name (RFC 7208). A query holds a DNS name and a record type.
 The names come from domains in the headers and from the SPF records
 themselves. An SPF term with a macro is never turned into a name, so
-no address, local part, or client IP goes into a query.
+no address, local part, or client IP goes into a query that way.
+Since 2026-12-16 the same button also asks for the BIMI record at
+selector._bimi.<From domain>, then at its organizational domain
+(the selector from BIMI-Selector, else default; the logo and the
+certificate are never fetched), and for reverse DNS of the address
+the receiver saw: one PTR query for its in-addr.arpa or ip6.arpa
+name, then A or AAAA for at most three of the names it returns.
+That PTR name is the one query that carries an IP address, the
+sending server's, never the reader's or a private one. dns-audit's
+privacy page says so.
 
 The page does not advertise any of this as a
 privacy feature (Neil, 2026-10-28: not a selling point).
@@ -157,8 +166,9 @@ src/dkimkey.js    The signature check: the DKIM key lookup over DNS
                   calls only from the button.
 src/dnsrecords.js The record check: the DMARC tree walk and policy
                   (RFC 9989 4.10), the organizational domain of each
-                  identifier, and an SPF evaluator (RFC 7208) for one
-                  address, with fetch passed in. checkAll(R, fetch)
+                  identifier, an SPF evaluator (RFC 7208) for one
+                  address, BIMI, and reverse DNS with forward
+                  confirmation, with fetch passed in. checkAll(R, fetch)
                   is called only from the button.
 src/finding.js    The sentence. Status, headline, cause, policy
                   consequence, details, fixes, flags, and limits.
