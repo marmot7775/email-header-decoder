@@ -105,7 +105,11 @@ the record is true.
 
 Two parts look things up, each from its own button, both at
 cloudflare-dns.com. The record lookup reads DMARC and SPF records
-(TXT, A, AAAA, MX) and doesn't evaluate SPF macros or ptr. The
+(TXT, A, AAAA, MX) and doesn't evaluate SPF macros or ptr. It also
+reads the From domain's BIMI record, without fetching the logo or
+the certificate, and the reverse DNS of the sending server's IP
+address with a check that the name leads back to it. That PTR query
+is the one lookup that carries an IP address. The
 signature check runs
 when you select its button, asks cloudflare-dns.com for the TXT
 record at the DKIM key name, and verifies rsa-sha256 and

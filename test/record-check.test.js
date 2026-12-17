@@ -127,7 +127,10 @@ test('a macro never reaches a query: no name is built from one', async () => {
   const seen = [];
   await run(msg({ mailfrom: 'pat.secret@shop.example' }), { 'shop.example': 'v=spf1 exists:%{l}.%{i}._spf.shop.example include:%{d}.x.example -all', '_dmarc.shop.example': 'v=DMARC1; p=reject' }, seen);
   assert.ok(seen.length);
-  for (const s of seen) assert.ok(!/%|secret|pat|203/.test(s), s);
+  // The one query that carries an address is the PTR lookup of the
+  // sending server's own address, by design (reverse DNS). No other.
+  for (const s of seen.filter(x => !/^PTR [0-9.]+\.in-addr\.arpa$|^PTR [0-9a-f.]+\.ip6\.arpa$/.test(x))) assert.ok(!/%|secret|pat|203/.test(s), s);
+  assert.ok(seen.filter(x => /^PTR /.test(x)).length <= 1);
 });
 
 test('tree walk: the names asked, and at most eight of them', () => {
@@ -277,7 +280,7 @@ test('the organizational domain of each identifier is walked, and the queries ar
   const { check } = await run(msg({ d: 'esp.mailer.example', mailfrom: 'b@bounce.mailer.example' }), { '_dmarc.shop.example': REC, '_dmarc.mailer.example': 'v=DMARC1; p=none', 'bounce.mailer.example': 'v=spf1 ip4:203.0.113.90 -all' }, seen);
   assert.deepEqual(check.orgs, { 'shop.example': 'shop.example', 'esp.mailer.example': 'mailer.example', 'bounce.mailer.example': 'mailer.example' });
   assert.equal(new Set(seen).size, seen.length, 'no name is asked twice');
-  for (const x of seen) assert.match(x, /^(TXT|A|AAAA|MX) [a-z0-9_.-]+$/);
+  for (const x of seen) assert.match(x, /^(TXT|A|AAAA|MX|PTR) [a-z0-9_.-]+$/);
   assert.equal(check.queries, seen.length);
 });
 

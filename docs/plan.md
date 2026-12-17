@@ -383,6 +383,13 @@ is handed out only after that. Status as of 2026-12-14.
    SRS1 return paths; the Message card shows Forwarded for, and a
    note says why SPF checked the forwarder. Tests 381 to 390.
 
+19 BIMI and reverse DNS on the record check.               DONE
+   The Look up the DNS settings button also reads the BIMI record
+   (selector from BIMI-Selector, else default, then the
+   organizational domain) and the PTR of the origin IP with a forward
+   A or AAAA check. Two new blocks under The DNS settings today. No
+   blocklists: Spamhaus refuses queries from public resolvers.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -855,3 +862,12 @@ Decisions
             sender flags. An SRS return path is never a forward on
             its own: a sender can write one, so the receiver's word
             still decides.
+2026-12-16  BIMI and reverse DNS. The PTR query sends the sending
+            server's IP address, a first for this page, so the hard
+            rule and dns-audit's privacy page say so. Not for a
+            private origin. BIMI names the logo and certificate URLs
+            but never fetches them, so the page never says a logo
+            shows. No BIMI record is unknown, not a failure: BIMI is
+            optional. A missing or unconfirmed PTR is a caveat citing
+            Google's sender guidelines. Who fixes it is written only
+            for mail that was not forwarded or sent through a list.

@@ -263,6 +263,58 @@
   // the From domain with the record that sets the policy; orgs maps each
   // identifier domain to its organizational domain; spf is the evaluation,
   // or null when the headers name no domain for SPF.
+  // The reverse DNS name of an address: d.c.b.a.in-addr.arpa, or 32
+  // nibbles under ip6.arpa (RFC 3596 2.5).
+  function reverseName(ip) {
+    if (!ip) return '';
+    if (ip.v === 4) return [24n, 16n, 8n, 0n].map(s => String((ip.n >> s) & 255n)).reverse().join('.') + '.in-addr.arpa';
+    const hex = ip.n.toString(16).padStart(32, '0');
+    return hex.split('').reverse().join('.') + '.ip6.arpa';
+  }
+  const sameIp = (a, b) => !!a && !!b && a.v === b.v && a.n === b.n;
+
+  // Reverse DNS for the address the receiver saw: the PTR names, then each
+  // name's A or AAAA records, to see whether one leads back (forward
+  // confirmed reverse DNS). At most three names are followed.
+  async function ptrCheck(ip, q) {
+    const name = reverseName(ip);
+    const r = await q(name, 'PTR');
+    if (DNS_DOWN.includes(r.status)) return { name, status: 'failed', names: [], confirmed: false };
+    const names = r.records.map(x => x.replace(/\.$/, '').toLowerCase()).filter(Boolean);
+    if (!names.length) return { name, status: 'none', names: [], confirmed: false };
+    const follow = await Promise.all(names.slice(0, 3).map(async (n) => {
+      const f = await q(n, ip.v === 4 ? 'A' : 'AAAA');
+      return { name: n, status: DNS_DOWN.includes(f.status) ? 'failed' : f.status, back: f.records.some(x => sameIp(ipParse(x), ip)) };
+    }));
+    return { name, status: 'record', names: follow, confirmed: follow.some(x => x.back), incomplete: follow.some(x => x.status === 'failed') };
+  }
+
+  // BIMI (draft-brand-indicators-for-message-identification): the record
+  // at selector._bimi.<From domain>, else at its organizational domain.
+  // The selector is the message's BIMI-Selector s=, else default. The logo
+  // and the certificate are never fetched.
+  const BIMI_START = /^v\s*=\s*BIMI1\s*(;|$)/i;
+  const LABEL = /^[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?$/;
+  function bimiSelector(fields) {
+    const f = (fields || []).find(x => x.lower === 'bimi-selector');
+    const s = f ? (P.parseTagList(f.value).tags.s || '').trim() : '';
+    return { selector: LABEL.test(s) ? s : 'default', fromField: !!f && LABEL.test(s), src: f ? [f.index] : [] };
+  }
+  async function bimiCheck(from, org, sel, q) {
+    const read = async (d) => {
+      const name = sel + '._bimi.' + d;
+      const r = await q(name, 'TXT');
+      const recs = r.records.filter(t => BIMI_START.test(t.trim()));
+      const status = DNS_DOWN.includes(r.status) ? 'failed' : recs.length === 1 ? 'record' : recs.length > 1 ? 'multiple' : 'none';
+      const tags = recs.length === 1 ? P.parseTagList(recs[0]).tags : null;
+      return { name, domain: d, status, record: recs.length === 1 ? recs[0].trim() : '', l: tags ? (tags.l || '').trim() : '', a: tags ? (tags.a || '').trim() : '' };
+    };
+    let b = await read(from);
+    if (b.status === 'none' && org && org !== from) b = Object.assign(await read(org), { fallback: true, first: b.name });
+    if (b.status === 'record' && !b.l && !b.a) b.status = 'declined';
+    return Object.assign(b, { selector: sel });
+  }
+
   async function checkAll(R, fetchFn, opts) {
     opts = opts || {};
     const cache = new Map();
@@ -293,16 +345,23 @@
       })
         : spfEval(spfDomain, ip, q, st, []);
 
-    const [dmarc, orgList, spfRes] = await Promise.all([dmarcJob, orgJob, spfJob]);
+    const sel = bimiSelector(R.fields);
+    const bimiJob = from ? dmarcJob.then(w => bimiCheck(from, w && w.org, sel.selector, q).then(b => Object.assign(b, { fromField: sel.fromField, selSrc: sel.src }))) : Promise.resolve(null);
+    // The address the receiver saw, when it is public. Not the SPF address:
+    // for a forward that is the forwarder, and so is this.
+    const origin = R.chain && !R.chain.trust.originPrivate ? ipParse(R.chain.originIp) : null;
+    const ptrJob = origin ? ptrCheck(origin, q).then(p => Object.assign(p, { ip: R.chain.originIp })) : Promise.resolve(null);
+
+    const [dmarc, orgList, spfRes, bimi, ptr] = await Promise.all([dmarcJob, orgJob, spfJob, bimiJob, ptrJob]);
     const orgs = {};
     if (dmarc) orgs[from] = dmarc.org;
     for (const [d, o] of orgList) orgs[d] = o;
     const spf = spfRes ? Object.assign(spfRes, { domain: spfDomain, ip: ipText, lookups: st.lookups, voids: st.voids, visited: st.visited, record: spfRes.record || (st.visited[0] ? st.visited[0].record : '') }) : null;
     const at = opts.now !== undefined ? opts.now : Date.now();
-    return { at, day: opts.day || K.dayOf(at), from, dmarc, orgs, spf, queries };
+    return { at, day: opts.day || K.dayOf(at), from, dmarc, orgs, spf, bimi, ptr, queries };
   }
 
-  HA.dnsrecords = { ipParse, inNet, spfParse, spfEval, parseDmarc, walkNames, walk, walkRead, policyOf, checkAll };
+  HA.dnsrecords = { ipParse, inNet, spfParse, spfEval, parseDmarc, walkNames, walk, walkRead, policyOf, reverseName, ptrCheck, bimiSelector, bimiCheck, checkAll };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.dnsrecords;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

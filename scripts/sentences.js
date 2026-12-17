@@ -216,7 +216,7 @@ function rc(table, spf, o) {
   o = o || {};
   const dmarc = rcWalk(o.from || 'shop.example', table);
   const orgs = Object.assign({ [o.from || 'shop.example']: dmarc.org }, o.orgs);
-  return Object.assign({ from: o.from || 'shop.example', dmarc, orgs, spf, queries: 4 }, RC_DAY);
+  return Object.assign({ from: o.from || 'shop.example', dmarc, orgs, spf, bimi: o.bimi || null, ptr: o.ptr || null, queries: 4 }, RC_DAY);
 }
 const RC_AR = (spf, dmarc, d) => 'dkim=pass header.d=' + (d || 'shop.example') + ' header.s=s1; spf=' + spf + ' smtp.mailfrom=b-1@shop.example smtp.remote-ip=203.0.113.90; ' + dmarc;
 const RC_DM_PASS = 'dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example';
@@ -252,6 +252,15 @@ const REC_CASES = [
   ['record check: SPF macro not evaluated', RC_PASS, rc({ 'shop.example': RC_REC }, rcSpf({ result: 'unknown', why: 'macro', term: 'exists:%{i}._spf.shop.example', lookups: 1 }))],
   ['record check: SPF ptr not evaluated', RC_PASS, rc({ 'shop.example': RC_REC }, rcSpf({ result: 'unknown', why: 'ptr', term: 'ptr', lookups: 1 }))],
   ['record check: no sending address in the headers', RC_NO_IP, rc({ 'shop.example': RC_REC }, rcSpf({ ip: '', result: 'not-evaluated', why: 'no-ip' }))],
+  ['record check: brand logo set up with a certificate, server name matches', RC_PASS, rc({ 'shop.example': RC_REC }, null, { bimi: Object.assign({ name: 'default._bimi.shop.example', domain: 'shop.example', status: 'record', record: 'v=BIMI1; l=https://shop.example/logo.svg; a=https://shop.example/vmc.pem', l: 'https://shop.example/logo.svg', a: 'https://shop.example/vmc.pem', selector: 'default', fromField: false, selSrc: [] }, {}), ptr: Object.assign({ name: '90.113.0.203.in-addr.arpa', ip: '203.0.113.90', status: 'record', names: [{ name: 'o1.sender.example', status: 'ok', back: true }], confirmed: true }, {}) })],
+  ['record check: brand logo without a certificate, DMARC watch only, from the main domain', RC_PASS, rc({ 'shop.example': 'v=DMARC1; p=none; rua=mailto:reports@shop.example' }, null, { bimi: Object.assign({ name: 'default._bimi.shop.example', domain: 'shop.example', status: 'record', record: 'v=BIMI1; l=https://shop.example/logo.svg; a=https://shop.example/vmc.pem', l: 'https://shop.example/logo.svg', a: 'https://shop.example/vmc.pem', selector: 'default', fromField: false, selSrc: [] }, { a: '', record: 'v=BIMI1; l=https://shop.example/logo.svg', fallback: true, first: 'default._bimi.mail.shop.example' }) })],
+  ['record check: no brand logo setting', RC_PASS, rc({ 'shop.example': RC_REC }, null, { bimi: Object.assign({ name: 'default._bimi.shop.example', domain: 'shop.example', status: 'record', record: 'v=BIMI1; l=https://shop.example/logo.svg; a=https://shop.example/vmc.pem', l: 'https://shop.example/logo.svg', a: 'https://shop.example/vmc.pem', selector: 'default', fromField: false, selSrc: [] }, { status: 'none', record: '', l: '', a: '' }) })],
+  ['record check: brand logo turned off', RC_PASS, rc({ 'shop.example': RC_REC }, null, { bimi: Object.assign({ name: 'default._bimi.shop.example', domain: 'shop.example', status: 'record', record: 'v=BIMI1; l=https://shop.example/logo.svg; a=https://shop.example/vmc.pem', l: 'https://shop.example/logo.svg', a: 'https://shop.example/vmc.pem', selector: 'default', fromField: false, selSrc: [] }, { status: 'declined', record: 'v=BIMI1; l=; a=', l: '', a: '' }) })],
+  ['record check: two brand logo settings', RC_PASS, rc({ 'shop.example': RC_REC }, null, { bimi: Object.assign({ name: 'default._bimi.shop.example', domain: 'shop.example', status: 'record', record: 'v=BIMI1; l=https://shop.example/logo.svg; a=https://shop.example/vmc.pem', l: 'https://shop.example/logo.svg', a: 'https://shop.example/vmc.pem', selector: 'default', fromField: false, selSrc: [] }, { status: 'multiple', record: '', l: '', a: '' }) })],
+  ['record check: brand logo lookup got no answer', RC_PASS, rc({ 'shop.example': RC_REC }, null, { bimi: Object.assign({ name: 'default._bimi.shop.example', domain: 'shop.example', status: 'record', record: 'v=BIMI1; l=https://shop.example/logo.svg; a=https://shop.example/vmc.pem', l: 'https://shop.example/logo.svg', a: 'https://shop.example/vmc.pem', selector: 'default', fromField: false, selSrc: [] }, { status: 'failed', record: '', l: '', a: '' }) })],
+  ['record check: server has no name', RC_PASS, rc({ 'shop.example': RC_REC }, null, { ptr: Object.assign({ name: '90.113.0.203.in-addr.arpa', ip: '203.0.113.90', status: 'record', names: [{ name: 'o1.sender.example', status: 'ok', back: true }], confirmed: true }, { status: 'none', names: [], confirmed: false }) })],
+  ['record check: server name does not lead back', RC_PASS, rc({ 'shop.example': RC_REC }, null, { ptr: Object.assign({ name: '90.113.0.203.in-addr.arpa', ip: '203.0.113.90', status: 'record', names: [{ name: 'o1.sender.example', status: 'ok', back: true }], confirmed: true }, { names: [{ name: 'host-90.isp.example', status: 'nxdomain', back: false }], confirmed: false }) })],
+  ['record check: server name lookup got no answer', RC_PASS, rc({ 'shop.example': RC_REC }, null, { ptr: Object.assign({ name: '90.113.0.203.in-addr.arpa', ip: '203.0.113.90', status: 'record', names: [{ name: 'o1.sender.example', status: 'ok', back: true }], confirmed: true }, { status: 'failed', names: [], confirmed: false }) })],
 ];
 for (const c of REC_CASES) CASES.push([c[0], c[1], undefined, c[2]]);
 
@@ -301,7 +310,7 @@ function lines(f) {
   if (f.recordCheck) {
     pair('Record check', f.recordCheck.intro);
     f.recordCheck.results.forEach((x) => {
-      const n = 'Record check, ' + (x.key === 'dmarc' ? 'DMARC' : 'SPF');
+      const n = 'Record check, ' + ({ dmarc: 'DMARC', spf: 'SPF', bimi: 'BIMI', ptr: 'reverse DNS' }[x.key] || x.key);
       out.push([n + ' label, plain', x.word]);
       pair(n + ' on arrival', x.recorded);
       pair(n + ' today', x.line);
