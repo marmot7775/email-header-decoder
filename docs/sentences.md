@@ -7376,6 +7376,208 @@ Record check, reverse DNS, who fixes it, plain: Whoever runs the sending server 
 
 Record check, reverse DNS, who fixes it, technical: Whoever runs 203.0.113.90 (the sending service or the hosting company) sets the PTR record and an A or AAAA record that matches it.
 
+## record check: receiver recorded iprev=pass, server has no name today
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+
+Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved by shop.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for shop.example for 203.0.113.90, which aligns with shop.example.
+
+Detail 3, plain: The recipient's email provider checked the sending server's name (reverse DNS) when the message arrived, and it led back to the server's address.
+
+Detail 3, technical: mx.receiver.example recorded iprev=pass for 203.0.113.90 (o1.sender.example) at delivery: the client's PTR name resolved back to the connecting address (RFC 8601 2.7.3).
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Record check, plain: Looked up today, December 14, 2026. DNS settings can change, so they may differ from what the recipient's email provider saw when the message arrived.
+
+Record check, technical: Looked up December 14, 2026 over DNS over HTTPS at cloudflare-dns.com. These are the records as they stand today. The results mx.receiver.example recorded at delivery are a separate fact and are not changed by this lookup.
+
+Record check, DMARC label, plain: Matches
+
+Record check, DMARC on arrival, plain: The recipient's email provider recorded that the message passed the sender check (DMARC), and read the DMARC setting as refuse failures (reject) when it arrived.
+
+Record check, DMARC on arrival, technical: mx.receiver.example recorded dmarc=pass with p=reject and sp=reject for shop.example at delivery.
+
+Record check, DMARC today, plain: Today the DMARC setting for shop.example is refuse failures (reject). It allows a close domain match, and this message matches.
+
+Record check, DMARC today, technical: The DMARC record for shop.example today is at _dmarc.shop.example, and p=reject applies, with adkim=r and aspf=r. Under those modes DMARC computes to pass through DKIM d=shop.example and SPF shop.example.
+
+Record check, reverse DNS label, plain: No name
+
+Record check, reverse DNS on arrival, plain: The recipient's email provider checked the sending server's name (reverse DNS) when the message arrived, and it led back to the server's address.
+
+Record check, reverse DNS on arrival, technical: mx.receiver.example recorded iprev=pass for 203.0.113.90 (o1.sender.example) at delivery: the client's PTR name resolved back to the connecting address (RFC 8601 2.7.3).
+
+Record check, reverse DNS today, plain: The server at 203.0.113.90 has no name in DNS today (reverse DNS). Gmail asks every sending server to have one. The recipient's email provider recorded otherwise when the message arrived. This page can't show what changed.
+
+Record check, reverse DNS today, technical: 203.0.113.90 has no PTR record today. Google's sender guidelines ask for valid forward and reverse DNS on every sending address. mx.receiver.example recorded iprev=pass at delivery, and this page does not say what changed.
+
+Record check, reverse DNS, who fixes it, plain: Whoever runs the sending server fixes this. That's usually the email service or the hosting company, not shop.example.
+
+Record check, reverse DNS, who fixes it, technical: Whoever runs 203.0.113.90 (the sending service or the hosting company) sets the PTR record and an A or AAAA record that matches it.
+
+## record check: receiver recorded iprev=fail, server name matches today
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+
+Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved by shop.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for shop.example for 203.0.113.90, which aligns with shop.example.
+
+Detail 3, plain: The recipient's email provider found that the sending server had no name (reverse DNS), or a name that didn't lead back to its address, when the message arrived. Gmail asks every sending server to have one that does.
+
+Detail 3, technical: mx.receiver.example recorded iprev=fail for 203.0.113.90 at delivery: the connecting address had no PTR record, or its PTR name did not resolve back to it (RFC 8601 2.7.3). Google's sender guidelines ask for valid forward and reverse DNS on every sending address.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Record check, plain: Looked up today, December 14, 2026. DNS settings can change, so they may differ from what the recipient's email provider saw when the message arrived.
+
+Record check, technical: Looked up December 14, 2026 over DNS over HTTPS at cloudflare-dns.com. These are the records as they stand today. The results mx.receiver.example recorded at delivery are a separate fact and are not changed by this lookup.
+
+Record check, DMARC label, plain: Matches
+
+Record check, DMARC on arrival, plain: The recipient's email provider recorded that the message passed the sender check (DMARC), and read the DMARC setting as refuse failures (reject) when it arrived.
+
+Record check, DMARC on arrival, technical: mx.receiver.example recorded dmarc=pass with p=reject and sp=reject for shop.example at delivery.
+
+Record check, DMARC today, plain: Today the DMARC setting for shop.example is refuse failures (reject). It allows a close domain match, and this message matches.
+
+Record check, DMARC today, technical: The DMARC record for shop.example today is at _dmarc.shop.example, and p=reject applies, with adkim=r and aspf=r. Under those modes DMARC computes to pass through DKIM d=shop.example and SPF shop.example.
+
+Record check, reverse DNS label, plain: Matches
+
+Record check, reverse DNS on arrival, plain: The recipient's email provider found that the sending server had no name (reverse DNS), or a name that didn't lead back to its address, when the message arrived. Gmail asks every sending server to have one that does.
+
+Record check, reverse DNS on arrival, technical: mx.receiver.example recorded iprev=fail for 203.0.113.90 at delivery: the connecting address had no PTR record, or its PTR name did not resolve back to it (RFC 8601 2.7.3). Google's sender guidelines ask for valid forward and reverse DNS on every sending address.
+
+Record check, reverse DNS today, plain: The server at 203.0.113.90 is named o1.sender.example, and that name leads back to it. The recipient's email provider recorded otherwise when the message arrived. This page can't show what changed.
+
+Record check, reverse DNS today, technical: 203.0.113.90 has the PTR name o1.sender.example, and o1.sender.example resolves back to 203.0.113.90 (forward confirmed reverse DNS). mx.receiver.example recorded iprev=fail at delivery, and this page does not say what changed.
+
+## record check: receiver recorded iprev=temperror, server name matches today
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+
+Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved by shop.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for shop.example for 203.0.113.90, which aligns with shop.example.
+
+Detail 3, plain: The recipient's email provider couldn't check the sending server's name (reverse DNS) when the message arrived.
+
+Detail 3, technical: mx.receiver.example recorded iprev=temperror for 203.0.113.90 at delivery: a DNS lookup failed for a reason that may not last (RFC 8601 2.7.3).
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+Record check, plain: Looked up today, December 14, 2026. DNS settings can change, so they may differ from what the recipient's email provider saw when the message arrived.
+
+Record check, technical: Looked up December 14, 2026 over DNS over HTTPS at cloudflare-dns.com. These are the records as they stand today. The results mx.receiver.example recorded at delivery are a separate fact and are not changed by this lookup.
+
+Record check, DMARC label, plain: Matches
+
+Record check, DMARC on arrival, plain: The recipient's email provider recorded that the message passed the sender check (DMARC), and read the DMARC setting as refuse failures (reject) when it arrived.
+
+Record check, DMARC on arrival, technical: mx.receiver.example recorded dmarc=pass with p=reject and sp=reject for shop.example at delivery.
+
+Record check, DMARC today, plain: Today the DMARC setting for shop.example is refuse failures (reject). It allows a close domain match, and this message matches.
+
+Record check, DMARC today, technical: The DMARC record for shop.example today is at _dmarc.shop.example, and p=reject applies, with adkim=r and aspf=r. Under those modes DMARC computes to pass through DKIM d=shop.example and SPF shop.example.
+
+Record check, reverse DNS label, plain: Matches
+
+Record check, reverse DNS on arrival, plain: The recipient's email provider couldn't check the sending server's name (reverse DNS) when the message arrived.
+
+Record check, reverse DNS on arrival, technical: mx.receiver.example recorded iprev=temperror for 203.0.113.90 at delivery: a DNS lookup failed for a reason that may not last (RFC 8601 2.7.3).
+
+Record check, reverse DNS today, plain: The server at 203.0.113.90 is named o1.sender.example, and that name leads back to it.
+
+Record check, reverse DNS today, technical: 203.0.113.90 has the PTR name o1.sender.example, and o1.sender.example resolves back to 203.0.113.90 (forward confirmed reverse DNS).
+
 ## record check: server name lookup got no answer
 
 Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.

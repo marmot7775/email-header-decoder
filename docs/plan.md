@@ -390,6 +390,14 @@ is handed out only after that. Status as of 2026-12-14.
    A or AAAA check. Two new blocks under The DNS settings today. No
    blocklists: Spamhaus refuses queries from public resolvers.
 
+20 The receiver's iprev result.                            DONE
+   auth.iprev reads iprev from the receiver's own
+   Authentication-Results (RFC 8601 2.7.3): the result, the address
+   from policy.iprev or smtp.remote-ip, and a host name comment. The
+   finding lists it as a detail with no button. On the record check
+   it is what the receiver recorded for reverse DNS, and today's line
+   says so when the two disagree. Tests 400 to 403.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -871,3 +879,11 @@ Decisions
             optional. A missing or unconfirmed PTR is a caveat citing
             Google's sender guidelines. Who fixes it is written only
             for mail that was not forwarded or sent through a list.
+2026-12-18  The receiver's iprev result, settled without being asked
+            beyond Neil's yes. A fail is a caveat, not a fail: reverse
+            DNS is not part of DMARC, so the status and headline do
+            not move. temperror and permerror are unknown. Only the
+            receiver's own fields are read, the same trust rule as
+            SPF and DKIM. For a forward or a list the line says the
+            server is the forwarder's. Where iprev and today's lookup
+            disagree, the page says so and gives no reason.
