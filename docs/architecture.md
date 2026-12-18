@@ -59,6 +59,8 @@ src/auth.js      Authentication-Results per RFC 8601 (Google form
                  path. A DKIM result known only by i= has strict
                  alignment null (unknown). Produces reported results
                  and a computed DMARC result side by side.
+                 auth.iprev is the receiver's own iprev result
+                 (RFC 8601 2.7.3) with its address and name.
 src/providers.js Decodes filter results (Microsoft SCL, BCL, CAT,
                  SFV, IPV, SFS, PCL, AuthAs, AuthSource,
                  compauth, with Mailbox-Delivery shown as written
