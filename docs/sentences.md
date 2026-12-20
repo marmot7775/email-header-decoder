@@ -8576,6 +8576,366 @@ Signals, nothing fired, plain: Nothing in the headers points to forgery or spam.
 
 Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
 
+## setup names: SendGrid, where one setup covers the signature and the return address
+
+Plain headline: This message failed the sender check (DMARC). It was signed by sendgrid.net and it came from a server that bounce.sendgrid.net allows. Neither of those is shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example failed because DKIM d=sendgrid.net s=smtpapi passed and SPF passed for the Return-Path domain bounce.sendgrid.net (RFC5321.MailFrom), but neither aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: The service sending this mail is using its own domain instead of shop.example, so the checks pass for the service but not for the sender.
+
+Cause, technical: The checks passed, but for sendgrid.net and bounce.sendgrid.net, domains that are not shop.example. That is what happens when SendGrid's own domain signs and bounces the mail. DMARC counts a pass only on the From domain or, in relaxed mode, its organizational domain.
+
+Policy, plain: shop.example's DMARC setting asks providers to refuse fake mail. The recipient's email provider refused this message.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused, and mx.receiver.example refused this message (dis=REJECT).
+
+Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
+
+Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: From address matches. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed, but by sendgrid.net, not by the sender's own domain.
+
+Detail 1, technical: DKIM passed for d=sendgrid.net s=smtpapi, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Detail 2, plain: The sending server is approved, but by bounce.sendgrid.net, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for bounce.sendgrid.net, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: In the settings of SendGrid, turn on domain authentication for shop.example. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of sendgrid.net. SendGrid calls this Domain Authentication. Look under Settings, then Sender Authentication.
+
+Fix 1, technical: At SendGrid, set up domain authentication for shop.example so the DKIM signature carries d=shop.example or a subdomain of it, instead of d=sendgrid.net. SendGrid calls it Domain Authentication, under Settings, then Sender Authentication.
+
+Fix 2, plain: The same setup also puts the hidden return address (Return-Path) on shop.example, so both checks match. There's no second step.
+
+Fix 2, technical: At SendGrid, the Domain Authentication setup also sets the Return-Path (bounce) domain under shop.example, so SPF aligns from the same setup.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+## setup names: Amazon SES, where the return address is its own setting
+
+Plain headline: This message failed the sender check (DMARC). It was signed by amazonses.com and it came from a server that bounce.amazonses.com allows. Neither of those is shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example failed because DKIM d=amazonses.com s=ses1 passed and SPF passed for the Return-Path domain bounce.amazonses.com (RFC5321.MailFrom), but neither aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: The service sending this mail is using its own domain instead of shop.example, so the checks pass for the service but not for the sender.
+
+Cause, technical: The checks passed, but for amazonses.com and bounce.amazonses.com, domains that are not shop.example. That is what happens when Amazon SES's own domain signs and bounces the mail. DMARC counts a pass only on the From domain or, in relaxed mode, its organizational domain.
+
+Policy, plain: shop.example's DMARC setting asks providers to refuse fake mail. The recipient's email provider refused this message.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused, and mx.receiver.example refused this message (dis=REJECT).
+
+Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
+
+Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: From address matches. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed, but by amazonses.com, not by the sender's own domain.
+
+Detail 1, technical: DKIM passed for d=amazonses.com s=ses1, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Detail 2, plain: The sending server is approved, but by bounce.amazonses.com, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for bounce.amazonses.com, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: In the settings of Amazon SES, turn on domain authentication for shop.example. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of amazonses.com. Amazon SES calls this Easy DKIM. Look under Configuration, then Identities, on the Authentication tab of the domain.
+
+Fix 1, technical: At Amazon SES, set up domain authentication for shop.example so the DKIM signature carries d=shop.example or a subdomain of it, instead of d=amazonses.com. Amazon SES calls it Easy DKIM, under Configuration, then Identities, on the Authentication tab of the domain.
+
+Fix 2, plain: Once the signature is fixed, you can also give Amazon SES a custom return address on shop.example. It's optional. (Amazon SES calls it custom MAIL FROM domain.)
+
+Fix 2, technical: Second, after DKIM: set a custom Return-Path (bounce) domain under shop.example at Amazon SES so SPF aligns too. Amazon SES calls it custom MAIL FROM domain, on the same domain page.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+## setup names: Mailjet with no signature, where support sets the return address
+
+Plain headline: This message failed the sender check (DMARC). It carried no signature and it came from a server that bnc3.mailjet.com allows. Nothing that checked out matches shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example failed because there was no DKIM signature and SPF passed for the Return-Path domain bnc3.mailjet.com (RFC5321.MailFrom), and nothing that passed aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: The service sending this mail is using its own domain instead of shop.example, so the checks pass for the service but not for the sender.
+
+Cause, technical: The checks passed, but for bnc3.mailjet.com, a domain that is not shop.example. That is what happens when Mailjet's own domain signs and bounces the mail. DMARC counts a pass only on the From domain or, in relaxed mode, its organizational domain.
+
+Policy, plain: shop.example's DMARC setting asks providers to refuse fake mail. The recipient's email provider refused this message.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused, and mx.receiver.example refused this message (dis=REJECT).
+
+Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
+
+Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
+Detail 1, plain: The sending server is approved, but by bnc3.mailjet.com, not by the sender's own domain.
+
+Detail 1, technical: SPF passed for bnc3.mailjet.com, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of Mailjet. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded. Mailjet calls this SPF/DKIM Authentication. Look under Account, then Domains & Sender addresses.
+
+Fix 1, technical: Turn on DKIM signing for shop.example at Mailjet. Aligned DKIM lets DMARC pass, including after a forward. Mailjet calls it SPF/DKIM Authentication, under Account, then Domains & Sender addresses.
+
+Fix 2, plain: Once the signature is fixed, you can also give Mailjet a custom return address on shop.example. It's optional. At Mailjet you ask their support team for it (custom Return-Path).
+
+Fix 2, technical: Second, after DKIM: set a custom Return-Path (bounce) domain under shop.example at Mailjet so SPF aligns too. Mailjet calls it custom Return-Path, and its support team turns it on.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+## setup names: Constant Contact pass, which offers no custom return address
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed, and it aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, the pass comes from aligned DKIM, which still passes after a forward if nothing alters the signed headers or body.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved, but by in.constantcontact.com, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for in.constantcontact.com, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: Nothing needs fixing. Constant Contact always uses its own return address, and the signature is enough.
+
+Fix 1, technical: Alignment comes from DKIM alone, which is enough. Constant Contact keeps its own domain in the Return-Path and offers no custom one.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+## setup names: Postmark pass, signed by the sender, return address not yet set
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed, and it aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, the pass comes from aligned DKIM, which still passes after a forward if nothing alters the signed headers or body.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved, but by pm.mtasv.net, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for pm.mtasv.net, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: Nothing needs fixing. If you want both checks to match, give Postmark a custom return address on shop.example. (Postmark calls it custom Return-Path.)
+
+Fix 1, technical: Alignment comes from DKIM alone, which is enough. For SPF to align too, set a custom Return-Path domain under shop.example at Postmark. Postmark calls it custom Return-Path, on the same DNS Settings page.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+## setup names: Klaviyo pass, where finishing the domain setup sets the return address
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed, and it aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, the pass comes from aligned DKIM, which still passes after a forward if nothing alters the signed headers or body.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed, but by klaviyomail.com, not by the sender's own domain.
+
+Detail 1, technical: DKIM passed for d=klaviyomail.com s=kl, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Detail 2, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 2, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 3, plain: The sending server is approved, but by send.klaviyomail.com, not by the sender's own domain.
+
+Detail 3, technical: SPF passed for send.klaviyomail.com, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: Nothing needs fixing. If you want both checks to match, finish the branded sending domain setup at Klaviyo, which also sets the return address.
+
+Fix 1, technical: Alignment comes from DKIM alone, which is enough. At Klaviyo, the branded sending domain setup also covers the Return-Path domain, so completing it aligns SPF too.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+## setup names: HubSpot, where the return address needs a paid extra
+
+Plain headline: This message failed the sender check (DMARC). It was signed by hubspotemail.net and it came from a server that bounce.hubspotemail.net allows. Neither of those is shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example failed because DKIM d=hubspotemail.net s=hs1 passed and SPF passed for the Return-Path domain bounce.hubspotemail.net (RFC5321.MailFrom), but neither aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: The service sending this mail is using its own domain instead of shop.example, so the checks pass for the service but not for the sender.
+
+Cause, technical: The checks passed, but for hubspotemail.net and bounce.hubspotemail.net, domains that are not shop.example. That is what happens when HubSpot's own domain signs and bounces the mail. DMARC counts a pass only on the From domain or, in relaxed mode, its organizational domain.
+
+Policy, plain: shop.example's DMARC setting asks providers to refuse fake mail. The recipient's email provider refused this message.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused, and mx.receiver.example refused this message (dis=REJECT).
+
+Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
+
+Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: From address matches. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed, but by hubspotemail.net, not by the sender's own domain.
+
+Detail 1, technical: DKIM passed for d=hubspotemail.net s=hs1, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Detail 2, plain: The sending server is approved, but by bounce.hubspotemail.net, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for bounce.hubspotemail.net, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: In the settings of HubSpot, turn on domain authentication for shop.example. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of hubspotemail.net. HubSpot calls this email sending domain. Look under Settings, then Content, then Domains & URLs, on the Email Sending tab.
+
+Fix 1, technical: At HubSpot, set up domain authentication for shop.example so the DKIM signature carries d=shop.example or a subdomain of it, instead of d=hubspotemail.net. HubSpot calls it email sending domain, under Settings, then Content, then Domains & URLs, on the Email Sending tab.
+
+Fix 2, plain: Once the signature is fixed, you can also give HubSpot a custom return address on shop.example. It's optional. At HubSpot that needs a dedicated IP or the transactional email add-on.
+
+Fix 2, technical: Second, after DKIM: set a custom Return-Path (bounce) domain under shop.example at HubSpot so SPF aligns too. HubSpot allows it only with a dedicated IP or the transactional email add-on.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
 ## Delivery sources
 
 RFC 9989, DMARC, section 4.7: what p=quarantine and p=reject ask of a receiver. Section 1 says a receiver is not required to honor the request. https://www.rfc-editor.org/rfc/rfc9989
@@ -8589,6 +8949,44 @@ Google, Email sender guidelines: all senders need SPF or DKIM. Senders of 5,000 
 Yahoo, Sender Best Practices: all senders need SPF or DKIM. Bulk senders need both, a DMARC record of at least p=none that passes, and an aligned From domain. Every sender also needs valid forward and reverse DNS records, RFC 5321 and 5322 compliance, and a spam rate under 0.3%. Bulk senders need a working List-Unsubscribe that supports one-click for marketing and subscribed messages (the RFC 8058 method is highly recommended and mailto is acceptable), a visible unsubscribe link in the body, and unsubscribes honored within two days. The page does not mention TLS. Yahoo gives no number for bulk. https://senders.yahooinc.com/best-practices/
 
 Microsoft, Outlook's New Requirements for High Volume Senders (April 2025): domains sending more than 5,000 messages a day to outlook.com, hotmail.com, and live.com need SPF and DKIM to pass and a DMARC record of at least p=none aligned with one of them. The post says both junk and rejection (550 5.7.515), so the lines say either. It does not mention TLS, reverse DNS, or one-click unsubscribe, and lists working unsubscribe links as a recommendation. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730
+
+## Setup names by sending service
+
+Read from each service's own documentation on 2026-12-20. A service not listed gets the generic fix.
+
+SendGrid: Domain Authentication, under Settings, then Sender Authentication. Return path: set by the same setup. https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication
+
+Amazon SES: Easy DKIM, under Configuration, then Identities, on the Authentication tab of the domain. Return path: custom MAIL FROM domain, on the same domain page. https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim-easy.html and https://docs.aws.amazon.com/ses/latest/dg/mail-from.html
+
+Mailchimp: Email domain authentication, under Account & billing, on the Domains tab. Return path: not stated. https://mailchimp.com/help/set-up-email-domain-authentication/
+
+Mandrill: DKIM settings, under Settings, then Domains. Return path: Tracking & Return Path Domains. https://mailchimp.com/developer/transactional/docs/authentication-delivery/
+
+HubSpot: email sending domain, under Settings, then Content, then Domains & URLs, on the Email Sending tab. Return path: only with a dedicated IP or the transactional email add-on. https://knowledge.hubspot.com/domains-and-urls/connect-your-email-sending-domain and https://knowledge.hubspot.com/marketing-email/understand-email-sending-in-hubspot
+
+Klaviyo: branded sending domain, under Settings, then Domains. Return path: set by the same setup. https://help.klaviyo.com/hc/en-us/articles/115000357752
+
+Constant Contact: self-authentication, under Settings, on the Advanced settings tab. Return path: no custom one offered. https://knowledgebase.constantcontact.com/articles/KnowledgeBase/5865-overview-of-what-is-involved-in-the-authentication-process
+
+Marketo: Custom DKIM Signature, under Admin, then Email, on the SPF/DKIM tab. Return path: Branded Return Path, turned on by support. https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/email-marketing/deliverability/set-up-a-custom-dkim-signature and https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-29420
+
+Postmark: DKIM, under Sender Signatures, under DNS Settings for the domain. Return path: custom Return-Path, on the same DNS Settings page. https://postmarkapp.com/support/article/setting-up-dkim-for-your-domain and https://postmarkapp.com/support/article/910-how-do-i-add-a-custom-return-path
+
+Mailjet: SPF/DKIM Authentication, under Account, then Domains & Sender addresses. Return path: custom Return-Path, turned on by support. https://documentation.mailjet.com/hc/en-us/articles/360049641733 and https://documentation.mailjet.com/hc/en-us/articles/360047253194
+
+Campaign Monitor: Sending domains, under Account settings. Return path: not stated. https://help.campaignmonitor.com/s/article/manage-your-own-authentication
+
+Customer.io: Domain authentication, under Settings, then Workspace Settings, then Email. Return path: set by the same setup. https://docs.customer.io/journeys/authentication/
+
+Zendesk: Custom domain for DKIM, under Admin Center, then Channels, then Talk and email, then Email. Return path: not stated. https://support.zendesk.com/hc/en-us/articles/4408822303386-Digitally-signing-your-email-with-DKIM
+
+Intercom: Authenticate your domain, under Settings, then Channels, then Email, then Domains & addresses. Return path: set by the same setup. https://www.intercom.com/help/en/articles/9744849-connect-your-email-support-channel
+
+Microsoft 365: Sign messages for this domain with DKIM signatures, under the Defender portal, under Email authentication settings, on the DKIM tab. Return path: not stated. https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure
+
+Google Workspace: Authenticate email, under the Google Admin console, under Apps, then Google Workspace, then Gmail. Return path: not stated. https://knowledge.workspace.google.com/admin/security/set-up-dkim
+
+ActiveCampaign: Sending Domain, under Settings, then Advanced. Return path: set by the same setup. https://help.activecampaign.com/hc/en-us/articles/360015584680-Set-up-your-sending-domain
 
 ## Bulk sender rules labels
 

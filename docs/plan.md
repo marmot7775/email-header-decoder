@@ -418,6 +418,14 @@ is handed out only after that. Status as of 2026-12-14.
    tool, decode_headers, over standard input and output. Both load
    the src list from build.js. Tests 414 to 423.
 
+23 Fixes in the sending service's own words.               DONE
+   src/platform-setup.js holds, for 17 services, the name of the
+   setting that signs with the customer's domain, where it lives, and
+   how the return path is set: by the same setup, by a separate
+   setting, by the vendor's support, only with a paid extra, or not at
+   all. fixesOf adds it to the DKIM fixes and the return path fixes at
+   high platform confidence. Tests 424 to 429.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -941,3 +949,17 @@ Decisions
             cannot recover detail. --table is the batch view for a
             folder of samples: result, From domain, SPF, DKIM, DMARC,
             service, and which bulk sender rules fell short.
+2026-12-20  Setup names, from the same list of six. Every entry was
+            read from the vendor's own documentation that day, and
+            docs/sentences.md lists each page. Five services were
+            left out because their docs did not settle it: Mailgun
+            (no path found), Brevo (two setups, by account),
+            SparkPost (old and new product differ), Salesforce
+            Marketing Cloud (a purchased package), and Shopify. No
+            links to vendor pages: build.js allows links only to
+            dns-audit.com, and Neil can lift that for these if he
+            wants the page to link each setup guide. Constant Contact
+            documents that its own address stays in the Return-Path,
+            so the page no longer suggests a custom one there.
+            HubSpot's return path needs a dedicated IP or the
+            transactional add-on, as its docs say.

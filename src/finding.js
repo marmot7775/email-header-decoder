@@ -271,6 +271,22 @@
     const from = ctx.alignment.from.domain;
     const f = [];
     const add = (state, t, p, src) => f.push(say(state, t, p, src || []));
+    // The service's own name for the setting, when the service is named
+    // with high confidence and its documentation was read
+    // (src/platform-setup.js). Otherwise the fix stays generic.
+    const pf = ctx.decoded && ctx.decoded.platform;
+    const su = pf && pf.confidence === 'high' ? HA.platformSetup.of(pf.name) : null;
+    const dkT = su ? ' ' + pf.name + ' calls it ' + su.dkim + ', under ' + su.where + '.' : '';
+    const dkP = su ? ' ' + pf.name + ' calls this ' + su.dkim + '. Look under ' + su.where + '.' : '';
+    const rp = su && su.rp ? su.rp : null;
+    const rpT = !rp ? '' : rp.kind === 'separate' ? ' ' + pf.name + ' calls it ' + rp.term + (rp.where ? ', on ' + rp.where : '') + '.'
+      : rp.kind === 'support' ? ' ' + pf.name + ' calls it ' + rp.term + ', and its support team turns it on.'
+      : rp.kind === 'addon' ? ' ' + pf.name + ' allows it only with ' + rp.term + '.' : '';
+    const rpP = !rp ? '' : rp.kind === 'separate' ? ' (' + pf.name + ' calls it ' + rp.term + '.)'
+      : rp.kind === 'support' ? ' At ' + pf.name + ' you ask their support team for it (' + rp.term + ').'
+      : rp.kind === 'addon' ? ' At ' + pf.name + ' that needs ' + rp.term + '.' : '';
+    const noRp = !!rp && rp.kind === 'none';
+    const sameRp = !!rp && rp.kind === 'same';
     if (status === 'unknown') {
       if (ctx.why === 'no-received') add('unknown', 'Paste the headers of the copy the recipient received. This copy did not pass through a receiving server, so nothing was checked.', 'These headers come from a sent or draft copy. Open the message in the recipient\'s mailbox and copy its headers from there.');
       else if (ctx.why === 'two-from' || ctx.why === 'multi-domain') add('fail', 'Treat the message as suspicious: with no single From domain, DMARC cannot protect the recipient.', 'Do not trust this message. It names more than one sender, which is a common trick in forged mail.');
@@ -323,8 +339,8 @@
     const perm = auth.dkim.find(k => k.result === 'permerror');
     const temp = auth.dkim.find(k => k.result === 'temperror');
     if (!dkimAligned) {
-      if (!auth.dkim.length) add(status === 'pass' ? 'caveat' : 'fail', (status === 'pass' ? 'DMARC depends on SPF alone, and a forward breaks SPF. ' : '') + 'Turn on DKIM signing for ' + from + ' at ' + svc.t + '. Aligned DKIM lets DMARC pass, including after a forward.', 'Turn on email signing (DKIM) for ' + from + ' in the settings of ' + svc.p + '. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.', auth.spf.src);
-      else if (unaligned) add(status === 'pass' ? 'caveat' : 'fail', 'At ' + svc.t + ', set up domain authentication for ' + from + ' so the DKIM signature carries d=' + from + ' or a subdomain of it, instead of d=' + unaligned.domain + '.', 'In the settings of ' + svc.p + ', turn on domain authentication for ' + from + '. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of ' + unaligned.domain + '.', unaligned.src);
+      if (!auth.dkim.length) add(status === 'pass' ? 'caveat' : 'fail', (status === 'pass' ? 'DMARC depends on SPF alone, and a forward breaks SPF. ' : '') + 'Turn on DKIM signing for ' + from + ' at ' + svc.t + '. Aligned DKIM lets DMARC pass, including after a forward.' + dkT, 'Turn on email signing (DKIM) for ' + from + ' in the settings of ' + svc.p + '. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.' + dkP, auth.spf.src);
+      else if (unaligned) add(status === 'pass' ? 'caveat' : 'fail', 'At ' + svc.t + ', set up domain authentication for ' + from + ' so the DKIM signature carries d=' + from + ' or a subdomain of it, instead of d=' + unaligned.domain + '.' + dkT, 'In the settings of ' + svc.p + ', turn on domain authentication for ' + from + '. The service gives you a few DNS records to add, and after that your mail is signed with your own domain instead of ' + unaligned.domain + '.' + dkP, unaligned.src);
       const fkc = failed && ctx.kcCause ? ctx.kcCause(failed.signature) : null;
       if (fkc) for (const st of fkc.steps) add('fail', st.technical, st.plain, failed.src);
       else if (failed && !fw.yes) add('fail', 'The signature from d=' + failed.domain + ' broke between signing and ' + receiver + '. Look for anything that edits mail after ' + svc.t + ' signs it (a gateway, footer, disclaimer, or link rewriting), and check that the key at ' + (failed.selector || '<selector>') + '._domainkey.' + failed.domain + ' is the one it signs with.', 'Ask whoever manages your mail whether anything adds a footer, a disclaimer, or tracking links after messages leave ' + svc.p + '. That is the usual cause of a broken signature.', failed.src);
@@ -338,10 +354,13 @@
       if (s.result === 'fail' || s.result === 'softfail') add('fail', 'If this is your mail, add ' + svc.t + ' to the SPF record of ' + s.domain + (s.ip ? ' so it covers ' + s.ip : '') + '. If it is not, the SPF failure is correct.', 'If you sent this, ask whoever manages the DNS for ' + s.domain + ' to add ' + svc.p + ' to its list of allowed servers (the SPF record). The service\'s setup page gives the exact entry. If you didn\'t send it, someone else used your domain and the check correctly failed it.', s.src);
       else if (s.result === 'none') add('fail', 'Publish an SPF record for ' + s.domain + ' that lists the servers that send for it.', 'Ask whoever manages the DNS for ' + s.domain + ' to publish an SPF record listing the services that send your mail.', s.src);
       else if (s.result === 'permerror') add('fail', 'Repair the SPF record of ' + s.domain + ': check its syntax and keep it within 10 DNS lookups.', 'The SPF record for ' + s.domain + ' is broken, often because it lists too many services. Ask whoever manages its DNS to check and simplify it.', s.src);
-      else if (s.result === 'pass' && !s.relaxed && !fw.yes && (dkimAligned || unaligned || !auth.dkim.length) && status !== 'pass') add('caveat', 'Second, after DKIM: set a custom Return-Path (bounce) domain under ' + from + ' at ' + svc.t + ' so SPF aligns too.', 'Once the signature is fixed, you can also give ' + svc.p + ' a custom return address on ' + from + '. Services call it a custom return path or sending domain. It\'s optional.', s.src);
+      else if (s.result === 'pass' && !s.relaxed && !fw.yes && (dkimAligned || unaligned || !auth.dkim.length) && status !== 'pass' && sameRp) add('caveat', 'At ' + pf.name + ', the ' + su.dkim + ' setup also sets the Return-Path (bounce) domain under ' + from + ', so SPF aligns from the same setup.', 'The same setup also puts the hidden return address (Return-Path) on ' + from + ', so both checks match. There is no second step.', s.src);
+      else if (s.result === 'pass' && !s.relaxed && !fw.yes && (dkimAligned || unaligned || !auth.dkim.length) && status !== 'pass' && !noRp) add('caveat', 'Second, after DKIM: set a custom Return-Path (bounce) domain under ' + from + ' at ' + svc.t + ' so SPF aligns too.' + rpT, 'Once the signature is fixed, you can also give ' + svc.p + ' a custom return address on ' + from + '. ' + (rp ? '' : 'Services call it a custom return path or sending domain. ') + 'It\'s optional.' + rpP, s.src);
     }
     if (status === 'pass') {
-      if (!spfAligned && s.result === 'pass' && dkimAligned) add('pass', 'Alignment comes from DKIM alone, which is enough. For SPF to align too, set a custom Return-Path domain under ' + from + ' at ' + svc.t + '.', 'Nothing needs fixing. If you want both checks to match, give ' + svc.p + ' a custom return address on ' + from + ' (often called a custom return path).', s.src);
+      if (!spfAligned && s.result === 'pass' && dkimAligned && noRp) add('pass', 'Alignment comes from DKIM alone, which is enough. ' + pf.name + ' keeps its own domain in the Return-Path and offers no custom one.', 'Nothing needs fixing. ' + pf.name + ' always uses its own return address, and the signature is enough.', s.src);
+      else if (!spfAligned && s.result === 'pass' && dkimAligned && sameRp) add('pass', 'Alignment comes from DKIM alone, which is enough. At ' + pf.name + ', the ' + su.dkim + ' setup also covers the Return-Path domain, so completing it aligns SPF too.', 'Nothing needs fixing. If you want both checks to match, finish the ' + su.dkim + ' setup at ' + pf.name + ', which also sets the return address.', s.src);
+      else if (!spfAligned && s.result === 'pass' && dkimAligned) add('pass', 'Alignment comes from DKIM alone, which is enough. For SPF to align too, set a custom Return-Path domain under ' + from + ' at ' + svc.t + '.' + rpT, 'Nothing needs fixing. If you want both checks to match, give ' + svc.p + ' a custom return address on ' + from + (rp ? '.' : ' (often called a custom return path).') + rpP, s.src);
       // A mailbox provider's own domain is not the reader's to change.
       // Not when the record check found a stronger policy published today.
       const stronger = !!ctx.rc && ctx.rc.results.some(x => x.key === 'dmarc' && x.policy && x.policy !== 'none');

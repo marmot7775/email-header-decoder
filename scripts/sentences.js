@@ -282,6 +282,41 @@ CASES.push(
   ['rules: not written for a mailbox provider\'s own domain, so the delivery line speaks', rcv({ ar: 'dkim=pass header.d=gmail.com header.s=g1; spf=pass smtp.mailfrom=pat@gmail.com; dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=gmail.com', sigs: [['gmail.com', 'g1']], from: 'Pat <pat@gmail.com>' })],
 );
 
+// Where each entry of src/platform-setup.js was read, on 2026-12-20.
+const SETUP_SOURCES = {
+    'SendGrid': 'https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication',
+    'Amazon SES': 'https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim-easy.html and https://docs.aws.amazon.com/ses/latest/dg/mail-from.html',
+    'Mailchimp': 'https://mailchimp.com/help/set-up-email-domain-authentication/',
+    'Mandrill': 'https://mailchimp.com/developer/transactional/docs/authentication-delivery/',
+    'HubSpot': 'https://knowledge.hubspot.com/domains-and-urls/connect-your-email-sending-domain and https://knowledge.hubspot.com/marketing-email/understand-email-sending-in-hubspot',
+    'Klaviyo': 'https://help.klaviyo.com/hc/en-us/articles/115000357752',
+    'Constant Contact': 'https://knowledgebase.constantcontact.com/articles/KnowledgeBase/5865-overview-of-what-is-involved-in-the-authentication-process',
+    'Marketo': 'https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/email-marketing/deliverability/set-up-a-custom-dkim-signature and https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-29420',
+    'Postmark': 'https://postmarkapp.com/support/article/setting-up-dkim-for-your-domain and https://postmarkapp.com/support/article/910-how-do-i-add-a-custom-return-path',
+    'Mailjet': 'https://documentation.mailjet.com/hc/en-us/articles/360049641733 and https://documentation.mailjet.com/hc/en-us/articles/360047253194',
+    'Campaign Monitor': 'https://help.campaignmonitor.com/s/article/manage-your-own-authentication',
+    'Customer.io': 'https://docs.customer.io/journeys/authentication/',
+    'Zendesk': 'https://support.zendesk.com/hc/en-us/articles/4408822303386-Digitally-signing-your-email-with-DKIM',
+    'Intercom': 'https://www.intercom.com/help/en/articles/9744849-connect-your-email-support-channel',
+    'Microsoft 365': 'https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure',
+    'Google Workspace': 'https://knowledge.workspace.google.com/admin/security/set-up-dkim',
+    'ActiveCampaign': 'https://help.activecampaign.com/hc/en-us/articles/360015584680-Set-up-your-sending-domain',
+  };
+
+// The fixes in a sending service's own words (src/platform-setup.js).
+// A platform header makes the name high confidence.
+const UNAL = (d, s) => 'dkim=pass header.d=' + d + ' header.s=' + s + '; spf=pass smtp.mailfrom=b@bounce.' + d + '; ' + REJECT;
+const OWN_DKIM = (rp) => 'dkim=pass header.d=shop.example header.s=s1; spf=pass smtp.mailfrom=b@' + rp + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example';
+CASES.push(
+  ['setup names: SendGrid, where one setup covers the signature and the return address', rcv({ ar: UNAL('sendgrid.net', 'smtpapi'), sigs: [['sendgrid.net', 'smtpapi']], extra: ['X-SG-EID: SyntheticEid'] })],
+  ['setup names: Amazon SES, where the return address is its own setting', rcv({ ar: UNAL('amazonses.com', 'ses1'), sigs: [['amazonses.com', 'ses1']], extra: ['X-SES-Outgoing: 2026.10.23-198.51.100.7'] })],
+  ['setup names: Mailjet with no signature, where support sets the return address', rcv({ ar: 'spf=pass smtp.mailfrom=b@bnc3.mailjet.com; dkim=none; ' + REJECT, extra: ['X-MJ-Mid: SyntheticMid'] })],
+  ['setup names: Constant Contact pass, which offers no custom return address', rcv({ ar: OWN_DKIM('in.constantcontact.com'), sigs: [['shop.example', 's1']], extra: ['X-Roving-ID: 1234.5678'] })],
+  ['setup names: Postmark pass, signed by the sender, return address not yet set', rcv({ ar: OWN_DKIM('pm.mtasv.net'), sigs: [['shop.example', 's1']], extra: ['X-PM-Message-Id: 00000000-synthetic'] })],
+  ['setup names: Klaviyo pass, where finishing the domain setup sets the return address', rcv({ ar: 'dkim=pass header.d=klaviyomail.com header.s=kl; ' + OWN_DKIM('send.klaviyomail.com'), sigs: [['shop.example', 's1'], ['klaviyomail.com', 'kl']], above: ['Return-Path: <b@send.klaviyomail.com>'] })],
+  ['setup names: HubSpot, where the return address needs a paid extra', rcv({ ar: UNAL('hubspotemail.net', 'hs1'), sigs: [['hubspotemail.net', 'hs1']], extra: ['X-HS-Cid: synthetic'] })],
+);
+
 function run(name, text, check, rec) {
   const r = HA.analyze(text, check || rec ? { keyCheck: check, recordCheck: rec } : undefined);
   if (!r.finding) throw new Error(name + ': no finding');
@@ -484,6 +519,8 @@ function render() {
   }
   md += '\n## Delivery sources\n\n';
   md += SOURCES.map(x => x.join(': ')).join('\n\n') + '\n';
+  md += '\n## Setup names by sending service\n\nRead from each service\'s own documentation on 2026-12-20. A service not listed gets the generic fix.\n\n';
+  md += Object.keys(HA.platformSetup.SETUP).map((n) => { const x = HA.platformSetup.SETUP[n], r = x.rp; return n + ': ' + x.dkim + ', under ' + x.where + '. Return path: ' + (!r ? 'not stated' : r.kind === 'same' ? 'set by the same setup' : r.kind === 'none' ? 'no custom one offered' : (r.kind === 'addon' ? 'only with ' : '') + r.term + (r.kind === 'support' ? ', turned on by support' : '') + (r.where ? ', on ' + r.where : '')) + '. ' + SETUP_SOURCES[n]; }).join('\n\n') + '\n';
   md += '\n## Bulk sender rules labels\n\n';
   md += Object.keys(HA.finding.RULES_UI).map(k => k + ': ' + HA.finding.RULES_UI[k]).join('\n\n') + '\n';
   md += '\n## Signal questions\n\n';
@@ -511,4 +548,4 @@ function render() {
 const OUT = path.join(__dirname, '..', 'docs', 'sentences.md');
 if (require.main === module) fs.writeFileSync(OUT, render());
 
-module.exports = { CASES, run, lines, ruleLines, meanings, wholeDomain, bounces, render, OUT };
+module.exports = { SETUP_SOURCES, CASES, run, lines, ruleLines, meanings, wholeDomain, bounces, render, OUT };
