@@ -913,7 +913,7 @@
   };
   copyButton('copy-report', false);
   copyButton('copy-hidden', true);
-  $('clear').addEventListener('click', () => { $('headers').value = ''; sample = ''; run(false); $('headers').focus(); });
+  $('clear').addEventListener('click', () => { $('headers').value = ''; sample = ''; batch = null; renderBatch(); run(false); $('headers').focus(); });
   const loadSample = (key, scroll) => {
     const b = document.querySelector('[data-sample="' + key + '"]');
     $('headers').value = window.SAMPLES[key];
@@ -944,8 +944,9 @@
     announce('Nothing to read. ' + text);
     renderCompare(false);
   }
-  function loadFile(f) {
+  function loadFile(f, scroll) {
     if (!f) return;
+    const go = scroll !== false;
     const reader = new FileReader();
     reader.onload = () => {
       let bytes = new Uint8Array(reader.result);
@@ -958,7 +959,7 @@
         fileOf = null; sample = '';
         if (!m.ok) { $('headers').value = ''; fileProblem(HA.msg.UI[m.why] || HA.msg.UI.damaged); return; }
         $('headers').value = m.headers;
-        run(true);
+        run(go);
         if (R && R.input.blockFound) $('read-as').textContent = ($('read-as').textContent + ' ' + HA.msg.UI.read).trim();
         return;
       }
@@ -968,19 +969,76 @@
       $('headers').value = new TextDecoder().decode(bytes.subarray(0, MAX_READ));
       fileOf = { shown: $('headers').value, exact, truncated: f.size > MAX_VERIFY };
       sample = '';
-      run(true);
+      run(go);
     };
     reader.readAsArrayBuffer(f.size > MAX_VERIFY ? f.slice(0, MAX_VERIFY) : f);
+  }
+  // Several files at once: one row each (src/batch.js), then the first
+  // one opened in full. A row's file is read again when it is opened, the
+  // same way a single file is, so nothing but the rows is kept. Opening a
+  // row is a read like any other and sends the same usage note.
+  const BT = HA.batch;
+  let batch = null;
+  function headersOf(f) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve('');
+      reader.onload = () => {
+        let bytes = new Uint8Array(reader.result);
+        if (HA.msg.isMsg(bytes)) { const m = HA.msg.read(bytes); resolve(m.ok ? m.headers : ''); return; }
+        if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3);
+        resolve(new TextDecoder().decode(bytes.subarray(0, MAX_READ)));
+      };
+      reader.readAsArrayBuffer(f.size > MAX_VERIFY ? f.slice(0, MAX_VERIFY) : f);
+    });
+  }
+  function renderBatch() {
+    const box = $('batch');
+    $('batch-wrap').hidden = !batch;
+    if (!batch) { box.innerHTML = ''; return; }
+    const sum = BT.summary(batch.rows);
+    let h = '<h2 id="h-batch">' + esc(BT.UI.head) + '</h2><p class="fpara">' + esc(sum.plain) + '</p><p class="note-line">' + esc(BT.UI.hint) + (batch.over ? ' ' + esc(BT.UI.over) : '') + '</p>';
+    h += '<table class="cmp batch"><thead><tr>' + BT.COLS.map(c => '<th scope="col">' + esc(c[1]) + '</th>').join('') + '</tr></thead><tbody>';
+    batch.rows.forEach((r, i) => {
+      const on = i === batch.open;
+      h += '<tr' + (on ? ' class="on"' : '') + '><th scope="row"><button class="link-btn" type="button" data-batch="' + i + '"' + (on ? ' aria-current="true"' : '') + '>' + esc(r.name) + '</button></th>' +
+        BT.COLS.slice(1).map(c => '<td data-l="' + esc(c[1]) + '">' + (c[0] === 'result' ? chip(r.state, r.result) : c[0] === 'rules' && r.rules ? '<span class="' + r.rulesState + '">' + esc(r.rules) + '</span>' : esc(r[c[0]]) || '<span class="absent">' + esc(BT.UI.none) + '</span>') + '</td>').join('') + '</tr>';
+    });
+    h += '</tbody></table><p class="tools"><button class="btn small" type="button" id="batch-copy">' + esc(BT.UI.copy) + '</button></p>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-batch]').forEach(b => b.addEventListener('click', () => openBatch(Number(b.dataset.batch), true)));
+    const cb = $('batch-copy');
+    cb.addEventListener('click', () => {
+      copyText(BT.tsv(batch.rows)).then(() => { cb.textContent = 'Copied'; $('live').textContent = 'Table copied.'; }, () => { cb.textContent = 'Copy blocked'; $('live').textContent = 'The browser blocked the copy.'; });
+      setTimeout(() => { cb.textContent = BT.UI.copy; }, 2000);
+    });
+  }
+  function openBatch(i, scroll) {
+    if (!batch || !batch.files[i]) return;
+    batch.open = i;
+    renderBatch();
+    loadFile(batch.files[i], scroll);
+  }
+  function loadFiles(list) {
+    const all = Array.from(list || []);
+    if (all.length < 2) { batch = null; renderBatch(); loadFile(all[0], true); return; }
+    const files = all.slice(0, BT.MAX);
+    Promise.all(files.map(headersOf)).then((texts) => {
+      const rows = texts.map((t, i) => { let r = null; try { r = t ? HA.analyze(t) : null; } catch (e) { r = null; } return BT.row(r, files[i].name); });
+      batch = { files, rows, open: 0, over: all.length > files.length };
+      openBatch(0, false);
+      $('batch-wrap').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
   }
   const panel = $('input-panel');
   panel.addEventListener('dragover', (e) => { e.preventDefault(); panel.classList.add('drop'); });
   panel.addEventListener('dragleave', () => panel.classList.remove('drop'));
   panel.addEventListener('drop', (e) => {
     e.preventDefault(); panel.classList.remove('drop');
-    loadFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+    loadFiles(e.dataTransfer && e.dataTransfer.files);
   });
   const picker = $('eml-file');
-  picker.addEventListener('change', () => { loadFile(picker.files && picker.files[0]); picker.value = ''; });
+  picker.addEventListener('change', () => { const fs = Array.from(picker.files || []); picker.value = ''; loadFiles(fs); });
 
   // One visit note per page load, before anything is read, so a visitor who
   // leaves without pasting headers still shows. Tool and linking host only.

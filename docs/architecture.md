@@ -287,6 +287,13 @@ with why not-msg, damaged, or no-headers. ui/app.js loadFile calls it
 when a file starts with the compound file magic number, then runs the
 headers as pasted text. bin/header-decoder.js does the same.
 
+Several messages
+src/batch.js row(R, name) gives { name, read, status, state, result,
+from, spf, dkim, dmarc, service, rules, rulesState }, summary(rows) a
+Sentence that counts the results, and tsv(rows) the table as text.
+ui/app.js loadFiles reads each file's headers, renders the table, and
+keeps the File objects so a selected row goes through loadFile.
+
 Setup names
 src/platform-setup.js maps a platform name to { dkim, where, rp },
 where rp is null or { kind: same | separate | support | addon | none,

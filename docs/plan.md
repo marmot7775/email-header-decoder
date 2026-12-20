@@ -434,6 +434,14 @@ is handed out only after that. Status as of 2026-12-14.
    tool route a .msg through it. Every walk is bounded, and a file it
    cannot follow ends as damaged. Tests 430 to 438.
 
+25 Several messages at once.                               DONE
+   src/batch.js turns each analyzed message into a row and counts
+   how they ended. The page takes several files from the picker or a
+   drop, shows the table above the results with a Copy table button
+   (tab separated, for a spreadsheet), and opens a row in full when
+   its file name is selected. The terminal tool's --table prints the
+   same rows. Tests 439 to 444.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -981,3 +989,11 @@ Decisions
             says it has none. The hop timeline from the same list was
             dropped, because the Path section already draws a bar per
             hop scaled to the delay.
+2026-12-20  Several messages at once, from the same list of six. The
+            table is for an audit's sample folder or a seed test. It
+            keeps to facts each message already shows, with no
+            address in any row, and draws no conclusion across rows
+            beyond the count. Fifty files at most, so a mistaken drop
+            of a whole mailbox cannot freeze the tab. Building the
+            table sends no usage note. Opening a row does, as one
+            read. The file button now reads Choose files.

@@ -150,6 +150,10 @@ First release
     the page reads the headers it holds. A sent copy has none, and
     the page says so.
 
+25. (Added 2026-12-20.) Several messages at once. Choose or drop up to
+    50 files for a table with one row each, which copies into a
+    spreadsheet. Select a row to read that message in full.
+
 Parked
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).

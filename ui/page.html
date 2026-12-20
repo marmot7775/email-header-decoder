@@ -325,6 +325,13 @@ button { font: inherit; cursor: pointer; }
   .cmp td { border-top: 0; padding-top: 0; }
   .cmp td::before { content: attr(data-l) ": "; color: var(--muted); }
 }
+.batch tbody th { width: auto; font-weight: 400; }
+.batch tr.on th, .batch tr.on td { background: var(--primary-subtle); }
+.batch .link-btn { text-align: left; overflow-wrap: anywhere; font-weight: 600; }
+.batch td .fail { color: var(--fail); } .batch td .caveat { color: var(--caveat); } .batch td .pass { color: var(--pass); }
+#batch .tools { margin: 12px 0 0; }
+.batch thead th, .batch td:nth-child(n+4):nth-child(-n+6) { overflow-wrap: normal; white-space: nowrap; }
+@media (max-width: 640px) { .batch td:nth-child(n+4):nth-child(-n+6) { white-space: normal; } }
 .bounce .bitem { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 .bounce .bitem:first-of-type { border-top: 0; padding-top: 0; }
 .bounce .said { margin: 8px 0 0; padding: 10px 12px; background: var(--code-bg, var(--raised)); border-radius: 6px; font-family: var(--font-mono); font-size: var(--font-sm); overflow-wrap: anywhere; white-space: pre-wrap; max-width: 72ch; }
@@ -576,8 +583,8 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
     <div class="actions">
       <button class="btn primary" id="go" type="button">Analyze headers</button>
       <button class="btn" id="clear" type="button">Clear</button>
-      <input class="sr-only file-input" id="eml-file" type="file" accept=".eml,.msg,.txt,message/rfc822,application/vnd.ms-outlook">
-      <label class="btn file-btn" for="eml-file">Choose a file</label>
+      <input class="sr-only file-input" id="eml-file" type="file" multiple accept=".eml,.msg,.txt,message/rfc822,application/vnd.ms-outlook">
+      <label class="btn file-btn" for="eml-file">Choose files</label>
       <span class="spacer"></span>
       <span class="samples">Try a sample:
         <button class="link-btn" type="button" data-sample="gmail">Gmail pass</button>
@@ -591,6 +598,10 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
     </div>
     <p class="hint"><a href="#h-how">How to copy the headers from your mail program</a></p>
   </section>
+
+  <div id="batch-wrap" class="wrap" hidden>
+    <section class="card" id="batch" aria-labelledby="h-batch"></section>
+  </div>
 
   <div id="results" class="wrap" hidden>
     <div class="toolbar">
@@ -647,7 +658,7 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
       <dt>Outlook and Outlook on the web</dt><dd>Open the message, select More actions, then View, then View message details. Copy everything in the box.</dd>
       <dt>Classic Outlook for Windows</dt><dd>Drag the message from Outlook to your desktop, which saves it as a .msg file, then drop that file on the paste box. Or double-click the message to open it, then select File, then Properties. The headers are in the Internet headers box.</dd>
       <dt>Apple Mail</dt><dd>Select the message, then View, Message, Raw Source.</dd>
-      <dt>Any client</dt><dd>Save the message as an .eml file, then choose it with Choose a file or drop it on the paste box. The finding reads only the headers. The signature check also reads the body, which is why a whole file gives it a firm answer.</dd>
+      <dt>Any client</dt><dd>Save the message as an .eml file, then choose it with Choose files or drop it on the paste box. Choose or drop several files to get one line for each, side by side. The finding reads only the headers. The signature check also reads the body, which is why a whole file gives it a firm answer.</dd>
     </dl>
     <p class="note-line">Use the copy the recipient received. A copy from the Sent folder never passed through the receiving server, so it carries no authentication results.</p>
 
