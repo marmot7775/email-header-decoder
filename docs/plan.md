@@ -997,3 +997,12 @@ Decisions
             of a whole mailbox cannot freeze the tab. Building the
             table sends no usage note. Opening a row does, as one
             read. The file button now reads Choose files.
+2026-12-20  The delay in the finding (Neil: yes to the slowest hop
+            idea). The longest wait shows under its own label when it
+            reaches an hour. Only a wait whose later stamp the
+            receiver wrote counts, so a sender cannot plant one. Any
+            clock disagreement on the path, or a stamp with no usable
+            zone at either end, and nothing is said. A sender's queue
+            and a receiver's deferral look the same in the stamps, so
+            the sentence names both and picks neither. The status and
+            headline do not move.

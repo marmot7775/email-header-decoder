@@ -123,6 +123,7 @@ const CASES = [
   ['pass for a From domain that mixes Latin and Cyrillic letters', rcv({ ar: 'dkim=pass header.d=xn--shp-ted.example header.s=s1; spf=pass smtp.mailfrom=orders@xn--shp-ted.example; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--shp-ted.example', sigs: [['xn--shp-ted.example', 's1']], from: 'Shop <orders@xn--shp-ted.example>' })],
   ['pass for a From domain in Cyrillic letters that read as Latin', rcv({ ar: 'dkim=pass header.d=xn--80ak6aa92e.com header.s=s1; spf=pass smtp.mailfrom=orders@xn--80ak6aa92e.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--80ak6aa92e.com', sigs: [['xn--80ak6aa92e.com', 's1']], from: 'Apple <orders@xn--80ak6aa92e.com>' })],
   ['pass for a From domain that mixes alphabets with no Latin twin', rcv({ ar: 'spf=pass smtp.mailfrom=orders@xn--shpp-14d.example; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--shpp-14d.example', from: 'Shop <orders@xn--shpp-14d.example>' })],
+  ['pass after a three hour wait on the way in', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; ' + ESP_SPF + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example', sigs: [['shop.example', 's1']], extra: ['Received: from app1.shop.example (app1.shop.example [10.0.0.5]) by o1.sender.example with ESMTP id q1; Fri, 23 Oct 2026 06:02:00 +0000'] })],
 ];
 
 // The signature check, per outcome. Each check is written out by hand, in
@@ -347,6 +348,7 @@ function lines(f, full) {
   if (f.consequence) pair('Policy', f.consequence); else out.push(['Policy', 'none written']);
   if (f.delivery) pair('Delivery', f.delivery); else out.push(['Delivery', 'none written']);
   ruleLines(f, full).forEach(x => out.push(x));
+  pair('Delay', f.wait);
   f.details.forEach((s, i) => pair('Detail ' + (i + 1), s));
   f.fixes.forEach((s, i) => pair('Fix ' + (i + 1), s));
   f.flags.forEach((s, i) => pair('Flag ' + (i + 1), s));

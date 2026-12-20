@@ -83,6 +83,11 @@ Live at https://headers.dns-audit.com, part of
 - **It checks the bulk sender rules.** One card sets the message
   beside the sender rules Gmail, Yahoo, and Outlook.com publish, rule
   by rule, and names each one that falls short.
+- **It says when a message sat somewhere.** When the longest wait
+  on the way in reaches an hour, the finding names the server that
+  held the message and the one that took it next. Only stamps the
+  receiving system wrote count, and a clock that disagrees means
+  nothing is said.
 - **Evidence points at its source.** In Technical details, select a
   line reference and the raw header lines it came from light up.
 - **It says what headers can't show** instead of guessing.

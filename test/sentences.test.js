@@ -49,7 +49,7 @@ test('sentences: no two cases share a cause and its limits', () => {
     const rc = f.recordCheck ? f.recordCheck.results.flatMap(x => [x.line].concat(x.notes)) : [];
     // A rules case is there for its rows.
     const ru = f.rules ? f.rules.rows.map(r => r.line) : [];
-    const key = [c].concat(f.limits, kc, rc, sg, ru).map(s => s.technical + '\n' + s.plain).join('\n');
+    const key = [c].concat(f.limits, kc, rc, sg, ru, f.wait ? [f.wait] : []).map(s => s.technical + '\n' + s.plain).join('\n');
     assert.ok(!seen.has(key), name + ' and ' + seen.get(key) + ' produce the same cause: ' + c.technical);
     seen.set(key, name);
   }
