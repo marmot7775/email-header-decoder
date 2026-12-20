@@ -135,6 +135,10 @@ src/parse.js      Text in, field list out. Finds the header block
                   RFC 2047, parses addresses, dates, comments, and
                   tag=value lists. Nothing downstream re-reads raw
                   text.
+src/msg.js        The internet headers out of an Outlook .msg file:
+                  a Compound File Binary reader that takes the one
+                  stream holding PR_TRANSPORT_MESSAGE_HEADERS from the
+                  top of the file. No body, no attachment.
 src/psl.js        Organizational domain from an abbreviated public
                   suffix list, RFC 7489 style.
 src/received.js   Received fields into a chronological hop chain
@@ -454,6 +458,15 @@ failure. There is no score, and the card never says the sender is a
 bulk sender, since one message cannot show volume. Where the card
 shows, the delivery sentence that only restates those rules is not
 written. Read the three provider pages again before changing a row.
+
+Outlook .msg files (2026-12-20). A dropped or chosen .msg is read by
+src/msg.js, which puts its headers in the box as pasted text. A .msg
+is not the message as sent, so no bytes are kept for the signature
+check and a failure there reads as could not confirm. Headers of a
+message attached inside the file are never read. A file with no
+headers stream (a sent copy, a draft, internal Exchange mail) gets a
+sentence saying so, not a finding. test/msg-build.js writes the
+synthetic files; a real .msg is never committed.
 
 Setup names (2026-12-20). A fix names the service's own setting and
 where it lives only when the platform is named with high confidence

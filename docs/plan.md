@@ -426,6 +426,14 @@ is handed out only after that. Status as of 2026-12-14.
    all. fixesOf adds it to the DKIM fixes and the return path fixes at
    high platform confidence. Tests 424 to 429.
 
+24 Outlook .msg files.                                     DONE
+   src/msg.js reads a Compound File Binary file (MS-CFB): the DIFAT
+   and FAT, the directory, the mini stream, and from the root storage
+   the stream __substg1.0_007D001F or 001E, which holds the headers
+   the message arrived with. The page's file reader and the terminal
+   tool route a .msg through it. Every walk is bounded, and a file it
+   cannot follow ends as damaged. Tests 430 to 438.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -963,3 +971,13 @@ Decisions
             so the page no longer suggests a custom one there.
             HubSpot's return path needs a dedicated IP or the
             transactional add-on, as its docs say.
+2026-12-20  Outlook .msg files, from the same list of six. Dropping an
+            .eml already worked, so only .msg was new. Checked while
+            building against an independent reader (olefile) on the
+            synthetic files and on a public sample .msg, kept outside
+            the repo. Only the headers property is read, so a .msg is
+            pasted text to the signature check. No fallback builds
+            headers from other properties: a file without the stream
+            says it has none. The hop timeline from the same list was
+            dropped, because the Path section already draws a bar per
+            hop scaled to the delay.

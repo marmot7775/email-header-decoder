@@ -146,6 +146,10 @@ First release
     and where to find it, for 17 services, read from each vendor's
     documentation.
 
+24. (Added 2026-12-20.) Outlook .msg files. Drop or choose one and
+    the page reads the headers it holds. A sent copy has none, and
+    the page says so.
+
 Parked
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).

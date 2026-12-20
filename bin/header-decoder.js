@@ -43,13 +43,17 @@ function parseArgs(argv) {
 // A message file is read as bytes: latin1 keeps each one, which the
 // signature check needs, and the page reads a dropped file the same way.
 async function read(file, lookup) {
-  const exact = fs.readFileSync(file === '-' ? 0 : file).toString('latin1');
-  const text = Buffer.from(exact, 'latin1').toString('utf8');
+  const buf = fs.readFileSync(file === '-' ? 0 : file);
+  // An Outlook .msg: its headers stream is the input, as pasted text.
+  let msg = null;
+  if (HA.msg.isMsg(buf)) { msg = HA.msg.read(new Uint8Array(buf)); if (!msg.ok) throw new Error(HA.msg.UI[msg.why]); }
+  const exact = msg ? msg.headers : buf.toString('latin1');
+  const text = msg ? msg.headers : buf.toString('utf8');
   let R = HA.analyze(text);
   if (lookup && R.finding) {
     const f = (u, o) => fetch(u, o);
     const subtle = globalThis.crypto && globalThis.crypto.subtle ? globalThis.crypto.subtle : null;
-    const keyCheck = await HA.dkimkey.checkAll(exact, f, { source: 'file', encoding: 'latin1', subtle }).catch(() => null);
+    const keyCheck = await HA.dkimkey.checkAll(exact, f, msg ? { source: 'paste', encoding: 'utf8', subtle } : { source: 'file', encoding: 'latin1', subtle }).catch(() => null);
     const recordCheck = await HA.dnsrecords.checkAll(R, f, {}).catch(() => null);
     R = HA.analyze(text, { keyCheck, recordCheck });
   }

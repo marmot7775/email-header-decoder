@@ -281,6 +281,12 @@ slowestIdx, clockSkew, originIp), decoded (filters, platform,
 list, notes), bounce (null, or a returned message read), fields,
 flags (hidden-characters and bounce among them).
 
+Outlook files
+src/msg.js read(bytes) returns { ok, headers } or { ok: false, why }
+with why not-msg, damaged, or no-headers. ui/app.js loadFile calls it
+when a file starts with the compound file magic number, then runs the
+headers as pasted text. bin/header-decoder.js does the same.
+
 Setup names
 src/platform-setup.js maps a platform name to { dkim, where, rp },
 where rp is null or { kind: same | separate | support | addon | none,
