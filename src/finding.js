@@ -1093,6 +1093,8 @@
     else if (status === 'error') who.push(techOnly(say('caveat', 'DMARC could not be evaluated for ' + fd + ', so the result says nothing about the author domain.', 'The sender check (DMARC) couldn\'t run for ' + fd + ', so the headers can\'t prove who sent this.', dm.src)));
     else if (status === 'unknown' && (ctx.why === 'two-from' || ctx.why === 'multi-domain')) who.push(say('fail', 'There is no single From domain, so DMARC protects no author domain here.', 'The message names more than one sender, which is a common trick in forged mail.', alignment.from.src));
     for (const x of flags) who.push(x);
+    const young = newDomainOf(ctx);
+    if (young) who.push(young);
     const blind = status === 'unknown' && !who.length;
     const worst = (list) => ['fail', 'caveat'].find(st => list.some(x => x.state === st)) || 'unknown';
     const sender = who.length
@@ -1165,6 +1167,34 @@
       'Hop ' + (h.index + 1) + ' waited ' + R.fmtDur(h.delaySec) + ': ' + held + ' is stamped ' + at(p.time) + ' and ' + took + ' ' + at(h.time) + '. Either the earlier server queued the message or the later one deferred it (greylisting or throttling) until a retry; the Received fields do not say which.' + (senderSide ? ' The earlier stamp was written on the sender\'s side.' : ''),
       'The message waited ' + R.plainDur(h.delaySec) + ' at ' + held + ' before ' + took + ' took it. Either the first server was slow to pass it on, or the second turned it away for a while and it was sent again. The delivery stamps don\'t say which.',
       [p.src[0], h.src[0]]);
+  }
+
+  // A From domain registered less than NEW_DOMAIN_DAYS before the message
+  // arrived (Neil, 2026-12-20: 90 days, the age in the words, a caveat and
+  // never more). Only after the record check, from the registry's date via
+  // dns-audit.com. Age is measured to the receiver's last stamp, else the
+  // Date field, else the day of the check. An older domain, a date after
+  // arrival, or no date at all says nothing: an old domain proves nothing.
+  const NEW_DOMAIN_DAYS = 90;
+  function newDomainOf(ctx) {
+    const rec = ctx.recordCheck, age = rec && rec.age;
+    if (!age) return null;
+    const reg = Date.parse(age.registered + 'T00:00:00Z');
+    if (isNaN(reg)) return null;
+    const hops = ctx.chain ? ctx.chain.hops : [];
+    const last = hops.length ? hops[hops.length - 1] : null;
+    const date = ctx.message && ctx.message.date;
+    const arrived = last && last.time !== null ? last.time : date && date.time !== null && date.time !== undefined ? date.time : null;
+    const base = arrived !== null ? arrived : rec.at;
+    const days = Math.floor((base - reg) / 86400000);
+    if (!(days >= 0 && days < NEW_DOMAIN_DAYS)) return null;
+    const n = days === 0 ? 'the same day' : (days < 10 ? ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][days] : String(days)) + ' day' + (days === 1 ? '' : 's') + ' before';
+    const when = arrived !== null ? (days === 0 ? 'the same day this message arrived' : n + ' this message arrived') : (days === 0 ? 'today' : n + ' today');
+    const src = ctx.alignment.from.src;
+    return say('caveat',
+      'RDAP gives ' + age.registered + ' as the registration date of ' + age.domain + ', ' + (days === 0 ? 'the same day as ' : days + ' day' + (days === 1 ? '' : 's') + ' before ') + (arrived !== null ? 'the message arrived' : 'this check') + '. Domains under ' + NEW_DOMAIN_DAYS + ' days old are common in phishing; age alone does not make a message malicious.',
+      'The sender\'s domain ' + age.domain + ' was registered ' + when + '. New domains are common in scams, and also in new businesses and sales campaigns. Check that you expected mail from it.',
+      src);
   }
 
   function build(ctx) {

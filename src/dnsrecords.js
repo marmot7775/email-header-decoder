@@ -315,6 +315,26 @@
     return Object.assign(b, { selector: sel });
   }
 
+  const AGE_URL = 'https://dns-audit.com/api/domain-age?domain=';
+  // { domain, registered: 'YYYY-MM-DD' } or null. A plain GET with no
+  // custom headers, so the browser sends no preflight.
+  async function domainAge(name, fetchFn, timeoutMs) {
+    let timer;
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeout = new Promise(resolve => { timer = setTimeout(() => { if (ctl) ctl.abort(); resolve(null); }, timeoutMs || 8000); });
+    try {
+      const req = fetchFn(AGE_URL + encodeURIComponent(name), { signal: ctl ? ctl.signal : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' })
+        .then(r => r.ok ? r.json() : null);
+      const res = await Promise.race([req, timeout]);
+      if (!res || res.status !== 'ok' || typeof res.registered !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(res.registered) || typeof res.domain !== 'string' || !K.NAME_OK.test(res.domain)) return null;
+      return { domain: res.domain.toLowerCase(), registered: res.registered };
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function checkAll(R, fetchFn, opts) {
     opts = opts || {};
     const cache = new Map();
@@ -352,16 +372,23 @@
     const origin = R.chain && !R.chain.trust.originPrivate ? ipParse(R.chain.originIp) : null;
     const ptrJob = origin ? ptrCheck(origin, q).then(p => Object.assign(p, { ip: R.chain.originIp })) : Promise.resolve(null);
 
-    const [dmarc, orgList, spfRes, bimi, ptr] = await Promise.all([dmarcJob, orgJob, spfJob, bimiJob, ptrJob]);
+    // When the From domain was registered, from dns-audit.com, which reads
+    // it from the registry by RDAP. Only the From domain is sent. Anything
+    // short of a date is null: the page says nothing rather than guess.
+    // Only when the caller asks (opts.age): the page does, and the terminal
+    // tool and the MCP server do not, so they still ask only the resolver.
+    const ageJob = opts.age && from && K.NAME_OK.test(from) ? domainAge(from, fetchFn, opts.timeoutMs) : Promise.resolve(null);
+
+    const [dmarc, orgList, spfRes, bimi, ptr, age] = await Promise.all([dmarcJob, orgJob, spfJob, bimiJob, ptrJob, ageJob]);
     const orgs = {};
     if (dmarc) orgs[from] = dmarc.org;
     for (const [d, o] of orgList) orgs[d] = o;
     const spf = spfRes ? Object.assign(spfRes, { domain: spfDomain, ip: ipText, lookups: st.lookups, voids: st.voids, visited: st.visited, record: spfRes.record || (st.visited[0] ? st.visited[0].record : '') }) : null;
     const at = opts.now !== undefined ? opts.now : Date.now();
-    return { at, day: opts.day || K.dayOf(at), from, dmarc, orgs, spf, bimi, ptr, queries };
+    return { at, day: opts.day || K.dayOf(at), from, dmarc, orgs, spf, bimi, ptr, age, queries };
   }
 
-  HA.dnsrecords = { ipParse, inNet, spfParse, spfEval, parseDmarc, walkNames, walk, walkRead, policyOf, reverseName, ptrCheck, bimiSelector, bimiCheck, checkAll };
+  HA.dnsrecords = { ipParse, inNet, spfParse, spfEval, parseDmarc, walkNames, walk, walkRead, policyOf, reverseName, ptrCheck, bimiSelector, bimiCheck, domainAge, checkAll };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.dnsrecords;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

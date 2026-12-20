@@ -218,7 +218,7 @@ function rc(table, spf, o) {
   o = o || {};
   const dmarc = rcWalk(o.from || 'shop.example', table);
   const orgs = Object.assign({ [o.from || 'shop.example']: dmarc.org }, o.orgs);
-  return Object.assign({ from: o.from || 'shop.example', dmarc, orgs, spf, bimi: o.bimi || null, ptr: o.ptr || null, queries: 4 }, RC_DAY);
+  return Object.assign({ from: o.from || 'shop.example', dmarc, orgs, spf, bimi: o.bimi || null, ptr: o.ptr || null, age: o.age || null, queries: 4 }, RC_DAY);
 }
 const RC_AR = (spf, dmarc, d) => 'dkim=pass header.d=' + (d || 'shop.example') + ' header.s=s1; spf=' + spf + ' smtp.mailfrom=b-1@shop.example smtp.remote-ip=203.0.113.90; ' + dmarc;
 const RC_DM_PASS = 'dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example';
@@ -266,6 +266,7 @@ const REC_CASES = [
   ['record check: receiver recorded iprev=fail, server name matches today', rcv({ ar: 'iprev=fail policy.iprev=203.0.113.90; ' + RC_AR('pass', RC_DM_PASS), sigs: [['shop.example', 's1']] }), rc({ 'shop.example': RC_REC }, null, { ptr: Object.assign({ name: '90.113.0.203.in-addr.arpa', ip: '203.0.113.90', status: 'record', names: [{ name: 'o1.sender.example', status: 'ok', back: true }], confirmed: true }, {}) })],
   ['record check: receiver recorded iprev=temperror, server name matches today', rcv({ ar: 'iprev=temperror policy.iprev=203.0.113.90; ' + RC_AR('pass', RC_DM_PASS), sigs: [['shop.example', 's1']] }), rc({ 'shop.example': RC_REC }, null, { ptr: Object.assign({ name: '90.113.0.203.in-addr.arpa', ip: '203.0.113.90', status: 'record', names: [{ name: 'o1.sender.example', status: 'ok', back: true }], confirmed: true }, {}) })],
   ['record check: server name lookup got no answer', RC_PASS, rc({ 'shop.example': RC_REC }, null, { ptr: Object.assign({ name: '90.113.0.203.in-addr.arpa', ip: '203.0.113.90', status: 'record', names: [{ name: 'o1.sender.example', status: 'ok', back: true }], confirmed: true }, { status: 'failed', names: [], confirmed: false }) })],
+  ['record check: From domain registered six days before the message arrived', RC_PASS, rc({ 'shop.example': RC_REC }, null, { age: { domain: 'shop.example', registered: '2026-10-17' } })],
 ];
 for (const c of REC_CASES) CASES.push([c[0], c[1], undefined, c[2]]);
 
