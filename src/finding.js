@@ -931,6 +931,32 @@
     return { key: 'bimi', title: REC_UI.bimi, domain: b.domain, kind, state, word, recorded: say('unknown', 'Receivers record BIMI in their own fields, if at all, and these headers are not read for it.', 'The headers don\'t show whether a logo was shown when the message arrived.', []), line, who, notes, facts, src, known: b.status !== 'failed' };
   }
 
+  // The receiver's iprev result (RFC 8601 2.7.3), as a fact from delivery.
+  // A fail is a caveat, never a fail: it does not touch DMARC. For mail
+  // that was forwarded or came through a list, the server it names is
+  // the forwarder's.
+  const IPREV_PLAIN = {
+    pass: ' checked the sending server\'s name (reverse DNS) when the message arrived, and it led back to the server\'s address.',
+    fail: ' found that the sending server had no name (reverse DNS), or a name that didn\'t lead back to its address, when the message arrived.',
+  };
+  function iprevSay(auth, receiver, via) {
+    const x = auth.iprev;
+    if (!x) return null;
+    const Rcv = upFirst(plainReceiver(receiver));
+    const who = x.ip ? ' for ' + x.ip + (x.name ? ' (' + x.name + ')' : '') : x.name ? ' for ' + x.name : '';
+    const T = {
+      pass: ': the client\'s PTR name resolved back to the connecting address',
+      fail: ': the connecting address had no PTR record, or its PTR name did not resolve back to it',
+      temperror: ': a DNS lookup failed for a reason that may not last',
+      permerror: ': the reverse DNS answer could not be used',
+    };
+    const state = x.result === 'pass' ? 'pass' : x.result === 'fail' ? 'caveat' : 'unknown';
+    const moved = via ? ' The message came through a ' + (via === 'list' ? 'mailing list' : 'forward') + ', so this is the ' + (via === 'list' ? 'list\'s' : 'forwarder\'s') + ' server.' : '';
+    const rules = x.result === 'fail' && !via ? ' Google\'s sender guidelines ask for valid forward and reverse DNS on every sending address.' : '';
+    return say(state, receiver + ' recorded iprev=' + x.result + who + ' at delivery' + (T[x.result] || ', a result this page does not read') + ' (RFC 8601 2.7.3).' + rules + moved,
+      Rcv + (IPREV_PLAIN[x.result] || ' couldn\'t check the sending server\'s name (reverse DNS) when the message arrived.') + (rules ? ' Gmail asks every sending server to have one that does.' : '') + (via ? ' The message was passed on, so this is the server that passed it on.' : ''), x.src);
+  }
+
   // Reverse DNS for the address the receiver saw, and whether its name
   // leads back to that address (forward confirmed).
   function recPtr(ctx, check) {
@@ -940,7 +966,9 @@
     const src = ctx.chain.trust.src || [];
     const rcv = plainReceiver(ctx.receiver), Rcv = upFirst(rcv);
     const moved = !!(ctx.fw && ctx.fw.yes) || !!(ctx.list && ctx.list.take);
-    const recorded = hop.rdns
+    const ipr = ctx.auth.iprev;
+    const recorded = ipr ? iprevSay(ctx.auth, ctx.receiver, '')
+      : hop.rdns
       ? say('unknown', ctx.receiver + '\'s Received stamp names the client ' + hop.rdns + ' for ' + p.ip + ', usually the reverse name it found at delivery.', Rcv + ' wrote down the name ' + hop.rdns + ' for the server when the message arrived.', src)
       : say('unknown', ctx.receiver + '\'s Received stamp names no reverse DNS name for ' + p.ip + '. Some receivers never write one.', Rcv + ' didn\'t write down a name for the server. Some mail systems never do.', src);
     const names = p.names.map(x => x.name);
@@ -966,6 +994,10 @@
       kind = 'unconfirmed';
       line = say('caveat', p.ip + ' has the PTR name ' + joinList(names) + ', but ' + (names.length > 1 ? 'none resolves' : 'it does not resolve') + ' back to ' + p.ip + '.' + (p.incomplete ? ' One forward query got no answer.' : '') + sendRules, 'The server at ' + p.ip + ' is named ' + joinList(names) + ', but that name doesn\'t lead back to it. Gmail asks for a name that does.', src);
     }
+    // The receiver's iprev and today's answer disagree: say so, give no reason.
+    const thenOk = ipr && ipr.result === 'pass', thenBad = ipr && ipr.result === 'fail';
+    if ((thenOk && ['none', 'unconfirmed'].includes(kind)) || (thenBad && state === 'pass'))
+      line = say(line.state, line.technical + ' ' + ctx.receiver + ' recorded iprev=' + ipr.result + ' at delivery, and this page does not say what changed.', line.plain + ' ' + Rcv + ' recorded otherwise when the message arrived. This page cannot show what changed.', uniq(line.src.concat(ipr.src)));
     return { key: 'ptr', title: REC_UI.ptr, domain: p.ip, kind, state, word, recorded, line, who: state === 'caveat' && !moved ? who : null, notes, facts, src, known: p.status !== 'failed' && !p.incomplete };
   }
 
@@ -1161,6 +1193,8 @@
     for (const k of auth.dkim) out.details.push(rowSentence(k, fd, via, kcCause(k.signature)));
     const spfRow = rowSentence(auth.spf, fd, via);
     out.details.push(spfRow);
+    const ipRow = iprevSay(auth, receiver, via);
+    if (ipRow) out.details.push(ipRow);
     const allSrc = uniq(dm.src.concat(auth.computed.src));
 
     // Reported result first; computed only when the receiver wrote none.

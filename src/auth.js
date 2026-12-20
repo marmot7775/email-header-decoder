@@ -484,6 +484,13 @@
     const arcResult = arcE ? { result: arcE.result, props: arcE.props, comments: arcE.comments, text: arcE.text, src: arcE.src.slice() } : null;
     const caE = reported('compauth')[0] || null;
     const compauth = caE ? { result: caE.result, reason: caE.reason || caE.props.reason || '', raw: caE.text, src: caE.src.slice() } : null;
+    // The receiver's own reverse DNS check (iprev, RFC 8601 2.7.3): pass
+    // when the client's PTR name resolved back to its address at delivery.
+    // The address is policy.iprev, else smtp.remote-ip; a comment that is a
+    // host name is the name the receiver found.
+    const ipE = reported('iprev')[0] || null;
+    const ipName = ipE ? ipE.comments.map(c => c.trim().replace(/\.$/, '')).find(c => /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(c) && !HA.received.isIpLiteral(c)) || '' : '';
+    const iprev = ipE ? { result: ipE.result, ip: ipE.policy.iprev || ipE.props['smtp.remote-ip'] || '', name: ipName.toLowerCase(), reason: ipE.reason, src: ipE.src.slice() } : null;
 
     const rows = dkim.concat(spf.absent ? [] : [spf]);
     const computed = computeDmarc(from, rows, dkim, spf, all, primary);
@@ -505,7 +512,7 @@
       && all.filter(r => !r.untrusted).length === 1;
     const unbackedDkim = unbacked ? { authserv: primary.authserv, src: [chain.hops[0].src[0]].concat(dkimPass.src) } : null;
     const replay = replayOf(fields, signatures, dkim, arrival);
-    const auth = { all, primary: primary ? all.indexOf(primary) : -1, primaryRule, exchangeOnline: exo, spf, dkim, signatures, receivedSpf, dmarc, computed, arc, arcResult, compauth, unbackedDkim, replay, notes };
+    const auth = { all, primary: primary ? all.indexOf(primary) : -1, primaryRule, exchangeOnline: exo, spf, dkim, signatures, receivedSpf, dmarc, computed, arc, arcResult, compauth, iprev, unbackedDkim, replay, notes };
     authNotes(auth);
     return { auth, alignment: alignmentOf(from, dkim, spf, computed) };
   }

@@ -433,6 +433,11 @@ lists it. A From that is not oversigned joins only a sign that
 counted. An SRS Return-Path is decoded and explains why SPF named
 the forwarder; it never makes a message a forward on its own.
 
+The receiver's iprev result (2026-12-18) is read from its own
+Authentication-Results only. It shows as a detail, and on the record
+check as what the receiver recorded for reverse DNS. A fail is a
+caveat and never moves the status or the headline.
+
 Palette and type use dns-audit.com's tokens and fonts. Dark and
 light both work. No horizontal scroll at 375px.
 
