@@ -159,6 +159,26 @@ footer are the shared dns-audit.com site chrome, and
 fixtures in `test/fixtures` are synthetic, and no real mail is
 committed.
 
+## From a terminal
+
+The same analysis runs without the page. From a clone of this repo:
+
+    node bin/header-decoder.js message.eml           the finding, in plain words
+    node bin/header-decoder.js --technical msg.eml   the protocol's terms, with the evidence
+    node bin/header-decoder.js --json msg.eml        the whole analysis as JSON
+    node bin/header-decoder.js --table samples/*.eml one line per message
+    pbpaste | node bin/header-decoder.js             headers from standard input
+
+Nothing is looked up unless you add `--lookup`, which sends the same
+DNS queries as the page's two buttons to cloudflare-dns.com. The
+terminal tool sends no usage note.
+
+`bin/header-decoder-mcp.js` serves the same analysis to an AI
+assistant over the Model Context Protocol, as one tool named
+`decode_headers`. In Claude Code:
+
+    claude mcp add header-decoder -- node /path/to/email-header-decoder/bin/header-decoder-mcp.js
+
 ## Author
 
 Built by [Neil Anuskiewicz](https://dns-audit.com/about), email

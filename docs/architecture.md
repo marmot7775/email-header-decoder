@@ -281,6 +281,13 @@ slowestIdx, clockSkew, originIp), decoded (filters, platform,
 list, notes), bounce (null, or a returned message read), fields,
 flags (hidden-characters and bounce among them).
 
+Outside the page
+bin/header-decoder.js and bin/header-decoder-mcp.js load the src
+list from build.js and call analyze() the way the page does: a
+terminal tool (text, --json, --table, --lookup) and an MCP server
+with one tool, decode_headers. Neither holds reading logic, and
+neither sends a usage note.
+
 Parked for later releases
 Full public suffix list. (The RFC 9989 tree walk, the link to the
 dns-audit.com audit, comparing two messages, and bounce decoding

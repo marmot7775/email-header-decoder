@@ -137,6 +137,11 @@ First release
     publish, in eight rows, with what falls short named. Direct mail
     only. Volume, spam rate, and the message body are outside it.
 
+22. (Added 2026-12-20.) The analysis from a terminal
+    (bin/header-decoder.js) and as an MCP server for an AI assistant
+    (bin/header-decoder-mcp.js). Same readings, no usage note, no
+    lookup unless asked.
+
 Parked
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).

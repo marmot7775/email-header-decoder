@@ -5,5 +5,12 @@
     "sentences": "node scripts/sentences.js",
     "test": "node --test test/",
     "build": "node build.js"
+  },
+  "bin": {
+    "header-decoder": "bin/header-decoder.js",
+    "header-decoder-mcp": "bin/header-decoder-mcp.js"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
