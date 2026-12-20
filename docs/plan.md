@@ -410,6 +410,14 @@ is handed out only after that. Status as of 2026-12-14.
    that only restated those rules are dropped where the card shows.
    Tests 404 to 413.
 
+22 A terminal tool and an MCP server.                      DONE
+   bin/header-decoder.js reads files or standard input and prints the
+   finding as text (plain, or --technical), the whole analysis as
+   JSON, or one line per message with --table. --lookup runs the two
+   lookups with Node's fetch. bin/header-decoder-mcp.js serves one
+   tool, decode_headers, over standard input and output. Both load
+   the src list from build.js. Tests 414 to 423.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -921,3 +929,15 @@ Decisions
             and never says the sender is a bulk sender. Spam rate,
             the unsubscribe link in the body, and the two day window
             are named as outside the headers.
+2026-12-20  The terminal tool and the MCP server, from the same list
+            of six. No usage note from either: a command line tool
+            that reports home unasked is not what its users expect,
+            and Neil can ask for one. No npm release: the package
+            stays private and runs from a clone. The MCP protocol is
+            written by hand, newline delimited JSON-RPC with
+            initialize, ping, tools/list, and tools/call, to keep the
+            repo at zero dependencies. Its default voice is
+            technical, since an assistant can restate plainly but
+            cannot recover detail. --table is the batch view for a
+            folder of samples: result, From domain, SPF, DKIM, DMARC,
+            service, and which bulk sender rules fell short.

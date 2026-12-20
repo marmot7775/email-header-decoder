@@ -209,6 +209,15 @@ test/             node:test suite over analyze() with synthetic
 scripts/corpus-count.js  Counts unread field names and hops over an
                   mbox or a folder of .eml files. Prints counts
                   only; real mail is never committed.
+bin/header-decoder.js  The same analysis from a terminal: files or
+                  standard input in, the finding out as text, JSON
+                  (--json), or one line per message (--table).
+                  --lookup runs the page's two lookups. It writes its
+                  own short report; the page's report stays in ui/app.js.
+bin/header-decoder-mcp.js  A Model Context Protocol server over
+                  standard input and output with one tool,
+                  decode_headers. Newline delimited JSON-RPC, written
+                  by hand to stay at zero dependencies.
 src/compare.js    Two analyzed messages, fact by fact: what differs.
 scripts/platforms-import.js  Writes src/platform-catalog.js from
                   Sendermap's vendors.json.
@@ -440,6 +449,14 @@ failure. There is no score, and the card never says the sender is a
 bulk sender, since one message cannot show volume. Where the card
 shows, the delivery sentence that only restates those rules is not
 written. Read the three provider pages again before changing a row.
+
+The terminal tool and the MCP server (2026-12-20) load the same src
+files as the page and add no reading of their own. Neither sends a
+usage note, and neither looks anything up unless asked: --lookup on
+the command line, lookup true in a tool call. Text that reaches the
+MCP tool is pasted text, so a signature that does not verify there is
+could not confirm, the same as on the page. The package stays
+private and is not on npm; both run from a clone.
 
 DKIM replay signs (2026-12-16) are sender flags, never a status:
 a passing, aligned signature more than a day old at arrival, To or
