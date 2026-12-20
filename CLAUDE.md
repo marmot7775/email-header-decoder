@@ -228,6 +228,11 @@ bin/header-decoder-mcp.js  A Model Context Protocol server over
                   decode_headers. Newline delimited JSON-RPC, written
                   by hand to stay at zero dependencies.
 src/compare.js    Two analyzed messages, fact by fact: what differs.
+src/batch.js      Several messages, one row each: result, From domain,
+                  SPF, DKIM, DMARC, the sending service, and the bulk
+                  sender rules that fell short. Also the count sentence
+                  and the table as tab separated text. The page and
+                  the terminal tool's --table both use it.
 scripts/platforms-import.js  Writes src/platform-catalog.js from
                   Sendermap's vendors.json.
 scripts/sentences.js  Writes docs/sentences.md, every string the
@@ -467,6 +472,15 @@ message attached inside the file are never read. A file with no
 headers stream (a sent copy, a draft, internal Exchange mail) gets a
 sentence saying so, not a finding. test/msg-build.js writes the
 synthetic files; a real .msg is never committed.
+
+Several files (2026-12-20). Choosing or dropping more than one file
+gives a table above the results, one row per message, from
+src/batch.js, and opens the first. At most 50 files are read. A row
+holds no address. Only the rows are kept: a row's file is read again
+when its name is selected, through the same reader as a single file,
+and that is a read like any other with the same usage note. Building
+the table sends none. Nothing is looked up for the table. Clear
+removes it.
 
 Setup names (2026-12-20). A fix names the service's own setting and
 where it lives only when the platform is named with high confidence

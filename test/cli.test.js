@@ -44,8 +44,8 @@ test('cli: --table is one line per message under a header line', async () => {
   const r = await run(['--table', fx('esp-unaligned.txt'), fx('dmarc-none.txt'), fx('two-from.txt')]);
   const lines = r.out.split('\n');
   assert.equal(lines.length, 4);
-  assert.match(lines[0], /^File\s+Result\s+From domain\s+SPF\s+DKIM\s+DMARC\s+Service\s+Rules short$/);
-  assert.match(lines[1], /^esp-unaligned\.txt\s+Failed\s+shop\.example\s+pass\s+pass\s+fail\s+.*match$/);
+  assert.match(lines[0], /^File\s+Result\s+From domain\s+SPF\s+DKIM\s+DMARC\s+Sent through\s+Bulk sender rules$/);
+  assert.match(lines[1], /^esp-unaligned\.txt\s+Failed\s+shop\.example\s+pass\s+pass\s+fail\s+.*From address matches$/);
   assert.match(lines[3], /^two-from\.txt\s+Cannot judge/);
 });
 

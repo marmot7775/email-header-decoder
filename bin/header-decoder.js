@@ -19,7 +19,7 @@ standard input when no file is named, and prints the finding.
   --json        print the whole analysis as JSON (an array for several files)
   --technical   use the protocol's terms instead of the plain wording
   --lookup      look up the DKIM keys and the DNS settings as they stand today
-  --table       one line per message: result, From domain, SPF, DKIM, DMARC, service
+  --table       one line per message: result, From domain, SPF, DKIM, DMARC, service, rules
   -h, --help    show this help
 
 Exit status: 0 when every message was read, 1 when one could not be
@@ -97,18 +97,14 @@ function report(R, name, technical) {
   return L.join('\n');
 }
 
-// One row per message, for a folder of samples.
-const COLS = ['File', 'Result', 'From domain', 'SPF', 'DKIM', 'DMARC', 'Service', 'Rules short'];
+// One row per message, for a folder of samples (src/batch.js).
 function tableRow(R, name) {
-  const f = R.finding;
-  if (!f) return [name, 'not read', '', '', '', '', '', ''];
-  const a = R.auth, dk = a.dkim.map(k => k.result).filter(Boolean);
-  const short = f.rules ? f.rules.rows.filter(r => r.state === 'fail' || r.state === 'caveat').map(r => r.key).join(' ') || 'none' : 'n/a';
-  return [name, HA.finding.STATUS_WORD[f.status], R.alignment.from.domain || '', a.spf.result || 'none', dk.length ? Array.from(new Set(dk)).join(' ') : 'none', a.dmarc.reported ? a.dmarc.result : 'not recorded', R.decoded.platform.name || '', short];
+  const r = HA.batch.row(R, name);
+  return HA.batch.COLS.map(c => r[c[0]]);
 }
 function table(rows) {
-  const all = [COLS].concat(rows);
-  const w = COLS.map((_, i) => Math.max.apply(null, all.map(r => String(r[i]).length)));
+  const all = [HA.batch.COLS.map(c => c[1])].concat(rows);
+  const w = all[0].map((_, i) => Math.max.apply(null, all.map(r => String(r[i]).length)));
   return all.map(r => r.map((c, i) => String(c).padEnd(w[i])).join('  ').trimEnd()).join('\n');
 }
 
