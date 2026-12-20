@@ -267,6 +267,21 @@ const REC_CASES = [
 ];
 for (const c of REC_CASES) CASES.push([c[0], c[1], undefined, c[2]]);
 
+// The bulk sender rules card, row by row.
+const UNSUB = ['List-Unsubscribe: <https://shop.example/u/1>, <mailto:leave@shop.example>', 'List-Unsubscribe-Post: List-Unsubscribe=One-Click'];
+const UNSUB_SIG = 'DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=shop.example; s=s1; h=from:to:subject:date:message-id:list-unsubscribe:list-unsubscribe-post; bh=SyntheticBh=; b=s1SyntheticValue';
+const RULES_OK = 'dkim=pass header.d=shop.example header.s=s1; spf=pass smtp.mailfrom=orders@shop.example; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=shop.example';
+CASES.push(
+  ['rules: every rule is met', rcv({ ar: 'iprev=pass policy.iprev=203.0.113.90 (o1.sender.example); ' + RULES_OK, above: [UNSUB_SIG], extra: UNSUB })],
+  ['rules: one-click unsubscribe the signature does not cover', rcv({ ar: RULES_OK, sigs: [['shop.example', 's1']], extra: UNSUB })],
+  ['rules: unsubscribe by email only, and no DMARC record', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; spf=pass smtp.mailfrom=orders@shop.example; dmarc=none header.from=shop.example', sigs: [['shop.example', 's1']], extra: ['List-Unsubscribe: <mailto:leave@shop.example>'] })],
+  ['rules: nothing passes, sent unencrypted, no server name, no message ID', block([
+    'Received: from o1.sender.example (o1.sender.example [203.0.113.90]) by mx.receiver.example with ESMTP id c1 for <pat@receiver.example>; ' + DATE,
+    'Authentication-Results: mx.receiver.example; iprev=fail policy.iprev=203.0.113.90; spf=softfail smtp.mailfrom=orders@shop.example; dkim=none; dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=shop.example',
+    'From: ' + FROM, 'To: pat@receiver.example', 'Subject: Synthetic case', 'Date: ' + DATE])],
+  ['rules: not written for a mailbox provider\'s own domain, so the delivery line speaks', rcv({ ar: 'dkim=pass header.d=gmail.com header.s=g1; spf=pass smtp.mailfrom=pat@gmail.com; dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=gmail.com', sigs: [['gmail.com', 'g1']], from: 'Pat <pat@gmail.com>' })],
+);
+
 function run(name, text, check, rec) {
   const r = HA.analyze(text, check || rec ? { keyCheck: check, recordCheck: rec } : undefined);
   if (!r.finding) throw new Error(name + ': no finding');
@@ -274,13 +289,29 @@ function run(name, text, check, rec) {
 }
 
 // Every Sentence a case shows, labelled, in page order.
-function lines(f) {
+// The rules card. The answer shows for every case; the rows only where
+// full is set, for the cases that are there for them.
+function ruleLines(f, full) {
+  const out = [];
+  const pair = (label, s) => out.push([label + ', plain', s.plain], [label + ', technical', s.technical]);
+  if (!f.rules) return [['Bulk sender rules', 'none written']];
+  pair('Bulk sender rules', f.rules.answer);
+  if (!full) return out;
+  f.rules.rows.forEach((r) => { out.push(['Rule ' + r.label + ' label, plain', r.word]); pair('Rule ' + r.label, r.line); });
+  pair('Bulk sender rules, who they apply to', f.rules.scope);
+  pair('Bulk sender rules, outside the headers', f.rules.outside);
+  return out;
+}
+const RULES_FULL = (name) => /^rules: /.test(name) || name === 'record check: server has no name' || name === 'record check: brand logo set up with a certificate, server name matches';
+
+function lines(f, full) {
   const out = [];
   const pair = (label, s) => { if (s) out.push([label + ', plain', s.plain], [label + ', technical', s.technical]); };
   out.push(['Plain headline', f.headline.plain], ['Technical headline', f.headline.technical]);
   pair('Cause', f.cause);
   if (f.consequence) pair('Policy', f.consequence); else out.push(['Policy', 'none written']);
   if (f.delivery) pair('Delivery', f.delivery); else out.push(['Delivery', 'none written']);
+  ruleLines(f, full).forEach(x => out.push(x));
   f.details.forEach((s, i) => pair('Detail ' + (i + 1), s));
   f.fixes.forEach((s, i) => pair('Fix ' + (i + 1), s));
   f.flags.forEach((s, i) => pair('Flag ' + (i + 1), s));
@@ -381,15 +412,16 @@ function meanings() {
   return out;
 }
 
-// What the Delivery lines rest on, as read on 2026-11-13. A Delivery
+// What the Delivery lines and the bulk sender rules card rest on. The
+// three provider pages were read again on 2026-12-20 for the card. A
 // line that none of these covers is not written.
 const SOURCES = [
   ['RFC 9989, DMARC, section 4.7', 'what p=quarantine and p=reject ask of a receiver. Section 1 says a receiver is not required to honor the request. https://www.rfc-editor.org/rfc/rfc9989'],
   ['RFC 7960, sections 2.2 and 3.2.3', 'forwarding breaks SPF, and a mailing list that modifies a message breaks its DKIM signature. https://www.rfc-editor.org/rfc/rfc7960'],
   ['RFC 8301, section 3.1', 'rsa-sha1 signatures are not accepted. https://www.rfc-editor.org/rfc/rfc8301'],
-  ['Google, Email sender guidelines', 'all senders need SPF or DKIM. Senders of 5,000 or more messages a day to Gmail accounts need SPF and DKIM, a DMARC record (p=none is enough), and a From domain aligned with the SPF or DKIM domain. Mail that falls short might be marked as spam or rejected with a 5.7.26 error. https://support.google.com/a/answer/81126'],
-  ['Yahoo, Sender Best Practices', 'all senders need SPF or DKIM. Bulk senders need both, a DMARC record of at least p=none that passes, and an aligned From domain. Yahoo gives no number for bulk. https://senders.yahooinc.com/best-practices/'],
-  ['Microsoft, Outlook\'s New Requirements for High Volume Senders (April 2025)', 'domains sending more than 5,000 messages a day to outlook.com, hotmail.com, and live.com need SPF and DKIM to pass and a DMARC record of at least p=none aligned with one of them. The post says both junk and rejection (550 5.7.515), so the lines say either. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730'],
+  ['Google, Email sender guidelines', 'all senders need SPF or DKIM. Senders of 5,000 or more messages a day to Gmail accounts need SPF and DKIM, a DMARC record (p=none is enough), and a From domain aligned with the SPF or DKIM domain. Mail that falls short might be marked as spam or rejected with a 5.7.26 error. Every sender also needs valid forward and reverse DNS records, TLS for transmitting email, RFC 5322 format with a valid Message-ID, and a spam rate under 0.3%. Bulk senders need one-click unsubscribe (RFC 8058) on marketing and subscribed messages and a visible unsubscribe link in the body. https://support.google.com/a/answer/81126'],
+  ['Yahoo, Sender Best Practices', 'all senders need SPF or DKIM. Bulk senders need both, a DMARC record of at least p=none that passes, and an aligned From domain. Every sender also needs valid forward and reverse DNS records, RFC 5321 and 5322 compliance, and a spam rate under 0.3%. Bulk senders need a working List-Unsubscribe that supports one-click for marketing and subscribed messages (the RFC 8058 method is highly recommended and mailto is acceptable), a visible unsubscribe link in the body, and unsubscribes honored within two days. The page does not mention TLS. Yahoo gives no number for bulk. https://senders.yahooinc.com/best-practices/'],
+  ['Microsoft, Outlook\'s New Requirements for High Volume Senders (April 2025)', 'domains sending more than 5,000 messages a day to outlook.com, hotmail.com, and live.com need SPF and DKIM to pass and a DMARC record of at least p=none aligned with one of them. The post says both junk and rejection (550 5.7.515), so the lines say either. It does not mention TLS, reverse DNS, or one-click unsubscribe, and lists working unsubscribe links as a recommendation. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730'],
 ];
 
 // Where each bounce reading comes from (src/bounce.js SOURCES), read 2026-12-16.
@@ -448,10 +480,12 @@ function render() {
   let md = '# Sentence inventory\n';
   for (const [name, text, check, rec] of CASES) {
     md += '\n## ' + name + '\n\n';
-    md += lines(run(name, text, check, rec)).map(([l, s]) => l + ': ' + vis(s)).join('\n\n') + '\n';
+    md += lines(run(name, text, check, rec), RULES_FULL(name)).map(([l, s]) => l + ': ' + vis(s)).join('\n\n') + '\n';
   }
   md += '\n## Delivery sources\n\n';
   md += SOURCES.map(x => x.join(': ')).join('\n\n') + '\n';
+  md += '\n## Bulk sender rules labels\n\n';
+  md += Object.keys(HA.finding.RULES_UI).map(k => k + ': ' + HA.finding.RULES_UI[k]).join('\n\n') + '\n';
   md += '\n## Signal questions\n\n';
   md += Object.keys(HA.finding.SIGNAL_UI).map(k => k + ': ' + HA.finding.SIGNAL_UI[k]).join('\n\n') + '\n';
   md += '\n## Signature check labels\n\n';
@@ -477,4 +511,4 @@ function render() {
 const OUT = path.join(__dirname, '..', 'docs', 'sentences.md');
 if (require.main === module) fs.writeFileSync(OUT, render());
 
-module.exports = { CASES, run, lines, meanings, wholeDomain, bounces, render, OUT };
+module.exports = { CASES, run, lines, ruleLines, meanings, wholeDomain, bounces, render, OUT };

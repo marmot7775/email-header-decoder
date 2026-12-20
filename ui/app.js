@@ -136,6 +136,17 @@
     return '<div class="signals">' + row(SIGNAL_UI.sender, sg.sender) + row(SIGNAL_UI.spam, sg.spam) + '</div>' + (sg.scope ? '<p class="fpara sig-scope">' + esc(sg.scope.plain) + '</p>' : '');
   }
 
+  // The bulk sender rules, row by row: the answer, each rule with its
+  // word and its reason, then what applies and what the headers leave out.
+  const RULES_UI = HA.finding.RULES_UI;
+  function rulesHtml(ru) {
+    if (!ru) return '';
+    const sym = (st) => '<span class="sym" aria-hidden="true">' + (STATES[st] || STATES.unknown)[0] + '</span>';
+    return '<h3>' + esc(RULES_UI.head) + '</h3><div class="sig ' + ru.state + '"><p class="sig-q">' + esc(RULES_UI.question) + '</p><p class="sig-a">' + sym(ru.state) + esc(ru.answer.plain) + '</p></div>' +
+      '<ul class="rules">' + ru.rows.map(r => '<li class="rule ' + r.state + '"><span class="rule-k">' + sym(r.state) + esc(r.label) + '</span> <span class="rule-w">' + esc(r.word) + '</span><span class="rule-t">' + esc(r.line.plain) + '</span></li>').join('') + '</ul>' +
+      '<p class="fpara sig-scope">' + esc(ru.scope.plain) + '</p><p class="fpara sig-scope">' + esc(ru.outside.plain) + '</p>';
+  }
+
   // The finding, top down: what happened, what to do, why, what the DMARC
   // setting did, what it means from here on, then the four checks and the
   // two lookups. Each part sits under a label that says what it is. The
@@ -153,6 +164,7 @@
     if (f.cause) h += '<h3>Why</h3>' + para(f.cause);
     if (f.consequence) h += '<h3>What the DMARC setting did</h3>' + para(f.consequence);
     if (f.delivery) h += '<h3>What this means from here on</h3>' + para(f.delivery);
+    h += rulesHtml(f.rules);
     h += '<h3>The checks</h3><div class="tiles">' + tiles().map(tileHtml).join('') + '</div>';
     h += keyCheckHtml();
     h += recordCheckHtml();
@@ -170,6 +182,7 @@
     if (f.fixes.length) h += '<h3>Fixes</h3>' + says(f.fixes);
     if (f.details.length) h += '<h3>Evidence</h3>' + says(f.details);
     if (f.signals) h += '<h3>Sender and spam signals</h3>' + says([f.signals.sender.answer].concat(f.signals.sender.items, [f.signals.spam.answer], f.signals.spam.items));
+    if (f.rules) h += '<h3>' + esc(RULES_UI.head) + '</h3>' + says([f.rules.answer].concat(f.rules.rows.map(r => r.line), [f.rules.scope, f.rules.outside]));
     if (f.limits.length) h += '<h3>What these headers cannot show</h3>' + says(f.limits);
     h += '</details>';
     $('finding').innerHTML = h;
@@ -324,6 +337,7 @@
     if (f.cause) L.push('', 'Why: ' + f.cause.plain);
     if (f.consequence) L.push('', 'What the DMARC setting did: ' + f.consequence.plain);
     if (f.delivery) L.push('', 'What this means from here on: ' + f.delivery.plain);
+    if (f.rules) { L.push('', HA.finding.RULES_UI.question + ' ' + f.rules.answer.plain); f.rules.rows.forEach(r => L.push('- ' + r.label + ': ' + r.word + '. ' + r.line.plain)); L.push(f.rules.scope.plain, f.rules.outside.plain); }
     L.push('', 'The checks:');
     for (const t of tiles()) L.push(t.k + ': ' + t.v + (t.d ? ' (' + t.d + ')' : ''));
     if (f.keyCheck) {

@@ -175,8 +175,9 @@ src/finding.js    The sentence. Status, headline, cause, policy
                   Also every word of the signature check result
                   (keyCheckOf) and its button (KEY_UI), of the record
                   check (recordCheckOf, REC_UI), the two
-                  questions under the headline (signalsOf), and the
-                  delivery sentence (deliveryOf).
+                  questions under the headline (signalsOf), the
+                  delivery sentence (deliveryOf), and the bulk sender
+                  rules card (rulesOf, RULES_UI).
 src/bounce.js     Returned messages: the refusals in a delivery
                   status notification (RFC 3464) or in pasted
                   notice text, each with what it means, who fixes
@@ -425,6 +426,20 @@ have written, or a status of unknown. Yahoo gives no number for
 bulk, so the 5,000 a day line is credited to Google and Microsoft
 only. Read the three provider pages again before changing a line
 that rests on them.
+
+The bulk sender rules card (2026-12-20) sets one message beside the
+sender rules Google, Yahoo, and Microsoft's Outlook.com publish, in
+eight rows: SPF, DKIM, a DMARC record, the From domain aligned,
+one-click unsubscribe, TLS on the handoff to the receiver, reverse
+DNS, and a valid Message-ID. A rule is credited only to a provider
+whose page states it. The card is written for direct mail from a
+domain the reader could own: never for a forward, a message through a
+list, a mailbox provider's own domain, a message with a forgery flag,
+or a status of unknown. No List-Unsubscribe field is unknown, not a
+failure. There is no score, and the card never says the sender is a
+bulk sender, since one message cannot show volume. Where the card
+shows, the delivery sentence that only restates those rules is not
+written. Read the three provider pages again before changing a row.
 
 DKIM replay signs (2026-12-16) are sender flags, never a status:
 a passing, aligned signature more than a day old at arrival, To or

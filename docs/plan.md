@@ -398,6 +398,18 @@ is handed out only after that. Status as of 2026-12-14.
    it is what the receiver recorded for reverse DNS, and today's line
    says so when the two disagree. Tests 400 to 403.
 
+21 The bulk sender rules card.                             DONE
+   finding.rules (rulesOf) sets one message beside the published
+   sender rules of Google, Yahoo, and Microsoft's Outlook.com in
+   eight rows: SPF, DKIM, a DMARC record, the From domain aligned,
+   one-click unsubscribe, TLS on the handoff to the receiver,
+   reverse DNS, and a valid Message-ID. Each row has a state, a word,
+   and a sentence in both voices, and an answer above them counts
+   what falls short. It shows under What this means from here on, in
+   Technical details, and in both copied reports. The delivery lines
+   that only restated those rules are dropped where the card shows.
+   Tests 404 to 413.
+
 Decisions
 
 2026-10-15  Runs entirely in the browser. No server, no network
@@ -887,3 +899,25 @@ Decisions
             SPF and DKIM. For a forward or a list the line says the
             server is the forwarder's. Where iprev and today's lookup
             disagree, the page says so and gives no reason.
+2026-12-20  The bulk sender rules card, picked by Neil from a list of
+            six features and settled without further asking. The
+            three provider pages were read again that day. A rule is
+            credited only to a provider whose page states it: TLS to
+            Google alone, reverse DNS to Google and Yahoo, and
+            Microsoft only for SPF, DKIM, DMARC, and alignment. The
+            card is written for direct mail from a domain the reader
+            could own: not for a forward or a message through a list,
+            where the last server is not the sender's, not for a
+            mailbox provider's own domain, and not where a forgery
+            flag fired or the results are the sender's to write. No
+            List-Unsubscribe field is unknown, not a failure, because
+            the rule covers marketing and subscribed mail and the
+            headers do not say which this is. An unsubscribe option
+            without working one-click is a caveat. A temporary error
+            is not checked. Reverse DNS reads the receiver's iprev
+            first, else the DNS settings lookup when it ran. No score
+            and no percentage: the answer counts rows. Volume is not
+            in one message, so the card says who the rules apply to
+            and never says the sender is a bulk sender. Spam rate,
+            the unsubscribe link in the body, and the two day window
+            are named as outside the headers.
