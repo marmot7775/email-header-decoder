@@ -19,12 +19,13 @@ test('sentences: every case runs, and no sentence breaks the copy rules', () => 
   for (const [name, text, keyCheck, recordCheck] of S.CASES) {
     let f;
     assert.doesNotThrow(() => { f = S.run(name, text, keyCheck, recordCheck); }, name + ' threw');
-    for (const [label, s] of S.lines(f)) {
+    for (const [label, s] of S.lines(f, true)) {
       check(name + ', ' + label, s);
       if (/plain/i.test(label)) assert.ok(!/;/.test(s), name + ', ' + label + ' has a semicolon: ' + s);
       if (/plain/i.test(label)) assert.ok(!SIMPLE_BANNED.test(s.replace(/Trusted ARC sealers/g, '').replace(/\([^)]*\)/g, '')), name + ', ' + label + ' uses a word Simple avoids: ' + s);
     }
   }
+  for (const [k, v] of Object.entries(HA.finding.RULES_UI)) { check('rules label ' + k, v); assert.ok(!/;/.test(v) && !SIMPLE_BANNED.test(v.replace(/\([^)]*\)/g, '')), 'rules label ' + k + ' uses a word Simple avoids: ' + v); }
   for (const [k, v] of Object.entries(HA.finding.SIGNAL_UI)) { check('question ' + k, v); assert.ok(!SIMPLE_BANNED.test(v), 'question ' + k + ' uses a word Simple avoids: ' + v); }
   for (const [l, s] of S.wholeDomain().slice(0, 2)) { check('whole domain ' + l, s); if (l === 'Plain') assert.ok(!/;/.test(s) && !SIMPLE_BANNED.test(s), 'whole domain uses a word Simple avoids: ' + s); }
   for (const [k, v] of Object.entries(HA.finding.NEXT_UI)) { check('label ' + k, v); assert.ok(!/;/.test(v) && !SIMPLE_BANNED.test(v), 'label ' + k + ' uses a word Simple avoids: ' + v); }
@@ -46,7 +47,9 @@ test('sentences: no two cases share a cause and its limits', () => {
     const sg = f.signals ? f.signals.sender.items.concat(f.signals.spam.items, [f.signals.spam.answer]) : [];
     // A record check case is there for what the lookup found.
     const rc = f.recordCheck ? f.recordCheck.results.flatMap(x => [x.line].concat(x.notes)) : [];
-    const key = [c].concat(f.limits, kc, rc, sg).map(s => s.technical + '\n' + s.plain).join('\n');
+    // A rules case is there for its rows.
+    const ru = f.rules ? f.rules.rows.map(r => r.line) : [];
+    const key = [c].concat(f.limits, kc, rc, sg, ru).map(s => s.technical + '\n' + s.plain).join('\n');
     assert.ok(!seen.has(key), name + ' and ' + seen.get(key) + ' produce the same cause: ' + c.technical);
     seen.set(key, name);
   }

@@ -1149,6 +1149,8 @@
       out.flags = flagsOf(Object.assign({ status }, c));
       out.signals = signalsOf(c, status, out.flags);
       out.delivery = deliveryOf(status, c, out.flags);
+      out.rules = rulesOf(status, c, out.flags);
+      if (out.rules && out.delivery && BULK_LINES.has(out.delivery)) out.delivery = null;
       out.next = nextOf(c, out.flags);
       // A From domain that cannot exist has no owner to fix anything.
       const fake = out.flags.find(x => x.lookalike);
@@ -1330,6 +1332,10 @@
   const LINE_T = 'Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.';
   const LINE_P = 'Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.';
   const BIG3 = 'Gmail, Yahoo, and Microsoft\'s Outlook.com';
+  // Delivery lines that only restate the bulk sender rules. The rules card
+  // says them row by row, so they are dropped wherever the card shows.
+  const BULK_LINES = new WeakSet();
+  const bulk = (s) => { BULK_LINES.add(s); return s; };
 
   // The policy a failure falls under, as far as the receiver quoted it.
   // Microsoft's pct.* and none actions name no policy this page can use.
@@ -1348,6 +1354,116 @@
   }
   const ASK_T = { reject: 'reject', quarantine: 'treat as suspicious' };
 
+  // The bulk sender rules, row by row. Google's Email sender guidelines,
+  // Yahoo's Sender Best Practices, and Microsoft's Outlook.com
+  // requirements for high volume senders (read 2026-12-20; listed in
+  // docs/sentences.md) each publish a list, and this sets one message
+  // beside it. Written only for direct mail from a domain the reader
+  // could own: not for a forward or a list, whose last server is not the
+  // sender's, not for a mailbox provider's own domain, and not where the
+  // message may be forged or the results are the sender's to write. A
+  // rule the headers cannot show is a row that says so. No score.
+  const RULES_UI = { head: 'The bulk sender rules', question: 'Does this message meet the bulk sender rules?',
+    spf: 'Allowed servers (SPF)', dkim: 'Digital signature (DKIM)', record: 'DMARC setting', match: 'From address matches',
+    unsub: 'One-click unsubscribe', tls: 'Encrypted delivery', ptr: 'Server name (reverse DNS)', msgid: 'Message ID' };
+  const ALL3_T = 'Google, Yahoo, and Microsoft\'s Outlook.com require it of bulk senders.';
+  function rulesOf(status, c, flags) {
+    const { auth, dm, list, fw, chain, decoded, message, receiver } = c;
+    const from = c.alignment.from, fd = from.domain;
+    if (status === 'unknown' || status === 'forwarded' || !from.defined || !fd) return null;
+    if (flags.some(x => x.state === 'fail') || auth.unbackedDkim) return null;
+    if (fw.yes || list.yes) return null;
+    if (MAILBOX_OPERATORS.includes(HA.received.operatorOf(fd))) return null;
+    const rcv = plainReceiver(receiver), Rcv = upFirst(rcv);
+    const rows = [];
+    const row = (key, state, word, t, p, src) => rows.push({ key, label: RULES_UI[key], state, word, line: say(state, t, p, src || []) });
+
+    // SPF and DKIM must both pass, for any domain: alignment is its own row.
+    const spf = auth.spf;
+    if (spf.result === 'pass') row('spf', 'pass', 'Passes', 'SPF passed' + (spf.domain ? ' for ' + spf.domain : '') + '. ' + ALL3_T, 'The sending server is on the list of servers allowed to send' + (spf.domain ? ' for ' + spf.domain : '') + ' (SPF).', spf.src);
+    else if (spf.result === 'temperror') row('spf', 'unknown', 'Not checked', 'SPF ended in a temporary error at ' + receiver + ', which says nothing about the record.', 'A temporary problem kept ' + rcv + ' from checking the list of allowed servers (SPF).', spf.src);
+    else if (spf.result) row('spf', 'fail', 'Falls short', 'SPF did not pass (spf=' + spf.result + (spf.domain ? ' for ' + spf.domain : '') + '). Bulk senders need SPF to pass. ' + ALL3_T, 'The sending server is not on the list of servers allowed to send' + (spf.domain ? ' for ' + spf.domain : '') + ' (SPF). Bulk senders need that.', spf.src);
+    else row('spf', 'unknown', 'Not recorded', receiver + ' recorded no SPF result.', Rcv + ' recorded no result for the list of allowed servers (SPF).', []);
+
+    const passed = auth.dkim.filter(k => k.result === 'pass');
+    const dkSrc = uniq(auth.dkim.flatMap(k => k.src));
+    const doms = joinList(Array.from(new Set(passed.map(k => k.domain).filter(Boolean))));
+    if (passed.length) row('dkim', 'pass', 'Passes', 'DKIM passed' + (doms ? ' for d=' + doms : '') + '. ' + ALL3_T, 'The message has a digital signature that checked out (DKIM)' + (doms ? ', signed by ' + doms : '') + '.', uniq(passed.flatMap(k => k.src)));
+    else if (auth.dkim.length && auth.dkim.every(k => k.result === 'temperror')) row('dkim', 'unknown', 'Not checked', 'DKIM ended in a temporary error at ' + receiver + ', which says nothing about the signature.', 'A temporary problem kept ' + rcv + ' from checking the digital signature (DKIM).', dkSrc);
+    else if (auth.dkim.some(k => k.result) || auth.signatures.length) row('dkim', 'fail', 'Falls short', 'No DKIM signature passed at ' + receiver + '. Bulk senders need DKIM to pass. ' + ALL3_T, 'The digital signature on this message (DKIM) did not check out. Bulk senders need one that does.', dkSrc);
+    else row('dkim', 'fail', 'Falls short', 'The message carries no DKIM signature. Bulk senders need DKIM to pass. ' + ALL3_T, 'The message has no digital signature (DKIM). Bulk senders need one.', dkSrc);
+
+    // A DMARC record, p=none or stronger.
+    const pv = dm.policy && dm.policy.p ? ' (p=' + dm.policy.p + ')' : '';
+    if (status === 'none') row('record', 'fail', 'Falls short', receiver + ' found no DMARC record for ' + fd + '. Bulk senders must publish one, and p=none is enough. ' + ALL3_T, fd + ' has no DMARC setting. Bulk senders need one, and watch only (p=none) is enough.', dm.src);
+    else if (status === 'error' && dm.result === 'permerror') row('record', 'fail', 'Falls short', receiver + ' could not parse the DMARC record of ' + fd + ' (dmarc=permerror), so it stands as a domain with no record. ' + ALL3_T, 'The DMARC setting of ' + fd + ' is written wrong, so it counts as having none. Bulk senders need one.', dm.src);
+    else if (status === 'error') row('record', 'unknown', 'Not checked', 'A temporary error kept ' + receiver + ' from reading the DMARC record of ' + fd + '.', 'A temporary problem kept ' + rcv + ' from reading the DMARC setting of ' + fd + '.', dm.src);
+    else if (dm.reported) row('record', 'pass', 'Published', receiver + ' evaluated a DMARC record for ' + fd + pv + '. The rule asks for p=none or stronger. ' + ALL3_T, fd + ' has a DMARC setting, which is what the rule asks. Watch only (p=none) is enough.', dm.src);
+    else row('record', 'unknown', 'Not recorded', receiver + ' recorded no DMARC result, so the headers do not show whether ' + fd + ' publishes a record.', Rcv + ' recorded no DMARC result, so the headers don\'t show whether ' + fd + ' has a DMARC setting.', []);
+
+    // The From domain aligned with SPF or DKIM, which is DMARC passing.
+    const pp = passPieces(auth);
+    const alSrc = uniq(pp.flatMap(x => x.src).concat(from.src));
+    const ALIGN_T = 'Google, Yahoo, and Microsoft require the From domain to align with the SPF or the DKIM domain.';
+    if (pp.length) row('match', 'pass', 'Matches', upFirst(passClause(pp, fd).t) + ' ' + ALIGN_T, 'The message is signed by, or sent for, ' + fd + ', the domain in its From address.', alSrc);
+    else if (status === 'pass') row('match', 'caveat', 'Not shown', receiver + ' reported dmarc=pass, but nothing that passed in these headers aligns with ' + fd + '. ' + ALIGN_T, Rcv + ' passed the sender check (DMARC), but the headers don\'t show a check that belongs to ' + fd + '.', uniq(dm.src.concat(from.src)));
+    else row('match', 'fail', 'Falls short', 'Nothing that passed aligns with the From domain ' + fd + ' (RFC5322.From), so DMARC cannot pass. ' + ALIGN_T, 'Nothing that passed belongs to ' + fd + ', the domain in the From address. Bulk senders need that match.', uniq(from.src.concat(spf.src, dkSrc)));
+
+    // One-click unsubscribe, for marketing and subscribed messages only.
+    const lu = decoded.list.find(i => i.key === 'List-Unsubscribe');
+    const lup = decoded.list.find(i => i.key === 'List-Unsubscribe-Post');
+    const UNSUB_T = ' Google requires one-click unsubscribe (RFC 8058) for marketing and subscribed messages from bulk senders. Yahoo requires a working List-Unsubscribe, recommends the RFC 8058 method, and accepts mailto.';
+    if (lup && lup.level === 'pass') row('unsub', 'pass', 'Works', lup.technical, lup.plain, lup.src);
+    else if (lup) row('unsub', 'caveat', 'Falls short', lup.technical + UNSUB_T, lup.plain, lup.src);
+    else if (lu) row('unsub', 'caveat', 'Falls short', 'List-Unsubscribe is present with no List-Unsubscribe-Post, so there is no one-click unsubscribe.' + UNSUB_T, 'The message has an unsubscribe option, but not one that works with one click. Gmail requires one click for marketing mail from bulk senders.', lu.src);
+    else row('unsub', 'unknown', 'Not present', 'There is no List-Unsubscribe field.' + UNSUB_T + ' A personal or transactional message needs none, and the headers do not say which this is.', 'The headers offer no way to unsubscribe. Gmail and Yahoo require one for marketing mail and newsletters. A personal message or a receipt needs none.', []);
+
+    // TLS on the handoff to the receiver. Google's rule alone.
+    const hop = chain.hops[chain.trust.boundaryIdx] || null;
+    const tls = hop && hop.tls;
+    const TLS_T = ' Google requires TLS for transmitting email. Yahoo\'s and Microsoft\'s pages do not mention it.';
+    if (tls && tls.state === 'pass') row('tls', 'pass', 'Encrypted', 'The handoff to ' + receiver + ' was encrypted (' + tls.evidence + ').' + TLS_T, 'The message reached ' + rcv + ' over an encrypted connection, which Gmail requires.', hop.src);
+    else if (tls && tls.state === 'caveat' && tls.version) row('tls', 'caveat', 'Outdated', 'The handoff to ' + receiver + ' used ' + tls.version + ', which RFC 8996 deprecates.' + TLS_T, 'The message reached ' + rcv + ' over an old form of encryption that is no longer considered safe.', hop.src);
+    else if (tls && tls.state === 'fail') row('tls', 'fail', 'Falls short', 'The handoff to ' + receiver + ' was recorded ' + tls.evidence + ', so it was not encrypted.' + TLS_T, 'The message reached ' + rcv + ' without encryption. Gmail requires an encrypted connection.', hop.src);
+    else row('tls', 'unknown', 'Not recorded', receiver + '\'s Received stamp does not record whether the connection used TLS.' + TLS_T, Rcv + ' didn\'t record whether the connection was encrypted.', hop ? hop.src : []);
+
+    // Forward and reverse DNS for the sending address: the receiver's own
+    // iprev result first, else what the record check found today.
+    const ipr = auth.iprev;
+    const today = c.rc ? c.rc.results.find(x => x.key === 'ptr') : null;
+    const PTR_T = ' Google and Yahoo require valid forward and reverse DNS records for sending addresses. Microsoft\'s page does not mention it.';
+    if (ipr && ipr.result === 'pass') row('ptr', 'pass', 'Matches', receiver + ' recorded iprev=pass' + (ipr.ip ? ' for ' + ipr.ip : '') + ', forward confirmed reverse DNS.' + PTR_T, Rcv + ' found a name for the sending server that leads back to it (reverse DNS).', ipr.src);
+    else if (ipr && ipr.result === 'fail') row('ptr', 'fail', 'Falls short', receiver + ' recorded iprev=fail' + (ipr.ip ? ' for ' + ipr.ip : '') + '.' + PTR_T, Rcv + ' found no name for the sending server that leads back to it (reverse DNS). Gmail and Yahoo require one.', ipr.src);
+    else if (today && today.known && today.state !== 'unknown') row('ptr', today.state === 'pass' ? 'pass' : 'fail', today.state === 'pass' ? 'Matches' : 'Falls short', 'Looked up ' + c.rc.day + ': ' + today.line.technical + (today.state === 'pass' ? PTR_T : ''), 'Looked up today. ' + today.line.plain, today.src);
+    else row('ptr', 'unknown', 'Not recorded', receiver + ' recorded no reverse DNS result (iprev)' + (hop && hop.rdns ? ', though its Received stamp names the client ' + hop.rdns : '') + '. The DNS settings lookup checks it as of today.' + PTR_T, Rcv + ' didn\'t record whether the sending server has a name that leads back to it (reverse DNS). The DNS settings lookup on this page checks that.', hop ? hop.src : []);
+
+    // A valid Message-ID, the one RFC 5322 point Google spells out.
+    const mid = message.messageId;
+    const MID_T = ' Google asks for a valid Message-ID on every message, and Yahoo for RFC 5322 format. This page reads no other format rule.';
+    if (!mid) row('msgid', 'fail', 'Missing', 'There is no Message-ID field.' + MID_T, 'The message has no ID of its own (Message-ID). Gmail asks every message to carry one.', []);
+    else if (!/^[^@\s<>]+@[^@\s<>]+$/.test(mid.value)) row('msgid', 'caveat', 'Malformed', 'The Message-ID is not in the id-left@id-right form of RFC 5322 3.6.4.' + MID_T, 'The ID of the message (Message-ID) is not written the standard way. Gmail asks for a valid one.', mid.src);
+    else row('msgid', 'pass', 'Present', 'The Message-ID has the id-left@id-right form of RFC 5322 3.6.4.' + MID_T, 'The message carries a proper ID of its own (Message-ID), which Gmail asks for.', mid.src);
+
+    const count = (st) => rows.filter(r => r.state === st).length;
+    const bad = count('fail'), soft = count('caveat'), blind = count('unknown');
+    const n = bad + soft;
+    const names = joinList(rows.filter(r => r.state === 'fail' || r.state === 'caveat').map(r => r.label));
+    const src = uniq(rows.filter(r => r.state === 'fail' || r.state === 'caveat').flatMap(r => r.line.src));
+    const rest = blind ? ' The headers do not show ' + numWord(blind) + ' of the ' + numWord(rows.length) + '.' : '';
+    const restP = blind ? ' The headers can\'t show ' + numWord(blind) + ' of the ' + numWord(rows.length) + '.' : '';
+    const state = bad ? 'fail' : soft ? 'caveat' : 'pass';
+    const answer = n
+      ? say(state, 'This message falls short of ' + numWord(n) + ' of ' + numWord(rows.length) + ' rules read here: ' + names + '.' + rest, (bad ? 'No. ' : 'Not fully. ') + 'Mail sent this way falls short on ' + numWord(n) + ' of ' + numWord(rows.length) + ' rules.' + restP, src)
+      : say('pass', 'This message meets every rule the headers show.' + rest, 'Yes, as far as the headers show.' + restP, []);
+    const scope = say('unknown',
+      'Google and Microsoft apply these rules to domains that send 5,000 or more messages a day, and Yahoo gives no number. One message cannot show volume. Senders below that line need SPF or DKIM, and at Google also TLS, reverse DNS, and RFC 5322 format. Mail that falls short may be rejected or marked as spam.',
+      'Gmail, Yahoo, and Outlook.com set these rules for anyone who sends in bulk. ' + LINE_P + ' Smaller senders are held to fewer of them.', []);
+    const outside = say('unknown',
+      'Outside the headers: a spam rate under 0.3% (Google and Yahoo), a clearly visible unsubscribe link in the body (Google and Yahoo), and unsubscribes honored within two days (Yahoo).',
+      'The rules also cover what the headers can\'t show: spam complaints under 0.3%, a visible unsubscribe link in the message, and removing people within two days of their asking.', []);
+    return { state, answer, rows, scope, outside };
+  }
+
   function deliveryOf(status, c, flags) {
     const { auth, dm, list, fw } = c;
     const from = c.alignment.from, fd = from.domain;
@@ -1358,9 +1474,9 @@
     const dkimPass = auth.dkim.some(k => k.result === 'pass');
     const spfPass = auth.spf.result === 'pass';
 
-    if (status === 'none') return say('caveat',
+    if (status === 'none') return bulk(say('caveat',
       'Bulk senders must publish a DMARC record, at least p=none. ' + RULES_T + ' ' + LINE_T,
-      BIG3 + ' require a DMARC setting from anyone who sends them mail in bulk. ' + LINE_P, dm.src);
+      BIG3 + ' require a DMARC setting from anyone who sends them mail in bulk. ' + LINE_P, dm.src));
 
     if (status === 'error') {
       if (dm.result !== 'permerror') return null;
@@ -1376,12 +1492,12 @@
         'A verifier that follows RFC 8301 3.1 does not count this signature. Nothing else aligns with ' + fd + ', so DMARC fails there' + (asked ? ', and ' + asked.t + ', which asks receivers to ' + ASK_T[asked.pv] + ' failing mail (RFC 9989 4.7).' : '.'),
         'At mail providers that no longer accept the old method, this mail fails the sender check (DMARC).' + (asked ? ' ' + asked.owner + '\'s DMARC setting then asks them to ' + (asked.pv === 'reject' ? 'refuse it.' : 'send it to spam.') : ''), src);
       const record = dm.reported;
-      if (dkimPass && spfPass) return say('pass',
+      if (dkimPass && spfPass) return bulk(say('pass',
         'SPF and DKIM both pass, and ' + (pp.length === 1 ? 'one aligns' : 'both align') + ' with the From domain ' + fd + (record ? ', which publishes a DMARC record' : '') + '. That meets the authentication requirements for bulk senders. ' + RULES_T + (record ? '' : ' They also require a DMARC record, which these headers do not show.') + ' Their spam rate and unsubscribe requirements are outside the headers.',
-        'Mail sent this way meets the rules ' + BIG3 + ' set for proving who sent a message.' + (record ? '' : ' They also require a DMARC setting, which these headers don\'t show.') + ' Those rules also cover spam complaints and unsubscribe links, which the headers don\'t show.', src);
-      return say('caveat',
+        'Mail sent this way meets the rules ' + BIG3 + ' set for proving who sent a message.' + (record ? '' : ' They also require a DMARC setting, which these headers don\'t show.') + ' Those rules also cover spam complaints and unsubscribe links, which the headers don\'t show.', src));
+      return bulk(say('caveat',
         'Only ' + (dkimPass ? 'DKIM' : 'SPF') + ' passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. ' + RULES_T + ' ' + LINE_T,
-        'Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also ' + (dkimPass ? 'send from a server on the domain\'s list of allowed servers (SPF). ' : 'add a digital signature (DKIM). ') + LINE_P, src);
+        'Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also ' + (dkimPass ? 'send from a server on the domain\'s list of allowed servers (SPF). ' : 'add a digital signature (DKIM). ') + LINE_P, src));
     }
 
     const again = asked ? ' ' + asked.owner + '\'s DMARC setting asks ' : '';
@@ -1408,9 +1524,9 @@
     if (!dkimPass && !spfPass) return say('caveat',
       'This message passed neither SPF nor DKIM. Google and Yahoo require one of them from every sender. Google says such mail might be marked as spam or rejected with a 5.7.26 error.',
       'Gmail and Yahoo expect all mail to carry a valid digital signature or to come from a server the domain allows. This message did neither, and Gmail says it may refuse such mail or send it to spam.', src);
-    return say('caveat',
+    return bulk(say('caveat',
       'Bulk senders must pass DMARC with SPF or DKIM aligned, and nothing that passes here aligns with ' + fd + '. ' + RULES_T + ' ' + LINE_T,
-      BIG3 + ' require bulk senders to pass the sender check (DMARC), and mail with this problem doesn\'t. ' + LINE_P, src);
+      BIG3 + ' require bulk senders to pass the sender check (DMARC), and mail with this problem doesn\'t. ' + LINE_P, src));
   }
 
   // Microsoft's composite authentication is its own stated reason, so the
@@ -1465,7 +1581,7 @@
     return cause;
   }
 
-  HA.finding = { build, forwardOf, joinList, keyCheckOf, recordCheckOf, STATUS_WORD, KEY_UI, REC_UI, SAMPLE_UI, SIGNAL_UI, NEXT_UI };
+  HA.finding = { build, forwardOf, joinList, keyCheckOf, recordCheckOf, STATUS_WORD, KEY_UI, REC_UI, SAMPLE_UI, SIGNAL_UI, NEXT_UI, RULES_UI };
   // Node: require() returns this layer; the browser reads HA instead.
   if (typeof module !== 'undefined' && module.exports) module.exports = HA.finding;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

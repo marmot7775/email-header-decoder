@@ -132,6 +132,11 @@ First release
     and SRS return paths decoded to the original sender and the
     forwarder. Neither changes the finding.
 
+21. (Added 2026-12-20.) The bulk sender rules card. One message set
+    beside the sender rules Google, Yahoo, and Microsoft's Outlook.com
+    publish, in eight rows, with what falls short named. Direct mail
+    only. Volume, spam rate, and the message body are outside it.
+
 Parked
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).

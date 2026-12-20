@@ -130,7 +130,16 @@ src/finding.js   The finding, the one sentence result. Reads
                  flags, and limits. delivery (deliveryOf) says what
                  the result means for mail from here on, only where
                  an RFC or a mailbox provider's published sender
-                 rules cover it, and is null otherwise. Forwarded mail is
+                 rules cover it, and is null otherwise. rules
+                 (rulesOf) is the bulk sender rules card: eight rows
+                 (spf, dkim, record, match, unsub, tls, ptr, msgid),
+                 each { key, label, state, word, line }, with an
+                 answer, a scope sentence, and what lies outside the
+                 headers. It is null for a forward, a list, a mailbox
+                 provider's own domain, a forgery flag, or a status
+                 of unknown. Where it shows, a delivery line that
+                 only restates the bulk rules is dropped. RULES_UI
+                 holds its labels. Forwarded mail is
                  recognised from ARC and the pre-forward results are
                  quoted, so the failure is blamed on the forward
                  when the receiver vouched for the ARC seals. A list

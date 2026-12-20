@@ -7,19 +7,22 @@ const S = require('../scripts/sentences.js');
 
 const of = (name) => { const c = S.CASES.find(x => x[0] === name); return S.run(c[0], c[1], c[2]).delivery; };
 
+// Since the bulk sender rules card (test/rules.test.js), a line that only
+// restates those rules is written where the card is not.
+const MAILBOX = 'rules: not written for a mailbox provider\'s own domain, so the delivery line speaks';
 test('delivery: a pass on SPF and DKIM meets the bulk sender rules, and says what the headers leave out', () => {
-  const d = of('pass by DKIM');
+  const d = of(MAILBOX);
   assert.equal(d.state, 'pass');
-  assert.match(d.technical, /SPF and DKIM both pass, and one aligns.*publishes a DMARC record/);
+  assert.match(d.technical, /SPF and DKIM both pass, and both align.*publishes a DMARC record/);
   assert.match(d.plain, /spam complaints and unsubscribe links, which the headers don't show/);
-  assert.match(of('pass computed, no DMARC result reported').technical, /DMARC record, which these headers do not show/);
 });
 
-test('delivery: a pass on one method alone falls short of the bulk rule', () => {
-  const d = of('pass by SPF');
-  assert.equal(d.state, 'caveat');
-  assert.match(d.technical, /^Only SPF passes here.*bulk senders need both/);
-  assert.match(d.plain, /digital signature \(DKIM\)/);
+test('delivery: the rules card replaces the lines that restate the bulk rules', () => {
+  for (const n of ['pass by DKIM', 'pass by SPF', 'pass computed, no DMARC result reported', 'fail computed, no DMARC result reported', 'dmarc none, would pass']) {
+    const c = S.CASES.find(x => x[0] === n), f = S.run(c[0], c[1], c[2]);
+    assert.ok(f.rules, n + ' has the card');
+    assert.equal(f.delivery, null, n);
+  }
 });
 
 test('delivery: a failure names the policy it falls under, quoted from the receiver', () => {
@@ -31,9 +34,7 @@ test('delivery: a failure names the policy it falls under, quoted from the recei
 });
 
 test('delivery: with no policy quoted, the provider rule speaks', () => {
-  assert.match(of('fail computed, no DMARC result reported').technical, /Bulk senders must pass DMARC with SPF or DKIM aligned/);
   assert.match(of('compauth 4xx, bypassed').technical, /passed neither SPF nor DKIM.*5\.7\.26/);
-  assert.match(of('dmarc none, would pass').technical, /must publish a DMARC record, at least p=none/);
   assert.match(of('dmarc permerror').technical, /no DMARC processing.*stands as a domain with no record/);
 });
 

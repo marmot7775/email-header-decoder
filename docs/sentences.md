@@ -14,9 +14,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -60,9 +62,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -110,9 +114,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also add a digital signature (DKIM). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only SPF passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Digital signature (DKIM). The headers do not show two of the eight.
 
 Detail 1, plain: The sending server is approved by shop.example, which belongs to the sender.
 
@@ -152,9 +158,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=none, which asks for no action. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -200,6 +208,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 
 Delivery: none written
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
 
 Detail 1, technical: SPF passed for bounce.mailer.example, which does not align with shop.example. A pass on another domain does not count for DMARC.
@@ -238,9 +250,11 @@ Policy, plain: The headers don't say what shop.example asks mail providers to do
 
 Policy, technical: mx.receiver.example did not quote the DMARC policy of shop.example, so the headers do not show what a failure means for this domain. The record is in DNS, which this page does not read.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. They also require a DMARC setting, which these headers don't show. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. They also require a DMARC record, which these headers do not show. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show three of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show three of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -288,6 +302,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -325,6 +343,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed, but by mailer.example, not by the sender's own domain.
 
@@ -376,6 +398,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1 (body hash did not verify). Something changed the signed headers or body after signing, or the key in DNS does not match; the headers cannot show which.
@@ -421,6 +447,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
 
@@ -468,6 +498,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The sending server is approved, but by o1.mailer.example, not by the sender's own domain.
 
 Detail 1, technical: SPF passed for the HELO name o1.mailer.example, which does not align with shop.example. A pass on another domain does not count for DMARC.
@@ -509,6 +543,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
 
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
@@ -552,6 +590,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -593,6 +635,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
 
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
@@ -636,6 +682,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -676,6 +726,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 
 Delivery: none written
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show three of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show three of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -713,6 +767,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The signature from shop.example couldn't be checked.
 
@@ -758,6 +816,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 
 Delivery: none written
 
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show three of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: From address matches. The headers do not show three of the eight.
+
 Detail 1, plain: The signature from shop.example couldn't be checked.
 
 Detail 1, technical: DKIM returned temperror for d=shop.example s=s1 (key query timeout).
@@ -800,9 +862,11 @@ Policy, plain: The headers don't say what shop.example asks mail providers to do
 
 Policy, technical: mx.receiver.example did not quote the DMARC policy of shop.example, so the headers do not show what a failure means for this domain. The record is in DNS, which this page does not read.
 
-Delivery, plain: Gmail, Yahoo, and Microsoft's Outlook.com require bulk senders to pass the sender check (DMARC), and mail with this problem doesn't. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Bulk senders must pass DMARC with SPF or DKIM aligned, and nothing that passes here aligns with shop.example. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show three of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Allowed servers (SPF) and From address matches. The headers do not show three of the eight.
 
 Detail 1, plain: The message was signed, but by mailer.example, not by the sender's own domain.
 
@@ -849,6 +913,8 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: Messages from shop.example that go through a list like this keep failing. shop.example's DMARC setting asks mail providers to refuse them.
 
 Delivery, technical: Posts through a list that modifies messages keep failing DMARC (RFC 7960 3.2.3). The DMARC record of shop.example carries p=reject, which asks receivers to reject them (RFC 9989 4.7).
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from shop.example didn't check out, because the mailing list changed the message.
 
@@ -900,6 +966,8 @@ Delivery, plain: Messages from shop.example that go through a list like this kee
 
 Delivery, technical: Posts through a list that modifies messages keep failing DMARC (RFC 7960 3.2.3). The DMARC record of shop.example carries p=reject, which asks receivers to reject them (RFC 9989 4.7). The list's record shows a pass on arrival, so nothing here counts against mail sent straight from shop.example.
 
+Bulk sender rules: none written
+
 Detail 1, plain: The signature from shop.example didn't check out, because the mailing list changed the message.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. The message came through a mailing list, and lists change it enough to break the signature.
@@ -948,6 +1016,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 
 Delivery: none written
 
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show three of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show three of the eight.
+
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
 Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
@@ -993,6 +1065,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by mail.shop.example, which belongs to the sender.
 
@@ -1040,9 +1116,11 @@ Policy, plain: shop.example has no DMARC setting, so it gives mail providers no 
 
 Policy, technical: shop.example publishes no DMARC policy, so nothing tells receivers what to do with mail that fails. Each receiver decides on its own.
 
-Delivery, plain: Gmail, Yahoo, and Microsoft's Outlook.com require a DMARC setting from anyone who sends them mail in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Bulk senders must publish a DMARC record, at least p=none. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: DMARC setting. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -1090,9 +1168,11 @@ Policy, plain: shop.example has no DMARC setting, so it gives mail providers no 
 
 Policy, technical: shop.example publishes no DMARC policy, so nothing tells receivers what to do with mail that fails. Each receiver decides on its own.
 
-Delivery, plain: Gmail, Yahoo, and Microsoft's Outlook.com require a DMARC setting from anyone who sends them mail in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Bulk senders must publish a DMARC record, at least p=none. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Digital signature (DKIM), DMARC setting, and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
 
@@ -1140,9 +1220,11 @@ Policy, plain: shop.example has no DMARC setting, so it gives mail providers no 
 
 Policy, technical: shop.example publishes no DMARC policy, so nothing tells receivers what to do with mail that fails. Each receiver decides on its own.
 
-Delivery, plain: Gmail, Yahoo, and Microsoft's Outlook.com require a DMARC setting from anyone who sends them mail in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Bulk senders must publish a DMARC record, at least p=none. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and DMARC setting. The headers do not show two of the eight.
 
 Detail 1, plain: The sending server is approved by shop.example, which belongs to the sender.
 
@@ -1188,6 +1270,10 @@ Delivery, plain: Until the record is fixed, shop.example counts as having no DMA
 
 Delivery, technical: A receiver applies no DMARC processing when the record cannot be parsed (RFC 9989), so shop.example stands as a domain with no record until it is repaired. Bulk senders must publish one. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and DMARC setting. The headers do not show two of the eight.
+
 Detail 1, plain: The sending server is approved by shop.example, which belongs to the sender.
 
 Detail 1, technical: SPF passed for shop.example, which aligns with shop.example.
@@ -1229,6 +1315,10 @@ Cause, technical: A temporary error says nothing about the record itself. Comput
 Policy: none written
 
 Delivery: none written
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show three of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show three of the eight.
 
 Detail 1, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
 
@@ -1276,6 +1366,8 @@ Policy: none written
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Detail 1, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
 
 Detail 1, technical: SPF passed for bounce.mailer.example, which does not align with shop.example. A pass on another domain does not count for DMARC.
@@ -1313,6 +1405,8 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. shop.example's DMARC setting asks those providers to refuse them. Mail sent straight from shop.example isn't affected.
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of shop.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from shop.example is not affected.
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from shop.example didn't check out, most likely because the forward changed the message.
 
@@ -1365,6 +1459,8 @@ Policy, plain: shop.example's DMARC setting asks providers to refuse fake mail. 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused, and mx.receiver.example refused this message (dis=REJECT).
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from shop.example didn't check out, most likely because the forward changed the message.
 
@@ -1420,6 +1516,8 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules: none written
+
 Detail 1, plain: One signature on the message wasn't checked by the receiver.
 
 Detail 1, technical: DKIM-Signature d=shop.example s=s1 carries no result from the receiver.
@@ -1468,6 +1566,8 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
 Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
@@ -1510,6 +1610,8 @@ Policy: none written
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Detail 1, plain: The message carries a signature, but no receiving system recorded checking it.
 
 Detail 1, technical: DKIM signatures present, not checked by any receiver here: d=shop.example (would align).
@@ -1539,6 +1641,8 @@ Cause, technical: The field is there, but it lists no method this page reads (it
 Policy: none written
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Fix 1, plain: Send the same message to a Gmail or Outlook mailbox and copy the headers from there. Those services write down the results this page needs.
 
@@ -1573,6 +1677,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Allowed servers (SPF) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed, but by mailer.example, not by the sender's own domain.
 
@@ -1624,6 +1732,8 @@ Policy: none written
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Detail 1, plain: The message carries a signature, but no receiving system recorded checking it.
 
 Detail 1, technical: DKIM signatures present, not checked by any receiver here: d=shop.example (would align).
@@ -1653,6 +1763,8 @@ Cause, technical: DMARC checks one author domain. mx.receiver.example still repo
 Policy: none written
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Fix 1, plain: Don't trust this message. It names more than one sender, which is a common trick in forged mail.
 
@@ -1684,6 +1796,8 @@ Policy: none written
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Fix 1, plain: Don't trust this message. It names more than one sender, which is a common trick in forged mail.
 
 Fix 1, technical: Treat the message as suspicious: with no single From domain, DMARC cannot protect the recipient.
@@ -1714,6 +1828,8 @@ Policy: none written
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Fix 1, plain: The sender's address is missing, so copy the full headers again and make sure the From line is included.
 
 Fix 1, technical: Paste the complete header block; there is no usable From address to check against.
@@ -1741,6 +1857,8 @@ Policy, plain: The headers don't say what notify.example asks mail providers to 
 Policy, technical: mx.receiver.example did not quote the DMARC policy of notify.example, so the headers do not show what a failure means for this domain. The record is in DNS, which this page does not read.
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Detail 1, plain: The message was signed by notify.example, which belongs to the sender.
 
@@ -1788,6 +1906,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: Microsoft's action=oreject shows that shop.example publishes a reject policy, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -1829,6 +1951,10 @@ Policy, technical: Microsoft recorded action=quarantine: the policy sent this me
 Delivery, plain: shop.example's DMARC setting asks mail providers to send mail that fails this way to spam. Expect that for every message with this problem, at the ones that follow it.
 
 Delivery, technical: Microsoft's action=quarantine shows that shop.example publishes a quarantine policy, which asks receivers to treat mail that fails DMARC as suspicious (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The signature from shop.example didn't check out.
 
@@ -1876,9 +2002,11 @@ Policy, plain: Microsoft took no action over the failure, so it didn't send the 
 
 Policy, technical: Microsoft recorded action=none: it applied no DMARC action to this message.
 
-Delivery, plain: Gmail, Yahoo, and Microsoft's Outlook.com require bulk senders to pass the sender check (DMARC), and mail with this problem doesn't. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Bulk senders must pass DMARC with SPF or DKIM aligned, and nothing that passes here aligns with shop.example. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed, but by mailer.example, not by the sender's own domain.
 
@@ -1930,6 +2058,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: Microsoft's action=reject shows that shop.example publishes a reject policy, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -1968,9 +2100,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: Microsoft recorded action=none; the message passed, so no action was needed.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -2010,9 +2144,11 @@ Policy, plain: shop.example has no DMARC setting, so it gives mail providers no 
 
 Policy, technical: shop.example publishes no DMARC policy, so nothing tells receivers what to do with mail that fails. Each receiver decides on its own.
 
-Delivery, plain: Gmail, Yahoo, and Microsoft's Outlook.com require a DMARC setting from anyone who sends them mail in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Bulk senders must publish a DMARC record, at least p=none. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on four of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of four of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), DMARC setting, and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: shop.example's list of approved servers doesn't include the server that sent this.
 
@@ -2060,9 +2196,11 @@ Policy, plain: shop.example has no DMARC setting, so it gives mail providers no 
 
 Policy, technical: shop.example publishes no DMARC policy, so nothing tells receivers what to do with mail that fails. Each receiver decides on its own.
 
-Delivery, plain: Gmail, Yahoo, and Microsoft's Outlook.com require a DMARC setting from anyone who sends them mail in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Bulk senders must publish a DMARC record, at least p=none. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on four of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of four of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), DMARC setting, and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: shop.example's list of approved servers doesn't include the server that sent this.
 
@@ -2114,6 +2252,10 @@ Delivery, plain: Gmail and Yahoo expect all mail to carry a valid digital signat
 
 Delivery, technical: This message passed neither SPF nor DKIM. Google and Yahoo require one of them from every sender. Google says such mail might be marked as spam or rejected with a 5.7.26 error.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -2155,6 +2297,10 @@ Policy, technical: Microsoft recorded action=none: it applied no DMARC action to
 Delivery, plain: Gmail and Yahoo expect all mail to carry a valid digital signature or to come from a server the domain allows. This message did neither, and Gmail says it may refuse such mail or send it to spam.
 
 Delivery, technical: This message passed neither SPF nor DKIM. Google and Yahoo require one of them from every sender. Google says such mail might be marked as spam or rejected with a 5.7.26 error.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
 
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
@@ -2198,6 +2344,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to send mail t
 
 Delivery, technical: Microsoft's action=quarantine shows that shop.example publishes a quarantine policy, which asks receivers to treat mail that fails DMARC as suspicious (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -2239,6 +2389,10 @@ Policy, technical: Microsoft recorded action=none: it applied no DMARC action to
 Delivery, plain: Gmail and Yahoo expect all mail to carry a valid digital signature or to come from a server the domain allows. This message did neither, and Gmail says it may refuse such mail or send it to spam.
 
 Delivery, technical: This message passed neither SPF nor DKIM. Google and Yahoo require one of them from every sender. Google says such mail might be marked as spam or rejected with a 5.7.26 error.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
 
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
@@ -2282,6 +2436,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to send mail t
 
 Delivery, technical: Microsoft's action=quarantine shows that shop.example publishes a quarantine policy, which asks receivers to treat mail that fails DMARC as suspicious (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -2324,6 +2482,10 @@ Delivery, plain: Gmail and Yahoo expect all mail to carry a valid digital signat
 
 Delivery, technical: This message passed neither SPF nor DKIM. Google and Yahoo require one of them from every sender. Google says such mail might be marked as spam or rejected with a 5.7.26 error.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on three of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of three of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), and From address matches. The headers do not show two of the eight.
+
 Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
 
 Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
@@ -2362,9 +2524,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also add a digital signature (DKIM). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only SPF passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Digital signature (DKIM). The headers do not show two of the eight.
 
 Detail 1, plain: The sending server is approved by o1.shop.example, which belongs to the sender.
 
@@ -2409,6 +2573,8 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Detail 1, plain: The message was signed on behalf of mail.shop.example, which belongs to the sender.
 
@@ -2461,6 +2627,8 @@ Policy, plain: shop.example's DMARC setting asks providers to refuse fake mail. 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused, and mx.receiver.example refused this message (dis=REJECT).
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Detail 1, plain: The message was signed on behalf of mail.shop.example, which belongs to the sender.
 
@@ -2516,6 +2684,10 @@ Delivery, plain: At mail providers that no longer accept the old method, this ma
 
 Delivery, technical: A verifier that follows RFC 8301 3.1 does not count this signature. Nothing else aligns with shop.example, so DMARC fails there, and the DMARC record of shop.example carries p=reject, which asks receivers to reject failing mail (RFC 9989 4.7).
 
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
+
 Detail 1, plain: The message was signed by shop.example, but with an outdated method (rsa-sha1) that mail systems should no longer accept.
 
 Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example, but the signature uses rsa-sha1. RFC 8301 3.1 says verifiers must not accept rsa-sha1, so a receiver that follows it would not count this pass.
@@ -2564,6 +2736,8 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Detail 1, plain: The message was signed, but by list.example, not by the sender's own domain.
 
 Detail 1, technical: DKIM passed for d=list.example s=l1, which does not align with shop.example. A pass on another domain does not count for DMARC.
@@ -2611,6 +2785,8 @@ Policy, plain: sh<U+200B>op.example's DMARC setting asks providers to refuse fak
 Policy, technical: sh<U+200B>op.example publishes p=reject, which asks for failing mail to be refused, and mx.receiver.example refused this message (dis=REJECT).
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Detail 1, plain: The message was signed, but by shop.example, not by the sender's own domain.
 
@@ -2664,6 +2840,8 @@ Policy, technical: xn--shp-ted.example publishes p=reject, which asks for failin
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Detail 1, plain: The message was signed by xn--shp-ted.example, which belongs to the sender.
 
 Detail 1, technical: DKIM passed for d=xn--shp-ted.example s=s1, which aligns with xn--shp-ted.example.
@@ -2712,6 +2890,8 @@ Policy, technical: xn--80ak6aa92e.com publishes p=reject, which asks for failing
 
 Delivery: none written
 
+Bulk sender rules: none written
+
 Detail 1, plain: The message was signed by xn--80ak6aa92e.com, which belongs to the sender.
 
 Detail 1, technical: DKIM passed for d=xn--80ak6aa92e.com s=s1, which aligns with xn--80ak6aa92e.com.
@@ -2758,9 +2938,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: xn--shpp-14d.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also add a digital signature (DKIM). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only SPF passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Digital signature (DKIM). The headers do not show two of the eight.
 
 Detail 1, plain: The sending server is approved by xn--shpp-14d.example, which belongs to the sender.
 
@@ -2805,6 +2987,8 @@ Policy, plain: The headers don't say what notify.example asks mail providers to 
 Policy, technical: mx.receiver.example did not quote the DMARC policy of notify.example, so the headers do not show what a failure means for this domain. The record is in DNS, which this page does not read.
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Detail 1, plain: The message was signed by notify.example, which belongs to the sender.
 
@@ -2856,9 +3040,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: Microsoft recorded action=none; the message passed, so no action was needed.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -2910,9 +3096,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: Microsoft recorded action=none; the message passed, so no action was needed.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -2959,6 +3147,10 @@ Policy, technical: shop.example publishes p=quarantine, which asks for failing m
 Delivery, plain: shop.example's DMARC setting asks mail providers to send mail that fails this way to spam. Expect that for every message with this problem, at the ones that follow it.
 
 Delivery, technical: The DMARC record of shop.example carries p=quarantine, which asks receivers to treat mail that fails DMARC as suspicious (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed, but by mailer.example, not by the sender's own domain.
 
@@ -3009,6 +3201,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The signature from shop.example points to a published key (DKIM key) that isn't there for shop.example. Nobody can check the signature without it, so mail signed this way fails. Ask the service that sends this mail for the DNS setting to add.
 
@@ -3094,6 +3290,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The signature from shop.example points to a published key (DKIM key) that isn't there for shop.example. Nobody can check the signature without it, so mail signed this way fails. Ask the service that sends this mail for the DNS setting to add.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Checked today (November 13, 2026): The TXT query for s1._domainkey.shop.example returned NXDOMAIN, so no DKIM key record exists there. The name is a CNAME to s1.dkim.mailer.example. RFC 6376 6.1.2 has a verifier return PERMFAIL (no key for signature).
@@ -3177,6 +3377,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The key for this signature from shop.example was switched off on purpose (revoked). Mail signed with it fails. Ask the service that sends this mail to sign with its current key.
 
@@ -3262,6 +3466,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The published key (DKIM key) for shop.example is there but written wrong, so the signature can't be checked. Copy it again from the settings of the service that sends this mail.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Checked today (November 13, 2026): The TXT record at s1._domainkey.shop.example is not a usable DKIM key record: p= is not base64. RFC 6376 6.1.2 has verifiers ignore malformed key records.
@@ -3345,6 +3553,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The published key (DKIM key) for shop.example is too short for mail systems to trust. Ask the service that sends this mail for a longer one.
 
@@ -3430,6 +3642,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Something changed the signed headers or body after signing, or the key in DNS does not match; the headers cannot show which.
@@ -3486,9 +3702,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -3546,9 +3764,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -3614,6 +3834,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Something changed the signed headers or body after signing, or the key in DNS does not match; the headers cannot show which.
@@ -3673,6 +3897,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The message text was changed after shop.example signed it, so the signature no longer matches. A forwarder, a mailing list, or a security filter that adds a footer or rewrites links can do that.
 
@@ -3758,6 +3986,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Something changed the signed headers or body after signing, or the key in DNS does not match; the headers cannot show which.
@@ -3818,6 +4050,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Something changed the signed headers or body after signing, or the key in DNS does not match; the headers cannot show which.
@@ -3877,6 +4113,10 @@ Policy, technical: shop.example publishes p=reject, which asks for failing mail 
 Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail that fails this way. Expect the ones that follow it to refuse every message with this problem.
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
 
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): A signed detail, such as the subject or the From line, was changed after shop.example signed the message. Something between the sender and the mailbox edited the message.
 
@@ -3962,6 +4202,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The published key (DKIM key) for shop.example isn't the one that signed this message. Ask the service that sends this mail for its current DNS setting and compare the two.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Checked today (November 13, 2026): The RSA public key operation with the 2048-bit RSA key at s1._domainkey.shop.example does not yield PKCS #1 v1.5 padding (RFC 8017 9.2), so that key did not produce this b= value. The key in DNS is not the key that signed.
@@ -4046,6 +4290,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out. Checked today (November 13, 2026): The signature from shop.example doesn't match. For this kind of signature the page can't tell whether the message changed or the key is wrong.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Checked today (November 13, 2026): The ed25519-sha256 signature (RFC 8463) does not verify against the key at s1._domainkey.shop.example. An Ed25519 failure does not show whether the signed data changed or the key differs. The body hash matches bh=.
@@ -4122,6 +4370,10 @@ Delivery, plain: shop.example's DMARC setting asks mail providers to refuse mail
 
 Delivery, technical: The DMARC record of shop.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: Digital signature (DKIM) and From address matches. The headers do not show two of the eight.
+
 Detail 1, plain: The signature from shop.example didn't check out.
 
 Detail 1, technical: DKIM failed for d=shop.example s=s1. Something changed the signed headers or body after signing, or the key in DNS does not match; the headers cannot show which.
@@ -4178,9 +4430,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -4242,6 +4496,10 @@ Delivery, plain: At mail providers that no longer accept the old method, this ma
 
 Delivery, technical: A verifier that follows RFC 8301 3.1 does not count this signature. Nothing else aligns with shop.example, so DMARC fails there, and the DMARC record of shop.example carries p=reject, which asks receivers to reject failing mail (RFC 9989 4.7).
 
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
+
 Detail 1, plain: The message was signed by shop.example, but with an outdated method (rsa-sha1) that mail systems should no longer accept.
 
 Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example, but the signature uses rsa-sha1. RFC 8301 3.1 says verifiers must not accept rsa-sha1, so a receiver that follows it would not count this pass.
@@ -4302,9 +4560,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -4362,9 +4622,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -4422,9 +4684,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and one aligns with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -4485,6 +4749,8 @@ Policy, technical: author.example publishes p=reject, which asks for failing mai
 Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
@@ -4562,6 +4828,8 @@ Delivery, plain: author.example's DMARC setting asks mail providers to refuse ma
 
 Delivery, technical: The DMARC record of author.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules: none written
+
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
 Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
@@ -4637,6 +4905,8 @@ Policy, technical: author.example publishes p=reject, which asks for failing mai
 Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
@@ -4714,6 +4984,8 @@ Delivery, plain: author.example's DMARC setting asks mail providers to refuse ma
 
 Delivery, technical: The DMARC record of author.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules: none written
+
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
 Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
@@ -4790,6 +5062,8 @@ Delivery, plain: author.example's DMARC setting asks mail providers to refuse ma
 
 Delivery, technical: The DMARC record of author.example carries p=reject, which asks receivers to reject mail that fails DMARC (RFC 9989 4.7). Every message that fails this way falls under it. A receiver is not required to honor the request, so some copies may still arrive.
 
+Bulk sender rules: none written
+
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
 Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
@@ -4865,6 +5139,8 @@ Policy, technical: author.example publishes p=reject, which asks for failing mai
 Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
@@ -4946,6 +5222,8 @@ Delivery, plain: Copies that go through this forward can keep failing at mail pr
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
 
+Bulk sender rules: none written
+
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
 Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
@@ -5021,6 +5299,8 @@ Policy, technical: author.example publishes p=reject, which asks for failing mai
 Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
@@ -5098,6 +5378,8 @@ Delivery, plain: Copies that go through this forward can keep failing at mail pr
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
 
+Bulk sender rules: none written
+
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
 Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
@@ -5173,6 +5455,8 @@ Policy, technical: author.example publishes p=reject, which asks for failing mai
 Delivery, plain: Copies that go through this forward can keep failing at mail providers that don't accept the forwarding service's record. author.example's DMARC setting asks those providers to refuse them. Mail sent straight from author.example isn't affected.
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
+
+Bulk sender rules: none written
 
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
@@ -5250,6 +5534,8 @@ Delivery, plain: Copies that go through this forward can keep failing at mail pr
 
 Delivery, technical: Copies that go through this forward keep failing DMARC wherever the forwarder's ARC chain is not accepted. RFC 7960 2.2 describes how forwarding breaks SPF. The DMARC record of author.example carries p=reject, which asks those receivers to reject them (RFC 9989 4.7). Mail sent straight from author.example is not affected.
 
+Bulk sender rules: none written
+
 Detail 1, plain: The signature from author.example didn't check out, most likely because the forward changed the message.
 
 Detail 1, technical: DKIM failed for d=author.example s=a1. The message was forwarded, and forwarders often change it enough to break the signature.
@@ -5322,9 +5608,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -5384,9 +5672,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by mail.shop.example, which belongs to the sender.
 
@@ -5458,9 +5748,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -5510,9 +5802,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes sp=none for subdomains such as news.shop.example, which asks for no action. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain news.shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by news.shop.example, which belongs to the sender.
 
@@ -5572,9 +5866,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=none, which asks for no action. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -5640,9 +5936,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=none, which asks for no action. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -5700,9 +5998,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -5756,9 +6056,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -5816,9 +6118,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -5882,9 +6186,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by mail.shop.example, which belongs to the sender.
 
@@ -5950,9 +6256,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by mail.shop.example, which belongs to the sender.
 
@@ -6006,9 +6314,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6076,9 +6386,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6138,9 +6450,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6204,9 +6518,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6274,9 +6590,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6340,9 +6658,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6406,9 +6726,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6472,9 +6794,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6538,9 +6862,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6604,9 +6930,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the basic rule at Gmail and Yahoo, but not the rule for bulk senders. Anyone sending in bulk must also send from a server on the domain's list of allowed servers (SPF). Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam.
+Delivery: none written
 
-Delivery, technical: Only DKIM passes here. That meets the requirement for all senders, SPF or DKIM, but bulk senders need both to pass. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Google and Microsoft draw the line at 5,000 messages a day, and mail that falls short may be rejected or marked as spam.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Allowed servers (SPF). The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6670,9 +6998,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6732,9 +7062,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6793,6 +7125,8 @@ Cause, technical: A receiver writes Authentication-Results when it accepts the m
 Policy: none written
 
 Delivery: none written
+
+Bulk sender rules: none written
 
 Detail 1, plain: The message carries a signature, but no receiving system recorded checking it.
 
@@ -6856,9 +7190,67 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show one of the eight.
+
+Rule Allowed servers (SPF) label, plain: Passes
+
+Rule Allowed servers (SPF), plain: The sending server is on the list of servers allowed to send for shop.example (SPF).
+
+Rule Allowed servers (SPF), technical: SPF passed for shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule Digital signature (DKIM) label, plain: Passes
+
+Rule Digital signature (DKIM), plain: The message has a digital signature that checked out (DKIM), signed by shop.example.
+
+Rule Digital signature (DKIM), technical: DKIM passed for d=shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule DMARC setting label, plain: Published
+
+Rule DMARC setting, plain: shop.example has a DMARC setting, which is what the rule asks. Watch only (p=none) is enough.
+
+Rule DMARC setting, technical: mx.receiver.example evaluated a DMARC record for shop.example (p=reject). The rule asks for p=none or stronger. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule From address matches label, plain: Matches
+
+Rule From address matches, plain: The message is signed by, or sent for, shop.example, the domain in its From address.
+
+Rule From address matches, technical: DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From). Google, Yahoo, and Microsoft require the From domain to align with the SPF or the DKIM domain.
+
+Rule One-click unsubscribe label, plain: Not present
+
+Rule One-click unsubscribe, plain: The headers offer no way to unsubscribe. Gmail and Yahoo require one for marketing mail and newsletters. A personal message or a receipt needs none.
+
+Rule One-click unsubscribe, technical: There is no List-Unsubscribe field. Google requires one-click unsubscribe (RFC 8058) for marketing and subscribed messages from bulk senders. Yahoo requires a working List-Unsubscribe, recommends the RFC 8058 method, and accepts mailto. A personal or transactional message needs none, and the headers do not say which this is.
+
+Rule Encrypted delivery label, plain: Encrypted
+
+Rule Encrypted delivery, plain: The message reached the recipient's email provider over an encrypted connection, which Gmail requires.
+
+Rule Encrypted delivery, technical: The handoff to mx.receiver.example was encrypted (with ESMTPS). Google requires TLS for transmitting email. Yahoo's and Microsoft's pages do not mention it.
+
+Rule Server name (reverse DNS) label, plain: Matches
+
+Rule Server name (reverse DNS), plain: Looked up today. The server at 203.0.113.90 is named o1.sender.example, and that name leads back to it.
+
+Rule Server name (reverse DNS), technical: Looked up December 14, 2026: 203.0.113.90 has the PTR name o1.sender.example, and o1.sender.example resolves back to 203.0.113.90 (forward confirmed reverse DNS). Google and Yahoo require valid forward and reverse DNS records for sending addresses. Microsoft's page does not mention it.
+
+Rule Message ID label, plain: Present
+
+Rule Message ID, plain: The message carries a proper ID of its own (Message-ID), which Gmail asks for.
+
+Rule Message ID, technical: The Message-ID has the id-left@id-right form of RFC 5322 3.6.4. Google asks for a valid Message-ID on every message, and Yahoo for RFC 5322 format. This page reads no other format rule.
+
+Bulk sender rules, who they apply to, plain: Gmail, Yahoo, and Outlook.com set these rules for anyone who sends in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam. Smaller senders are held to fewer of them.
+
+Bulk sender rules, who they apply to, technical: Google and Microsoft apply these rules to domains that send 5,000 or more messages a day, and Yahoo gives no number. One message cannot show volume. Senders below that line need SPF or DKIM, and at Google also TLS, reverse DNS, and RFC 5322 format. Mail that falls short may be rejected or marked as spam.
+
+Bulk sender rules, outside the headers, plain: The rules also cover what the headers can't show: spam complaints under 0.3%, a visible unsubscribe link in the message, and removing people within two days of their asking.
+
+Bulk sender rules, outside the headers, technical: Outside the headers: a spam rate under 0.3% (Google and Yahoo), a clearly visible unsubscribe link in the body (Google and Yahoo), and unsubscribes honored within two days (Yahoo).
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -6928,9 +7320,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7006,9 +7400,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7068,9 +7464,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7130,9 +7528,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7196,9 +7596,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7258,9 +7660,67 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Server name (reverse DNS). The headers do not show one of the eight.
+
+Rule Allowed servers (SPF) label, plain: Passes
+
+Rule Allowed servers (SPF), plain: The sending server is on the list of servers allowed to send for shop.example (SPF).
+
+Rule Allowed servers (SPF), technical: SPF passed for shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule Digital signature (DKIM) label, plain: Passes
+
+Rule Digital signature (DKIM), plain: The message has a digital signature that checked out (DKIM), signed by shop.example.
+
+Rule Digital signature (DKIM), technical: DKIM passed for d=shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule DMARC setting label, plain: Published
+
+Rule DMARC setting, plain: shop.example has a DMARC setting, which is what the rule asks. Watch only (p=none) is enough.
+
+Rule DMARC setting, technical: mx.receiver.example evaluated a DMARC record for shop.example (p=reject). The rule asks for p=none or stronger. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule From address matches label, plain: Matches
+
+Rule From address matches, plain: The message is signed by, or sent for, shop.example, the domain in its From address.
+
+Rule From address matches, technical: DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From). Google, Yahoo, and Microsoft require the From domain to align with the SPF or the DKIM domain.
+
+Rule One-click unsubscribe label, plain: Not present
+
+Rule One-click unsubscribe, plain: The headers offer no way to unsubscribe. Gmail and Yahoo require one for marketing mail and newsletters. A personal message or a receipt needs none.
+
+Rule One-click unsubscribe, technical: There is no List-Unsubscribe field. Google requires one-click unsubscribe (RFC 8058) for marketing and subscribed messages from bulk senders. Yahoo requires a working List-Unsubscribe, recommends the RFC 8058 method, and accepts mailto. A personal or transactional message needs none, and the headers do not say which this is.
+
+Rule Encrypted delivery label, plain: Encrypted
+
+Rule Encrypted delivery, plain: The message reached the recipient's email provider over an encrypted connection, which Gmail requires.
+
+Rule Encrypted delivery, technical: The handoff to mx.receiver.example was encrypted (with ESMTPS). Google requires TLS for transmitting email. Yahoo's and Microsoft's pages do not mention it.
+
+Rule Server name (reverse DNS) label, plain: Falls short
+
+Rule Server name (reverse DNS), plain: Looked up today. The server at 203.0.113.90 has no name in DNS today (reverse DNS). Gmail asks every sending server to have one.
+
+Rule Server name (reverse DNS), technical: Looked up December 14, 2026: 203.0.113.90 has no PTR record today. Google's sender guidelines ask for valid forward and reverse DNS on every sending address.
+
+Rule Message ID label, plain: Present
+
+Rule Message ID, plain: The message carries a proper ID of its own (Message-ID), which Gmail asks for.
+
+Rule Message ID, technical: The Message-ID has the id-left@id-right form of RFC 5322 3.6.4. Google asks for a valid Message-ID on every message, and Yahoo for RFC 5322 format. This page reads no other format rule.
+
+Bulk sender rules, who they apply to, plain: Gmail, Yahoo, and Outlook.com set these rules for anyone who sends in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam. Smaller senders are held to fewer of them.
+
+Bulk sender rules, who they apply to, technical: Google and Microsoft apply these rules to domains that send 5,000 or more messages a day, and Yahoo gives no number. One message cannot show volume. Senders below that line need SPF or DKIM, and at Google also TLS, reverse DNS, and RFC 5322 format. Mail that falls short may be rejected or marked as spam.
+
+Bulk sender rules, outside the headers, plain: The rules also cover what the headers can't show: spam complaints under 0.3%, a visible unsubscribe link in the message, and removing people within two days of their asking.
+
+Bulk sender rules, outside the headers, technical: Outside the headers: a spam rate under 0.3% (Google and Yahoo), a clearly visible unsubscribe link in the body (Google and Yahoo), and unsubscribes honored within two days (Yahoo).
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7324,9 +7784,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Server name (reverse DNS). The headers do not show one of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7390,9 +7852,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show one of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7460,9 +7924,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: No. Mail sent this way falls short on one of eight rules. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: Server name (reverse DNS). The headers do not show one of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7526,9 +7992,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show one of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7592,9 +8060,11 @@ Policy, plain: The message passed, so the sender's DMARC setting didn't come int
 
 Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
 
-Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+Delivery: none written
 
-Delivery, technical: SPF and DKIM both pass, and both align with the From domain shop.example, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
 
 Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
 
@@ -7640,6 +8110,472 @@ Record check, reverse DNS today, plain: The lookup got no answer, so this page c
 
 Record check, reverse DNS today, technical: The PTR query for 203.0.113.90 got no answer.
 
+## rules: every rule is met
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=none, which asks for no action. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Bulk sender rules, plain: Yes, as far as the headers show.
+
+Bulk sender rules, technical: This message meets every rule the headers show.
+
+Rule Allowed servers (SPF) label, plain: Passes
+
+Rule Allowed servers (SPF), plain: The sending server is on the list of servers allowed to send for shop.example (SPF).
+
+Rule Allowed servers (SPF), technical: SPF passed for shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule Digital signature (DKIM) label, plain: Passes
+
+Rule Digital signature (DKIM), plain: The message has a digital signature that checked out (DKIM), signed by shop.example.
+
+Rule Digital signature (DKIM), technical: DKIM passed for d=shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule DMARC setting label, plain: Published
+
+Rule DMARC setting, plain: shop.example has a DMARC setting, which is what the rule asks. Watch only (p=none) is enough.
+
+Rule DMARC setting, technical: mx.receiver.example evaluated a DMARC record for shop.example (p=none). The rule asks for p=none or stronger. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule From address matches label, plain: Matches
+
+Rule From address matches, plain: The message is signed by, or sent for, shop.example, the domain in its From address.
+
+Rule From address matches, technical: DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From). Google, Yahoo, and Microsoft require the From domain to align with the SPF or the DKIM domain.
+
+Rule One-click unsubscribe label, plain: Works
+
+Rule One-click unsubscribe, plain: Recipients can unsubscribe with one click, the way Gmail and Yahoo expect.
+
+Rule One-click unsubscribe, technical: One-click unsubscribe per RFC 8058, covered by the passing DKIM signature of d=shop.example. Gmail and Yahoo require it of bulk senders.
+
+Rule Encrypted delivery label, plain: Encrypted
+
+Rule Encrypted delivery, plain: The message reached the recipient's email provider over an encrypted connection, which Gmail requires.
+
+Rule Encrypted delivery, technical: The handoff to mx.receiver.example was encrypted (with ESMTPS). Google requires TLS for transmitting email. Yahoo's and Microsoft's pages do not mention it.
+
+Rule Server name (reverse DNS) label, plain: Matches
+
+Rule Server name (reverse DNS), plain: The recipient's email provider found a name for the sending server that leads back to it (reverse DNS).
+
+Rule Server name (reverse DNS), technical: mx.receiver.example recorded iprev=pass for 203.0.113.90, forward confirmed reverse DNS. Google and Yahoo require valid forward and reverse DNS records for sending addresses. Microsoft's page does not mention it.
+
+Rule Message ID label, plain: Present
+
+Rule Message ID, plain: The message carries a proper ID of its own (Message-ID), which Gmail asks for.
+
+Rule Message ID, technical: The Message-ID has the id-left@id-right form of RFC 5322 3.6.4. Google asks for a valid Message-ID on every message, and Yahoo for RFC 5322 format. This page reads no other format rule.
+
+Bulk sender rules, who they apply to, plain: Gmail, Yahoo, and Outlook.com set these rules for anyone who sends in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam. Smaller senders are held to fewer of them.
+
+Bulk sender rules, who they apply to, technical: Google and Microsoft apply these rules to domains that send 5,000 or more messages a day, and Yahoo gives no number. One message cannot show volume. Senders below that line need SPF or DKIM, and at Google also TLS, reverse DNS, and RFC 5322 format. Mail that falls short may be rejected or marked as spam.
+
+Bulk sender rules, outside the headers, plain: The rules also cover what the headers can't show: spam complaints under 0.3%, a visible unsubscribe link in the message, and removing people within two days of their asking.
+
+Bulk sender rules, outside the headers, technical: Outside the headers: a spam rate under 0.3% (Google and Yahoo), a clearly visible unsubscribe link in the body (Google and Yahoo), and unsubscribes honored within two days (Yahoo).
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved by shop.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for shop.example, which aligns with shop.example.
+
+Detail 3, plain: The recipient's email provider checked the sending server's name (reverse DNS) when the message arrived, and it led back to the server's address.
+
+Detail 3, technical: mx.receiver.example recorded iprev=pass for 203.0.113.90 (o1.sender.example) at delivery: the client's PTR name resolved back to the connecting address (RFC 8601 2.7.3).
+
+Fix 1, plain: Your DMARC setting only watches. It doesn't stop fake mail that uses your domain. Once the DMARC reports show all your real mail passing, ask whoever manages the DNS for shop.example to change it to quarantine.
+
+Fix 1, technical: shop.example publishes p=none, so forged mail is not stopped. Once aggregate reports show every real source passing, move to p=quarantine.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+## rules: one-click unsubscribe the signature does not cover
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=none, which asks for no action. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Bulk sender rules, plain: Not fully. Mail sent this way falls short on one of eight rules. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message falls short of one of eight rules read here: One-click unsubscribe. The headers do not show one of the eight.
+
+Rule Allowed servers (SPF) label, plain: Passes
+
+Rule Allowed servers (SPF), plain: The sending server is on the list of servers allowed to send for shop.example (SPF).
+
+Rule Allowed servers (SPF), technical: SPF passed for shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule Digital signature (DKIM) label, plain: Passes
+
+Rule Digital signature (DKIM), plain: The message has a digital signature that checked out (DKIM), signed by shop.example.
+
+Rule Digital signature (DKIM), technical: DKIM passed for d=shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule DMARC setting label, plain: Published
+
+Rule DMARC setting, plain: shop.example has a DMARC setting, which is what the rule asks. Watch only (p=none) is enough.
+
+Rule DMARC setting, technical: mx.receiver.example evaluated a DMARC record for shop.example (p=none). The rule asks for p=none or stronger. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule From address matches label, plain: Matches
+
+Rule From address matches, plain: The message is signed by, or sent for, shop.example, the domain in its From address.
+
+Rule From address matches, technical: DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From). Google, Yahoo, and Microsoft require the From domain to align with the SPF or the DKIM domain.
+
+Rule One-click unsubscribe label, plain: Falls short
+
+Rule One-click unsubscribe, plain: One-click unsubscribe is turned on, but the digital signature doesn't cover it, so Gmail and Yahoo may not offer it. The sender's email service can fix that.
+
+Rule One-click unsubscribe, technical: One-click is declared, but no DKIM-Signature has both List-Unsubscribe and List-Unsubscribe-Post in h=. RFC 8058 section 4 requires that. Google requires one-click unsubscribe (RFC 8058) for marketing and subscribed messages from bulk senders. Yahoo requires a working List-Unsubscribe, recommends the RFC 8058 method, and accepts mailto.
+
+Rule Encrypted delivery label, plain: Encrypted
+
+Rule Encrypted delivery, plain: The message reached the recipient's email provider over an encrypted connection, which Gmail requires.
+
+Rule Encrypted delivery, technical: The handoff to mx.receiver.example was encrypted (with ESMTPS). Google requires TLS for transmitting email. Yahoo's and Microsoft's pages do not mention it.
+
+Rule Server name (reverse DNS) label, plain: Not recorded
+
+Rule Server name (reverse DNS), plain: The recipient's email provider didn't record whether the sending server has a name that leads back to it (reverse DNS). The DNS settings lookup on this page checks that.
+
+Rule Server name (reverse DNS), technical: mx.receiver.example recorded no reverse DNS result (iprev), though its Received stamp names the client o1.sender.example. The DNS settings lookup checks it as of today. Google and Yahoo require valid forward and reverse DNS records for sending addresses. Microsoft's page does not mention it.
+
+Rule Message ID label, plain: Present
+
+Rule Message ID, plain: The message carries a proper ID of its own (Message-ID), which Gmail asks for.
+
+Rule Message ID, technical: The Message-ID has the id-left@id-right form of RFC 5322 3.6.4. Google asks for a valid Message-ID on every message, and Yahoo for RFC 5322 format. This page reads no other format rule.
+
+Bulk sender rules, who they apply to, plain: Gmail, Yahoo, and Outlook.com set these rules for anyone who sends in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam. Smaller senders are held to fewer of them.
+
+Bulk sender rules, who they apply to, technical: Google and Microsoft apply these rules to domains that send 5,000 or more messages a day, and Yahoo gives no number. One message cannot show volume. Senders below that line need SPF or DKIM, and at Google also TLS, reverse DNS, and RFC 5322 format. Mail that falls short may be rejected or marked as spam.
+
+Bulk sender rules, outside the headers, plain: The rules also cover what the headers can't show: spam complaints under 0.3%, a visible unsubscribe link in the message, and removing people within two days of their asking.
+
+Bulk sender rules, outside the headers, technical: Outside the headers: a spam rate under 0.3% (Google and Yahoo), a clearly visible unsubscribe link in the body (Google and Yahoo), and unsubscribes honored within two days (Yahoo).
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved by shop.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for shop.example, which aligns with shop.example.
+
+Fix 1, plain: Your DMARC setting only watches. It doesn't stop fake mail that uses your domain. Once the DMARC reports show all your real mail passing, ask whoever manages the DNS for shop.example to change it to quarantine.
+
+Fix 1, technical: shop.example publishes p=none, so forged mail is not stopped. Once aggregate reports show every real source passing, move to p=quarantine.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
+## rules: unsubscribe by email only, and no DMARC record
+
+Plain headline: shop.example has no DMARC setting, so the sender check didn't apply. With one, this message would pass.
+
+Technical headline: DMARC did not apply because mx.receiver.example found no DMARC record for shop.example; with one, this message would pass.
+
+Cause, plain: Without a DMARC setting, nothing stops others from sending mail that claims to be from shop.example. This message is set up to pass once there's one.
+
+Cause, technical: Without a DMARC record nothing ties SPF and DKIM to the From domain, so a receiver judges the message on its own signals, and anyone can put shop.example in a From address without failing a policy. With a record this message would pass, because DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From).
+
+Policy, plain: shop.example has no DMARC setting, so it gives mail providers no instructions for fake mail. Each provider decides for itself.
+
+Policy, technical: shop.example publishes no DMARC policy, so nothing tells receivers what to do with mail that fails. Each receiver decides on its own.
+
+Delivery: none written
+
+Bulk sender rules, plain: No. Mail sent this way falls short on two of eight rules. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message falls short of two of eight rules read here: DMARC setting and One-click unsubscribe. The headers do not show one of the eight.
+
+Rule Allowed servers (SPF) label, plain: Passes
+
+Rule Allowed servers (SPF), plain: The sending server is on the list of servers allowed to send for shop.example (SPF).
+
+Rule Allowed servers (SPF), technical: SPF passed for shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule Digital signature (DKIM) label, plain: Passes
+
+Rule Digital signature (DKIM), plain: The message has a digital signature that checked out (DKIM), signed by shop.example.
+
+Rule Digital signature (DKIM), technical: DKIM passed for d=shop.example. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule DMARC setting label, plain: Falls short
+
+Rule DMARC setting, plain: shop.example has no DMARC setting. Bulk senders need one, and watch only (p=none) is enough.
+
+Rule DMARC setting, technical: mx.receiver.example found no DMARC record for shop.example. Bulk senders must publish one, and p=none is enough. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule From address matches label, plain: Matches
+
+Rule From address matches, plain: The message is signed by, or sent for, shop.example, the domain in its From address.
+
+Rule From address matches, technical: DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From). Google, Yahoo, and Microsoft require the From domain to align with the SPF or the DKIM domain.
+
+Rule One-click unsubscribe label, plain: Falls short
+
+Rule One-click unsubscribe, plain: The message has an unsubscribe option, but not one that works with one click. Gmail requires one click for marketing mail from bulk senders.
+
+Rule One-click unsubscribe, technical: List-Unsubscribe is present with no List-Unsubscribe-Post, so there is no one-click unsubscribe. Google requires one-click unsubscribe (RFC 8058) for marketing and subscribed messages from bulk senders. Yahoo requires a working List-Unsubscribe, recommends the RFC 8058 method, and accepts mailto.
+
+Rule Encrypted delivery label, plain: Encrypted
+
+Rule Encrypted delivery, plain: The message reached the recipient's email provider over an encrypted connection, which Gmail requires.
+
+Rule Encrypted delivery, technical: The handoff to mx.receiver.example was encrypted (with ESMTPS). Google requires TLS for transmitting email. Yahoo's and Microsoft's pages do not mention it.
+
+Rule Server name (reverse DNS) label, plain: Not recorded
+
+Rule Server name (reverse DNS), plain: The recipient's email provider didn't record whether the sending server has a name that leads back to it (reverse DNS). The DNS settings lookup on this page checks that.
+
+Rule Server name (reverse DNS), technical: mx.receiver.example recorded no reverse DNS result (iprev), though its Received stamp names the client o1.sender.example. The DNS settings lookup checks it as of today. Google and Yahoo require valid forward and reverse DNS records for sending addresses. Microsoft's page does not mention it.
+
+Rule Message ID label, plain: Present
+
+Rule Message ID, plain: The message carries a proper ID of its own (Message-ID), which Gmail asks for.
+
+Rule Message ID, technical: The Message-ID has the id-left@id-right form of RFC 5322 3.6.4. Google asks for a valid Message-ID on every message, and Yahoo for RFC 5322 format. This page reads no other format rule.
+
+Bulk sender rules, who they apply to, plain: Gmail, Yahoo, and Outlook.com set these rules for anyone who sends in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam. Smaller senders are held to fewer of them.
+
+Bulk sender rules, who they apply to, technical: Google and Microsoft apply these rules to domains that send 5,000 or more messages a day, and Yahoo gives no number. One message cannot show volume. Senders below that line need SPF or DKIM, and at Google also TLS, reverse DNS, and RFC 5322 format. Mail that falls short may be rejected or marked as spam.
+
+Bulk sender rules, outside the headers, plain: The rules also cover what the headers can't show: spam complaints under 0.3%, a visible unsubscribe link in the message, and removing people within two days of their asking.
+
+Bulk sender rules, outside the headers, technical: Outside the headers: a spam rate under 0.3% (Google and Yahoo), a clearly visible unsubscribe link in the body (Google and Yahoo), and unsubscribes honored within two days (Yahoo).
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved by shop.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for shop.example, which aligns with shop.example.
+
+Fix 1, plain: Ask whoever manages the DNS for shop.example to add a DMARC record. Start with the setting that only sends reports, and tighten it once the reports show all your real mail passes.
+
+Fix 1, technical: Publish a DMARC record at _dmarc.shop.example with p=none and a rua= address, read the reports, then move to p=quarantine once every real source passes.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: There's a reason to look twice.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, in Technical details only, plain: shop.example has no DMARC setting, so the headers can't prove the message came from shop.example.
+
+Sender signal 1, in Technical details only, technical: shop.example publishes no DMARC record, so no receiver is told to tie SPF or DKIM to the From domain.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+## rules: nothing passes, sent unencrypted, no server name, no message ID
+
+Plain headline: This message failed the sender check (DMARC). It carried no signature and the sending server isn't on the sender's list of approved servers. Nothing proved it came from shop.example.
+
+Technical headline: DMARC at mx.receiver.example failed because there was no DKIM signature and SPF soft failed for the Return-Path domain shop.example (RFC5321.MailFrom), so no identifier passed for the From domain shop.example (RFC5322.From).
+
+Cause, plain: The server that sent this isn't on the sender's list of approved servers (SPF), and the list asks receivers to treat that as suspicious rather than refuse it.
+
+Cause, technical: There is no DKIM signature, so DMARC depends on SPF alone. The SPF record of shop.example does not authorize the server that handed the message over and asks receivers to treat it as suspicious rather than fail it outright (softfail), as mx.receiver.example reported.
+
+Policy, plain: shop.example's DMARC setting only watches and asks for no action. The recipient's email provider didn't apply it to this message.
+
+Policy, technical: shop.example publishes p=none, which asks for no action, and mx.receiver.example did not apply it to this message (dis=NONE).
+
+Delivery, plain: Gmail and Yahoo expect all mail to carry a valid digital signature or to come from a server the domain allows. This message did neither, and Gmail says it may refuse such mail or send it to spam.
+
+Delivery, technical: This message passed neither SPF nor DKIM. Google and Yahoo require one of them from every sender. Google says such mail might be marked as spam or rejected with a 5.7.26 error.
+
+Bulk sender rules, plain: No. Mail sent this way falls short on six of eight rules. The headers can't show one of the eight.
+
+Bulk sender rules, technical: This message falls short of six of eight rules read here: Allowed servers (SPF), Digital signature (DKIM), From address matches, Encrypted delivery, Server name (reverse DNS), and Message ID. The headers do not show one of the eight.
+
+Rule Allowed servers (SPF) label, plain: Falls short
+
+Rule Allowed servers (SPF), plain: The sending server isn't on the list of servers allowed to send for shop.example (SPF). Bulk senders need that.
+
+Rule Allowed servers (SPF), technical: SPF did not pass (spf=softfail for shop.example). Bulk senders need SPF to pass. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule Digital signature (DKIM) label, plain: Falls short
+
+Rule Digital signature (DKIM), plain: The message has no digital signature (DKIM). Bulk senders need one.
+
+Rule Digital signature (DKIM), technical: The message carries no DKIM signature. Bulk senders need DKIM to pass. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule DMARC setting label, plain: Published
+
+Rule DMARC setting, plain: shop.example has a DMARC setting, which is what the rule asks. Watch only (p=none) is enough.
+
+Rule DMARC setting, technical: mx.receiver.example evaluated a DMARC record for shop.example (p=none). The rule asks for p=none or stronger. Google, Yahoo, and Microsoft's Outlook.com require it of bulk senders.
+
+Rule From address matches label, plain: Falls short
+
+Rule From address matches, plain: Nothing that passed belongs to shop.example, the domain in the From address. Bulk senders need that match.
+
+Rule From address matches, technical: Nothing that passed aligns with the From domain shop.example (RFC5322.From), so DMARC cannot pass. Google, Yahoo, and Microsoft require the From domain to align with the SPF or the DKIM domain.
+
+Rule One-click unsubscribe label, plain: Not present
+
+Rule One-click unsubscribe, plain: The headers offer no way to unsubscribe. Gmail and Yahoo require one for marketing mail and newsletters. A personal message or a receipt needs none.
+
+Rule One-click unsubscribe, technical: There is no List-Unsubscribe field. Google requires one-click unsubscribe (RFC 8058) for marketing and subscribed messages from bulk senders. Yahoo requires a working List-Unsubscribe, recommends the RFC 8058 method, and accepts mailto. A personal or transactional message needs none, and the headers do not say which this is.
+
+Rule Encrypted delivery label, plain: Falls short
+
+Rule Encrypted delivery, plain: The message reached the recipient's email provider without encryption. Gmail requires an encrypted connection.
+
+Rule Encrypted delivery, technical: The handoff to mx.receiver.example was recorded with ESMTP and no TLS version, so it was not encrypted. Google requires TLS for transmitting email. Yahoo's and Microsoft's pages do not mention it.
+
+Rule Server name (reverse DNS) label, plain: Falls short
+
+Rule Server name (reverse DNS), plain: The recipient's email provider found no name for the sending server that leads back to it (reverse DNS). Gmail and Yahoo require one.
+
+Rule Server name (reverse DNS), technical: mx.receiver.example recorded iprev=fail for 203.0.113.90. Google and Yahoo require valid forward and reverse DNS records for sending addresses. Microsoft's page does not mention it.
+
+Rule Message ID label, plain: Missing
+
+Rule Message ID, plain: The message has no ID of its own (Message-ID). Gmail asks every message to carry one.
+
+Rule Message ID, technical: There is no Message-ID field. Google asks for a valid Message-ID on every message, and Yahoo for RFC 5322 format. This page reads no other format rule.
+
+Bulk sender rules, who they apply to, plain: Gmail, Yahoo, and Outlook.com set these rules for anyone who sends in bulk. Gmail and Outlook.com count bulk as 5,000 messages a day, and may refuse mail that falls short or send it to spam. Smaller senders are held to fewer of them.
+
+Bulk sender rules, who they apply to, technical: Google and Microsoft apply these rules to domains that send 5,000 or more messages a day, and Yahoo gives no number. One message cannot show volume. Senders below that line need SPF or DKIM, and at Google also TLS, reverse DNS, and RFC 5322 format. Mail that falls short may be rejected or marked as spam.
+
+Bulk sender rules, outside the headers, plain: The rules also cover what the headers can't show: spam complaints under 0.3%, a visible unsubscribe link in the message, and removing people within two days of their asking.
+
+Bulk sender rules, outside the headers, technical: Outside the headers: a spam rate under 0.3% (Google and Yahoo), a clearly visible unsubscribe link in the body (Google and Yahoo), and unsubscribes honored within two days (Yahoo).
+
+Detail 1, plain: The recipient's email provider found that the sending server had no name (reverse DNS), or a name that didn't lead back to its address, when the message arrived. Gmail asks every sending server to have one that does.
+
+Detail 1, technical: mx.receiver.example recorded iprev=fail for 203.0.113.90 at delivery: the connecting address had no PTR record, or its PTR name did not resolve back to it (RFC 8601 2.7.3). Google's sender guidelines ask for valid forward and reverse DNS on every sending address.
+
+Fix 1, plain: Turn on email signing (DKIM) for shop.example in the settings of the service that sends this mail. It adds a digital signature with your domain to every message, and that signature still works when mail is forwarded.
+
+Fix 1, technical: Turn on DKIM signing for shop.example at the sending service. Aligned DKIM lets DMARC pass, including after a forward.
+
+Fix 2, plain: If you sent this, ask whoever manages the DNS for shop.example to add the service that sends this mail to its list of allowed servers (the SPF record). The service's setup page gives the exact entry. If you didn't send it, someone else used your domain and the check correctly failed it.
+
+Fix 2, technical: If this is your mail, add the sending service to the SPF record of shop.example. If it is not, the SPF failure is correct.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Maybe not. Treat this message with care.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, in Technical details only, plain: This message failed the sender check (DMARC), so nothing proves it came from shop.example.
+
+Sender signal 1, in Technical details only, technical: DMARC failed for the From domain shop.example (RFC5322.From), so no aligned SPF or DKIM pass vouches for the author domain.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+## rules: not written for a mailbox provider's own domain, so the delivery line speaks
+
+Plain headline: This message passed the sender check (DMARC). It was signed by gmail.com, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=gmail.com s=g1 passed and SPF passed for the Return-Path domain gmail.com (RFC5321.MailFrom), and both align with the From domain gmail.com (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For gmail.com, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: gmail.com publishes p=none, which asks for no action. This message passed, so the policy did not come into play.
+
+Delivery, plain: Mail sent this way meets the rules Gmail, Yahoo, and Microsoft's Outlook.com set for proving who sent a message. Those rules also cover spam complaints and unsubscribe links, which the headers don't show.
+
+Delivery, technical: SPF and DKIM both pass, and both align with the From domain gmail.com, which publishes a DMARC record. That meets the authentication requirements for bulk senders. Google's Email sender guidelines, Yahoo's Sender Best Practices, and Microsoft's Outlook.com requirements for high volume senders all say so. Their spam rate and unsubscribe requirements are outside the headers.
+
+Bulk sender rules: none written
+
+Detail 1, plain: The message was signed by gmail.com, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=gmail.com s=g1, which aligns with gmail.com.
+
+Detail 2, plain: The sending server is approved by gmail.com, which belongs to the sender.
+
+Detail 2, technical: SPF passed for gmail.com, which aligns with gmail.com.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for gmail.com, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
 ## Delivery sources
 
 RFC 9989, DMARC, section 4.7: what p=quarantine and p=reject ask of a receiver. Section 1 says a receiver is not required to honor the request. https://www.rfc-editor.org/rfc/rfc9989
@@ -7648,11 +8584,33 @@ RFC 7960, sections 2.2 and 3.2.3: forwarding breaks SPF, and a mailing list that
 
 RFC 8301, section 3.1: rsa-sha1 signatures are not accepted. https://www.rfc-editor.org/rfc/rfc8301
 
-Google, Email sender guidelines: all senders need SPF or DKIM. Senders of 5,000 or more messages a day to Gmail accounts need SPF and DKIM, a DMARC record (p=none is enough), and a From domain aligned with the SPF or DKIM domain. Mail that falls short might be marked as spam or rejected with a 5.7.26 error. https://support.google.com/a/answer/81126
+Google, Email sender guidelines: all senders need SPF or DKIM. Senders of 5,000 or more messages a day to Gmail accounts need SPF and DKIM, a DMARC record (p=none is enough), and a From domain aligned with the SPF or DKIM domain. Mail that falls short might be marked as spam or rejected with a 5.7.26 error. Every sender also needs valid forward and reverse DNS records, TLS for transmitting email, RFC 5322 format with a valid Message-ID, and a spam rate under 0.3%. Bulk senders need one-click unsubscribe (RFC 8058) on marketing and subscribed messages and a visible unsubscribe link in the body. https://support.google.com/a/answer/81126
 
-Yahoo, Sender Best Practices: all senders need SPF or DKIM. Bulk senders need both, a DMARC record of at least p=none that passes, and an aligned From domain. Yahoo gives no number for bulk. https://senders.yahooinc.com/best-practices/
+Yahoo, Sender Best Practices: all senders need SPF or DKIM. Bulk senders need both, a DMARC record of at least p=none that passes, and an aligned From domain. Every sender also needs valid forward and reverse DNS records, RFC 5321 and 5322 compliance, and a spam rate under 0.3%. Bulk senders need a working List-Unsubscribe that supports one-click for marketing and subscribed messages (the RFC 8058 method is highly recommended and mailto is acceptable), a visible unsubscribe link in the body, and unsubscribes honored within two days. The page does not mention TLS. Yahoo gives no number for bulk. https://senders.yahooinc.com/best-practices/
 
-Microsoft, Outlook's New Requirements for High Volume Senders (April 2025): domains sending more than 5,000 messages a day to outlook.com, hotmail.com, and live.com need SPF and DKIM to pass and a DMARC record of at least p=none aligned with one of them. The post says both junk and rejection (550 5.7.515), so the lines say either. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730
+Microsoft, Outlook's New Requirements for High Volume Senders (April 2025): domains sending more than 5,000 messages a day to outlook.com, hotmail.com, and live.com need SPF and DKIM to pass and a DMARC record of at least p=none aligned with one of them. The post says both junk and rejection (550 5.7.515), so the lines say either. It does not mention TLS, reverse DNS, or one-click unsubscribe, and lists working unsubscribe links as a recommendation. https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730
+
+## Bulk sender rules labels
+
+head: The bulk sender rules
+
+question: Does this message meet the bulk sender rules?
+
+spf: Allowed servers (SPF)
+
+dkim: Digital signature (DKIM)
+
+record: DMARC setting
+
+match: From address matches
+
+unsub: One-click unsubscribe
+
+tls: Encrypted delivery
+
+ptr: Server name (reverse DNS)
+
+msgid: Message ID
 
 ## Signal questions
 
