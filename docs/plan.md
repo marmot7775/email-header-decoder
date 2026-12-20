@@ -1006,3 +1006,10 @@ Decisions
             and a receiver's deferral look the same in the stamps, so
             the sentence names both and picks neither. The status and
             headline do not move.
+2026-12-20  DKIM2 noticed, not checked (Neil: yes). DKIM2-Signature
+            and Message-Instance fields are counted and their d=
+            domains named in one limit, with a dkim2 result quoted
+            only when the receiver wrote it. Verifying waits for the
+            draft (draft-ietf-dkim-dkim2-spec, -11 on 2026-12-17) to
+            settle. Nothing else reads the fields, so the status,
+            headline and DMARC reading do not move.

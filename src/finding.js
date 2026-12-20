@@ -397,6 +397,16 @@
     const sealed = ctx.kc && ctx.kc.arc && ['intact', 'intact-now'].includes(ctx.kc.arc.kind);
     if (fw.yes && sealed) l.push(say('unknown', 'The ARC seals verify today, so the results before the forward are what the named sealers wrote. A seal proves who wrote a record, not that the record is true.', 'The forwarding service\'s record is confirmed as its own. Whether to believe what it saw before the forward is still a matter of trusting that service.', fw.src));
     else if (fw.yes) l.push(say('unknown', 'ARC seals are not verified here, so the results before the forward are the forwarder\'s own record' + (fw.receiverArc === 'pass' ? '; ' + ctx.receiver + ' reported arc=pass, which means it did verify them.' : '.'), 'This page can\'t confirm the forwarding service\'s own record, so what it saw before the forward is taken on its word.', fw.src));
+    // DKIM2 is a draft this page does not verify yet: say it is there, so a
+    // reader does not take its silence for a missing signature.
+    const d2 = auth.dkim2;
+    if (d2) {
+      const n = (k, w) => k ? numWord(k) + ' ' + w + (k === 1 ? '' : 's') : '';
+      const parts = [n(d2.signatures, 'DKIM2-Signature field'), n(d2.instances, 'Message-Instance field')].filter(Boolean);
+      const rep = d2.reported.length ? ' ' + ctx.receiver + ' recorded dkim2=' + d2.reported.map(r => r.result).join(', dkim2=') + '.' : '';
+      l.push(say('unknown', 'The message carries ' + joinList(parts) + (d2.domains.length ? ' (d=' + d2.domains.join(', d=') + ')' : '') + ' from DKIM2, an IETF draft (draft-ietf-dkim-dkim2-spec). This page does not verify DKIM2 yet, so nothing above rests on it.' + rep,
+        'The message also carries a newer kind of digital signature, DKIM2, which is still a draft standard. This page doesn\'t check it yet, so nothing above depends on it.', uniq(d2.src.concat(d2.reported.flatMap(r => r.src)))));
+    }
     return l;
   }
 

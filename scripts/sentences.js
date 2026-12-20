@@ -124,6 +124,7 @@ const CASES = [
   ['pass for a From domain in Cyrillic letters that read as Latin', rcv({ ar: 'dkim=pass header.d=xn--80ak6aa92e.com header.s=s1; spf=pass smtp.mailfrom=orders@xn--80ak6aa92e.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--80ak6aa92e.com', sigs: [['xn--80ak6aa92e.com', 's1']], from: 'Apple <orders@xn--80ak6aa92e.com>' })],
   ['pass for a From domain that mixes alphabets with no Latin twin', rcv({ ar: 'spf=pass smtp.mailfrom=orders@xn--shpp-14d.example; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=xn--shpp-14d.example', from: 'Shop <orders@xn--shpp-14d.example>' })],
   ['pass after a three hour wait on the way in', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; ' + ESP_SPF + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example', sigs: [['shop.example', 's1']], extra: ['Received: from app1.shop.example (app1.shop.example [10.0.0.5]) by o1.sender.example with ESMTP id q1; Fri, 23 Oct 2026 06:02:00 +0000'] })],
+  ['pass with DKIM2 fields beside DKIM', rcv({ ar: 'dkim=pass header.d=shop.example header.s=s1; ' + ESP_SPF + '; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=shop.example; dkim2=pass header.d=shop.example', sigs: [['shop.example', 's1']], above: ['DKIM2-Signature: i=1; m=1; t=1792746840; d=shop.example; s=s2:ed25519-sha256:SyntheticSig; mf=b3JkZXJzQHNob3AuZXhhbXBsZQ==; rt=cGF0QHJlY2VpdmVyLmV4YW1wbGU=', 'Message-Instance: m=1; h=sha256:SyntheticHeaderHash:SyntheticBodyHash'] })],
 ];
 
 // The signature check, per outcome. Each check is written out by hand, in
