@@ -72,6 +72,8 @@ Live at https://headers.dns-audit.com, part of
   Outlook.com cover the result, one sentence says what to expect
   for mail sent the same way. Where none does, the page says
   nothing.
+- **It reads Outlook .msg files.** Drag a message out of Outlook and
+  drop it on the page. No copying of headers needed.
 - **Fixes use the sending service's own words.** For 17 services
   the fix names the setting and where to find it, as the service's
   documentation does.

@@ -931,11 +931,37 @@
   // body byte for byte, so the file's own bytes are kept beside it, one
   // character per byte, up to 25 MB.
   const MAX_READ = 2 * 1024 * 1024, MAX_VERIFY = 25 * 1024 * 1024;
+  // A file that gave nothing to read: say why, and clear the last result.
+  function fileProblem(text) {
+    R = null;
+    $('results').hidden = false;
+    $('bounce').hidden = true;
+    $('read-as').textContent = '';
+    $('finding').hidden = false;
+    $('finding').className = 'card finding';
+    $('finding').innerHTML = '<h2 id="h-finding">Nothing to read</h2><p class="fpara">' + esc(text) + '</p>';
+    ['filters', 'message', 'alignment', 'auth', 'path', 'raw'].forEach(id => { $(id).innerHTML = ''; $(id).hidden = true; });
+    announce('Nothing to read. ' + text);
+    renderCompare(false);
+  }
   function loadFile(f) {
     if (!f) return;
     const reader = new FileReader();
     reader.onload = () => {
       let bytes = new Uint8Array(reader.result);
+      // An Outlook .msg is not text: its headers sit in one stream of a
+      // compound file, and src/msg.js reads that stream and nothing else.
+      // The file is not the message as sent, so no bytes are kept for
+      // the signature check.
+      if (HA.msg.isMsg(bytes)) {
+        const m = HA.msg.read(bytes);
+        fileOf = null; sample = '';
+        if (!m.ok) { $('headers').value = ''; fileProblem(HA.msg.UI[m.why] || HA.msg.UI.damaged); return; }
+        $('headers').value = m.headers;
+        run(true);
+        if (R && R.input.blockFound) $('read-as').textContent = ($('read-as').textContent + ' ' + HA.msg.UI.read).trim();
+        return;
+      }
       if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3);
       let exact = '';
       for (let i = 0; i < bytes.length; i += 32768) exact += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));

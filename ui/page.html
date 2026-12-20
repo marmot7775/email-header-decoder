@@ -572,11 +572,11 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
     <div class="input-head">
       <label for="headers">Raw headers or a whole .eml</label>
     </div>
-    <textarea id="headers" spellcheck="false" autocomplete="off" placeholder="Paste here, or choose or drop a .eml file."></textarea>
+    <textarea id="headers" spellcheck="false" autocomplete="off" placeholder="Paste here, or choose or drop a .eml or Outlook .msg file."></textarea>
     <div class="actions">
       <button class="btn primary" id="go" type="button">Analyze headers</button>
       <button class="btn" id="clear" type="button">Clear</button>
-      <input class="sr-only file-input" id="eml-file" type="file" accept=".eml,.txt,message/rfc822">
+      <input class="sr-only file-input" id="eml-file" type="file" accept=".eml,.msg,.txt,message/rfc822,application/vnd.ms-outlook">
       <label class="btn file-btn" for="eml-file">Choose a file</label>
       <span class="spacer"></span>
       <span class="samples">Try a sample:
@@ -645,7 +645,7 @@ li.trust .sub { color: var(--muted); font-size: var(--font-xs); }
     <dl class="how">
       <dt>Gmail</dt><dd>Open the message, select More next to Reply, then Show original. Select Copy to clipboard, or paste the whole page here.</dd>
       <dt>Outlook and Outlook on the web</dt><dd>Open the message, select More actions, then View, then View message details. Copy everything in the box.</dd>
-      <dt>Classic Outlook for Windows</dt><dd>Double-click the message to open it, then select File, then Properties. The headers are in the Internet headers box.</dd>
+      <dt>Classic Outlook for Windows</dt><dd>Drag the message from Outlook to your desktop, which saves it as a .msg file, then drop that file on the paste box. Or double-click the message to open it, then select File, then Properties. The headers are in the Internet headers box.</dd>
       <dt>Apple Mail</dt><dd>Select the message, then View, Message, Raw Source.</dd>
       <dt>Any client</dt><dd>Save the message as an .eml file, then choose it with Choose a file or drop it on the paste box. The finding reads only the headers. The signature check also reads the body, which is why a whole file gives it a firm answer.</dd>
     </dl>
