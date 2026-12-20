@@ -281,6 +281,13 @@ slowestIdx, clockSkew, originIp), decoded (filters, platform,
 list, notes), bounce (null, or a returned message read), fields,
 flags (hidden-characters and bounce among them).
 
+Setup names
+src/platform-setup.js maps a platform name to { dkim, where, rp },
+where rp is null or { kind: same | separate | support | addon | none,
+term, where }. finding.js fixesOf reads it at high platform
+confidence. It holds no links; the pages read are SETUP_SOURCES in
+scripts/sentences.js.
+
 Outside the page
 bin/header-decoder.js and bin/header-decoder-mcp.js load the src
 list from build.js and call analyze() the way the page does: a

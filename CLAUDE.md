@@ -155,6 +155,11 @@ src/providers.js  Filter header decode (Microsoft SCL, BCL, CAT,
                   Barracuda; SpamAssassin; Rspamd), platform
                   fingerprint with a confidence, list and sending
                   headers including RFC 8058 one-click.
+src/platform-setup.js  What each sending service calls its domain
+                  setup and where it lives, with how its return path is
+                  set, read from the vendor's own documentation.
+                  finding.js adds it to a fix. The sources are
+                  SETUP_SOURCES in scripts/sentences.js.
 src/dkimverify.js Verifies a DKIM signature given the key. Pure,
                   no network: SHA-256, both canonicalizations, l=,
                   the RSA public key operation on BigInt with a look
@@ -449,6 +454,17 @@ failure. There is no score, and the card never says the sender is a
 bulk sender, since one message cannot show volume. Where the card
 shows, the delivery sentence that only restates those rules is not
 written. Read the three provider pages again before changing a row.
+
+Setup names (2026-12-20). A fix names the service's own setting and
+where it lives only when the platform is named with high confidence
+and src/platform-setup.js has an entry read from the vendor's own
+documentation. A service whose docs offer no custom return path is
+never told to set one, and where one setup covers both the signature
+and the return path no second step is asked. Mailgun, Brevo,
+SparkPost, Salesforce Marketing Cloud, and Shopify have no entry: their
+docs were unclear, split across two products, or account dependent.
+No link to a vendor's page, since links leave only for dns-audit.com.
+Read the vendor's page again before changing an entry.
 
 The terminal tool and the MCP server (2026-12-20) load the same src
 files as the page and add no reading of their own. Neither sends a

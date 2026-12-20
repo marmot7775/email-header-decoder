@@ -142,6 +142,10 @@ First release
     (bin/header-decoder-mcp.js). Same readings, no usage note, no
     lookup unless asked.
 
+23. (Added 2026-12-20.) Fixes name the sending service's own setting
+    and where to find it, for 17 services, read from each vendor's
+    documentation.
+
 Parked
 Shareable result links (a link would have to carry the headers to
 a server; Copy report covers the need without one).
