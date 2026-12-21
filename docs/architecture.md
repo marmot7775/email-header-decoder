@@ -139,7 +139,10 @@ src/finding.js   The finding, the one sentence result. Reads
                  provider's own domain, a forgery flag, or a status
                  of unknown. Where it shows, a delivery line that
                  only restates the bulk rules is dropped. RULES_UI
-                 holds its labels. Forwarded mail is
+                 holds its labels. wait
+                 (waitOf) is the longest wait on the way in once it
+                 reaches an hour, read only from stamps the receiver
+                 wrote, and null otherwise. Forwarded mail is
                  recognised from ARC and the pre-forward results are
                  quoted, so the failure is blamed on the forward
                  when the receiver vouched for the ARC seals. A list

@@ -13,7 +13,8 @@
 //     error      the receiver could not read the DMARC record
 //     unknown    the headers hold nothing to judge by
 //   headline, cause, consequence and delivery are Sentences (the last two
-//   may be null); the rest are lists.
+//   may be null); the rest are lists. wait is a Sentence or null: the
+//   longest wait on the way in, when it reaches LONG_WAIT.
 (function (root) {
   'use strict';
   const HA = (root.HA = root.HA || {});
@@ -1126,6 +1127,36 @@
     return { sender, spam, scope };
   }
 
+  // The longest wait, raised into the finding when it reaches an hour, for
+  // the reader who asks why a message came late. Only a stamp the receiver
+  // wrote counts as the later end of a wait, so the hop that took the
+  // message over from the sender is the earliest one read. A clock that
+  // disagrees anywhere on the path, or a stamp with no usable zone at
+  // either end, and nothing is said. The page cannot tell a sender's queue
+  // from a receiver's deferral, so it names both and picks neither.
+  const LONG_WAIT = 3600;
+  function waitOf(chain) {
+    if (!chain || !chain.trust || chain.trust.boundaryIdx < 0 || chain.clockSkew) return null;
+    const R = HA.received;
+    let h = null;
+    for (const x of chain.hops) {
+      if (x.index < chain.trust.boundaryIdx || x.delaySec === null || x.prevDated === null) continue;
+      const p = chain.hops[x.prevDated];
+      if (!x.tzKnown || !p.tzKnown) continue;
+      if (!h || x.delaySec > h.delaySec) h = x;
+    }
+    if (!h || h.delaySec < LONG_WAIT) return null;
+    const p = chain.hops[h.prevDated];
+    const held = p.byHost || h.fromHost || h.fromIp || 'the server before it';
+    const took = h.byHost || 'the next server';
+    const at = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
+    const senderSide = h.index === chain.trust.boundaryIdx;
+    return say('caveat',
+      'Hop ' + (h.index + 1) + ' waited ' + R.fmtDur(h.delaySec) + ': ' + held + ' is stamped ' + at(p.time) + ' and ' + took + ' ' + at(h.time) + '. Either the earlier server queued the message or the later one deferred it (greylisting or throttling) until a retry; the Received fields do not say which.' + (senderSide ? ' The earlier stamp was written on the sender\'s side.' : ''),
+      'The message waited ' + R.plainDur(h.delaySec) + ' at ' + held + ' before ' + took + ' took it. Either the first server was slow to pass it on, or the second turned it away for a while and it was sent again. The delivery stamps don\'t say which.',
+      [p.src[0], h.src[0]]);
+  }
+
   function build(ctx) {
     const { message, chain, auth, alignment, decoded } = ctx;
     const from = alignment.from;
@@ -1156,7 +1187,7 @@
     // A signature the receiver failed, with a cause this check found.
     const kcCause = (i) => { const x = kc && kc.results.find(r => r.signature === i); return x && x.cause && x.received === 'fail' ? Object.assign({ day: kc.day }, x) : null; };
     const c = Object.assign({}, ctx, { receiver, svc, fw, dm, list, kcCause, rc, kc });
-    const out = { keyCheck: kc, recordCheck: rc, status: 'unknown', state: 'unknown', headline: null, cause: null, consequence: null, delivery: null, details: [], fixes: [], flags: [], limits: [], forwarded: { yes: fw.yes, by: fw.by, preForward: fw.yes ? { writer: fw.writer, result: fw.preResult, derived: !!fw.derived, text: preText(fw), src: fw.aarSrc } : null, src: fw.src } };
+    const out = { keyCheck: kc, recordCheck: rc, status: 'unknown', state: 'unknown', headline: null, cause: null, consequence: null, delivery: null, wait: waitOf(chain), details: [], fixes: [], flags: [], limits: [], forwarded: { yes: fw.yes, by: fw.by, preForward: fw.yes ? { writer: fw.writer, result: fw.preResult, derived: !!fw.derived, text: preText(fw), src: fw.aarSrc } : null, src: fw.src } };
     const finish = (status, headline, cause) => {
       out.status = status;
       out.state = status === 'pass' && dm.disagreement ? 'caveat' : STATE_OF[status];

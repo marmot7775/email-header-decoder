@@ -165,6 +165,7 @@
     if (f.consequence) h += '<h3>What the DMARC setting did</h3>' + para(f.consequence);
     if (f.delivery) h += '<h3>What this means from here on</h3>' + para(f.delivery);
     h += rulesHtml(f.rules);
+    if (f.wait) h += '<h3>The delay</h3>' + para(f.wait);
     h += '<h3>The checks</h3><div class="tiles">' + tiles().map(tileHtml).join('') + '</div>';
     h += keyCheckHtml();
     h += recordCheckHtml();
@@ -178,7 +179,7 @@
     // The same finding in the protocol's terms, with the lines it came from.
     const tp = (s) => s ? '<p class="fpara">' + esc(s.technical) + srcBtn(s.src) + '</p>' : '';
     h += '<details class="more" id="finding-more"><summary>Technical details</summary>';
-    h += tp(f.headline) + tp(f.cause) + tp(f.consequence) + tp(f.delivery);
+    h += tp(f.headline) + tp(f.cause) + tp(f.consequence) + tp(f.delivery) + tp(f.wait);
     if (f.fixes.length) h += '<h3>Fixes</h3>' + says(f.fixes);
     if (f.details.length) h += '<h3>Evidence</h3>' + says(f.details);
     if (f.signals) h += '<h3>Sender and spam signals</h3>' + says([f.signals.sender.answer].concat(f.signals.sender.items, [f.signals.spam.answer], f.signals.spam.items));
@@ -338,6 +339,7 @@
     if (f.consequence) L.push('', 'What the DMARC setting did: ' + f.consequence.plain);
     if (f.delivery) L.push('', 'What this means from here on: ' + f.delivery.plain);
     if (f.rules) { L.push('', HA.finding.RULES_UI.question + ' ' + f.rules.answer.plain); f.rules.rows.forEach(r => L.push('- ' + r.label + ': ' + r.word + '. ' + r.line.plain)); L.push(f.rules.scope.plain, f.rules.outside.plain); }
+    if (f.wait) L.push('', 'The delay: ' + f.wait.plain);
     L.push('', 'The checks:');
     for (const t of tiles()) L.push(t.k + ': ' + t.v + (t.d ? ' (' + t.d + ')' : ''));
     if (f.keyCheck) {
