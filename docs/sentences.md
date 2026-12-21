@@ -3024,6 +3024,58 @@ Signals, nothing fired, plain: Nothing in the headers points to forgery or spam.
 
 Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
 
+## pass with DKIM2 fields beside DKIM
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed, and it aligns with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, the pass comes from aligned DKIM, which still passes after a forward if nothing alters the signed headers or body.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved, but by bounce.mailer.example, not by the sender's own domain.
+
+Detail 2, technical: SPF passed for bounce.mailer.example, which does not align with shop.example. A pass on another domain does not count for DMARC.
+
+Fix 1, plain: Nothing needs fixing. If you want both checks to match, give the service that sends this mail a custom return address on shop.example (often called a custom return path).
+
+Fix 1, technical: Alignment comes from DKIM alone, which is enough. For SPF to align too, set a custom Return-Path domain under shop.example at the sending service.
+
+Limit 1, plain: This page assumes the usual, looser domain match. A domain's DMARC setting can demand an exact match, and the headers don't show that setting.
+
+Limit 1, technical: Alignment is computed in relaxed mode, the DMARC default, with strict mode beside it. adkim and aspf are set in the DMARC record, which is not in the headers.
+
+Limit 2, plain: The message also carries a newer kind of digital signature, DKIM2, which is still a draft standard. This page doesn't check it yet, so nothing above depends on it.
+
+Limit 2, technical: The message carries one DKIM2-Signature field and one Message-Instance field (d=shop.example) from DKIM2, an IETF draft (draft-ietf-dkim-dkim2-spec). This page does not verify DKIM2 yet, so nothing above rests on it. mx.receiver.example recorded dkim2=pass.
+
+Sender signals, plain: Yes, as far as the headers show.
+
+Sender signals, technical: No flag fired: DMARC passed for shop.example, and the display name, Reply-To, and From domain raise nothing.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Signals, nothing fired, plain: Nothing in the headers points to forgery or spam. That covers the headers only, because this page doesn't judge the message text, links, or attachments.
+
+Signals, nothing fired, technical: Nothing in the headers points to forgery or spam. That is a statement about the headers only: the body, links and attachments are not examined.
+
 ## signals: pass with a forged display name and a reply address elsewhere
 
 Plain headline: This message passed the sender check (DMARC). It was signed by notify.example, the domain in the From address, and came from a server it allows.

@@ -381,6 +381,17 @@
     const dkimFields = fields.filter(f => f.lower === 'dkim-signature');
     const signatures = dkimFields.map(f => Object.assign(parseDkimSignature(f.value), { src: [f.index] }));
     const arc = buildArc(fields, chain);
+    // DKIM2 (draft-ietf-dkim-dkim2-spec) is noticed, not checked: its fields
+    // are counted, the signing domains named, and a dkim2 result the
+    // receiver wrote is quoted. Nothing else reads them.
+    const d2Fields = fields.filter(f => f.lower === 'dkim2-signature' || f.lower === 'message-instance');
+    const dkim2 = d2Fields.length ? {
+      signatures: d2Fields.filter(f => f.lower === 'dkim2-signature').length,
+      instances: d2Fields.filter(f => f.lower === 'message-instance').length,
+      domains: Array.from(new Set(d2Fields.filter(f => f.lower === 'dkim2-signature').map(f => (P.parseTagList(f.value).tags.d || '').toLowerCase().trim()).filter(Boolean))),
+      reported: reported('dkim2').map(e => ({ result: e.result, src: e.src })),
+      src: d2Fields.map(f => f.index),
+    } : null;
 
     // x= against the time the receiver stamped, else the Date field.
     const lastHop = chain.count ? chain.hops[chain.count - 1] : null;
@@ -512,7 +523,7 @@
       && all.filter(r => !r.untrusted).length === 1;
     const unbackedDkim = unbacked ? { authserv: primary.authserv, src: [chain.hops[0].src[0]].concat(dkimPass.src) } : null;
     const replay = replayOf(fields, signatures, dkim, arrival);
-    const auth = { all, primary: primary ? all.indexOf(primary) : -1, primaryRule, exchangeOnline: exo, spf, dkim, signatures, receivedSpf, dmarc, computed, arc, arcResult, compauth, iprev, unbackedDkim, replay, notes };
+    const auth = { all, primary: primary ? all.indexOf(primary) : -1, primaryRule, exchangeOnline: exo, spf, dkim, signatures, receivedSpf, dmarc, computed, arc, arcResult, compauth, iprev, unbackedDkim, replay, dkim2, notes };
     authNotes(auth);
     return { auth, alignment: alignmentOf(from, dkim, spf, computed) };
   }
