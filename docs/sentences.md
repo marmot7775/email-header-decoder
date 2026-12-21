@@ -8214,6 +8214,60 @@ Record check, reverse DNS today, plain: The lookup got no answer, so this page c
 
 Record check, reverse DNS today, technical: The PTR query for 203.0.113.90 got no answer.
 
+## record check: From domain registered six days before the message arrived
+
+Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.
+
+Technical headline: DMARC at mx.receiver.example passed because DKIM d=shop.example s=s1 passed and SPF passed for the Return-Path domain shop.example (RFC5321.MailFrom), and both align with the From domain shop.example (RFC5322.From).
+
+Cause, plain: A message passes when it's signed by, or sent for, the domain in its From address, and this one was.
+
+Cause, technical: For shop.example, both SPF and DKIM pass and align, so the message still passes after a forward that breaks SPF.
+
+Policy, plain: The message passed, so the sender's DMARC setting didn't come into play.
+
+Policy, technical: shop.example publishes p=reject, which asks for failing mail to be refused. This message passed, so the policy did not come into play.
+
+Delivery: none written
+
+Bulk sender rules, plain: Yes, as far as the headers show. The headers can't show two of the eight.
+
+Bulk sender rules, technical: This message meets every rule the headers show. The headers do not show two of the eight.
+
+Detail 1, plain: The message was signed by shop.example, which belongs to the sender.
+
+Detail 1, technical: DKIM passed for d=shop.example s=s1, which aligns with shop.example.
+
+Detail 2, plain: The sending server is approved by shop.example, which belongs to the sender.
+
+Detail 2, technical: SPF passed for shop.example for 203.0.113.90, which aligns with shop.example.
+
+Sender signals, plain: There's a reason to look twice.
+
+Sender signals, technical: One signal says the author may not be who the From line shows.
+
+Sender signal 1, plain: The sender's domain shop.example was registered six days before this message arrived. New domains are common in scams, and also in new businesses and sales campaigns. Check that you expected mail from it.
+
+Sender signal 1, technical: RDAP gives 2026-10-17 as the registration date of shop.example, 6 days before the message arrived. Domains under 90 days old are common in phishing; age alone does not make a message malicious.
+
+Spam signals, plain: These headers can't say. They carry no spam rating from the receiving system that this page can read.
+
+Spam signals, technical: No spam filter result that this page can read was written by the receiver.
+
+Record check, plain: Looked up today, December 14, 2026. DNS settings can change, so they may differ from what the recipient's email provider saw when the message arrived.
+
+Record check, technical: Looked up December 14, 2026 over DNS over HTTPS at cloudflare-dns.com. These are the records as they stand today. The results mx.receiver.example recorded at delivery are a separate fact and are not changed by this lookup.
+
+Record check, DMARC label, plain: Matches
+
+Record check, DMARC on arrival, plain: The recipient's email provider recorded that the message passed the sender check (DMARC), and read the DMARC setting as refuse failures (reject) when it arrived.
+
+Record check, DMARC on arrival, technical: mx.receiver.example recorded dmarc=pass with p=reject and sp=reject for shop.example at delivery.
+
+Record check, DMARC today, plain: Today the DMARC setting for shop.example is refuse failures (reject). It allows a close domain match, and this message matches.
+
+Record check, DMARC today, technical: The DMARC record for shop.example today is at _dmarc.shop.example, and p=reject applies, with adkim=r and aspf=r. Under those modes DMARC computes to pass through DKIM d=shop.example and SPF shop.example.
+
 ## rules: every rule is met
 
 Plain headline: This message passed the sender check (DMARC). It was signed by shop.example, the domain in the From address, and came from a server it allows.

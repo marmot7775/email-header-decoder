@@ -58,6 +58,11 @@ Live at https://headers.dns-audit.com, part of
   whether the message aligns under them. It evaluates the SPF record
   for the address the receiver saw and names the term that matched,
   or the error: two records, more than 10 lookups, a dead include.
+- **It says when the sender's domain is new.** The same lookup asks
+  when the From domain was registered. Under 90 days before the
+  message arrived, the sender question says how many days, since new
+  domains are common in scams as well as in new businesses. An older
+  domain gets no line, because age alone proves nothing.
 - **It names the sending service** from 93 it knows, most of them
   from Sendermap's catalog, and says how strong the evidence is. A
   service it can't place is left unnamed.

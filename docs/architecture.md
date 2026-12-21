@@ -183,7 +183,11 @@ src/dnsrecords.js  The record check. bimiSelector and bimiCheck read
                  BIMI at selector._bimi of the From domain, then its
                  organizational domain. reverseName and ptrCheck do
                  forward confirmed reverse DNS for the origin IP,
-                 skipped for a private address. walkNames and walk follow RFC
+                 skipped for a private address. domainAge asks
+                 dns-audit.com/api/domain-age for the From domain's
+                 registration date (RDAP there), null on anything but
+                 a clean date; finding.js newDomainOf turns under 90
+                 days into a sender caveat. walkNames and walk follow RFC
                  9989 4.10: the domain, then seven labels when it
                  has eight or more, then each parent, at most eight
                  names, stopping at a psd tag. walkRead gives the

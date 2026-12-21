@@ -309,7 +309,7 @@
       const b = $('rec-check');
       if (b) b.focus({ preventScroll: true });
     };
-    HA.dnsrecords.checkAll(R, (u, o) => fetch(u, o), {}).then(done, () => done(null));
+    HA.dnsrecords.checkAll(R, (u, o) => fetch(u, o), { age: true }).then(done, () => done(null));
   }
 
   // A plain text report for a ticket or an email to a client.

@@ -1013,3 +1013,12 @@ Decisions
             draft (draft-ietf-dkim-dkim2-spec, -11 on 2026-12-17) to
             settle. Nothing else reads the fields, so the status,
             headline and DMARC reading do not move.
+2026-12-20  The new domain warning (Neil: 90 days, and the lookup by
+            way of dns-audit.com). RDAP servers are one per registry,
+            so the browser cannot reach them inside connect-src;
+            dns-audit.com/api/domain-age does the lookup and the page
+            keeps its two hosts. Age is counted to the receiver's last
+            stamp, else the Date field, else the day of the check. The
+            age is in the words, the state is a caveat and never more,
+            and an older domain, an unavailable date or a date after
+            arrival says nothing: an old domain proves nothing.

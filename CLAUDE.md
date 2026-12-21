@@ -60,6 +60,17 @@ That PTR name is the one query that carries an IP address, the
 sending server's, never the reader's or a private one. dns-audit's
 privacy page says so.
 
+Since 2026-12-20 the same button also asks dns-audit.com when the
+From domain was registered (Neil: yes to the domain age warning, by
+way of dns-audit.com so connect-src keeps its two hosts). One GET to
+https://dns-audit.com/api/domain-age?domain=<From domain>, with no
+custom headers so no preflight. The From domain is the only thing
+sent, and only the page sends it: the terminal tool and the MCP
+server do not ask (checkAll opts.age). dns-audit reads the date from the registry by RDAP and logs
+nothing. Under 90 days before the message arrived is a caveat under
+the sender question with the age in its words; older, unavailable,
+or a date after arrival says nothing.
+
 The page does not advertise any of this as a
 privacy feature (Neil, 2026-10-28: not a selling point).
 

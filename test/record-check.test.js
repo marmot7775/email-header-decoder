@@ -16,6 +16,12 @@ const TYPE = { TXT: 16, A: 1, AAAA: 28, MX: 15 };
 function dns(table, seen) {
   return (url) => {
     const u = new URL(url);
+    // The registration date lookup goes to dns-audit.com, not DNS; its
+    // answer is table['AGE domain'], else a 404. Kept out of seen.
+    if (u.host === 'dns-audit.com') {
+      const a = table['AGE ' + u.searchParams.get('domain')];
+      return Promise.resolve(a ? { ok: true, status: 200, json: async () => a } : { ok: false, status: 404 });
+    }
     const name = u.searchParams.get('name'), type = u.searchParams.get('type');
     if (seen) seen.push(type + ' ' + name);
     const a = table[type + ' ' + name] !== undefined ? table[type + ' ' + name] : type === 'TXT' ? table[name] : undefined;
